@@ -1,9 +1,9 @@
 export const AGENT_LABEL: Record<string, string> = {
-  "clawops-writer": "Writer",
-  "clawops-dev": "Dev",
+  "clawops-writer": "ライター",
+  "clawops-dev": "開発",
   "clawops-qa": "QA",
-  "clawops-research": "Research",
-  "clawops-ops": "Ops",
+  "clawops-research": "リサーチ",
+  "clawops-ops": "運用",
 };
 
 export function agentDisplayName(id: string): string {

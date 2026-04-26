@@ -34,13 +34,13 @@ export function SideEffectsList({ events, totalCount }: SideEffectsListProps) {
   return (
     <div>
       <p className="text-[12px] text-fg-muted mb-3">
-        {totalCount} side effect{totalCount !== 1 ? "s" : ""} recorded for this run.
+        この実行には副作用が{totalCount}件記録されています。
       </p>
       {effects.length === 0 ? (
         <EmptyState
           icon={Zap}
-          title="No side effect events"
-          description="No side effect events visible in the event log."
+          title="副作用イベントはありません"
+          description="イベントログに表示できる副作用イベントはありません。"
         />
       ) : (
         <div className="space-y-2">

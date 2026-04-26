@@ -3,8 +3,8 @@ import type { PMAgentToolMetadata } from "@/lib/pm-agent/types";
 const PM_AGENT_TOOLS: PMAgentToolMetadata[] = [
   {
     tool_id: "pm.tool.context_pack",
-    name: "Build PM Context Pack",
-    description: "Read goal, mission, assignment, decision, and evidence metadata.",
+    name: "PMコンテキストパック作成",
+    description: "目標、ミッション、割り当て、判断、根拠のメタデータを読み取ります。",
     action_type: "build_context",
     risk_tier: "green",
     requires_human_approval: false,
@@ -15,8 +15,8 @@ const PM_AGENT_TOOLS: PMAgentToolMetadata[] = [
   },
   {
     tool_id: "pm.tool.approval_draft",
-    name: "Draft Approval Packet",
-    description: "Prepare an approval packet without deciding or executing it.",
+    name: "承認パケットドラフト",
+    description: "判断や実行を行わず、承認パケットを準備します。",
     action_type: "approval_draft",
     risk_tier: "yellow",
     requires_human_approval: false,
@@ -27,8 +27,8 @@ const PM_AGENT_TOOLS: PMAgentToolMetadata[] = [
   },
   {
     tool_id: "pm.tool.production_deploy",
-    name: "Production Deploy",
-    description: "Metadata for a production deployment boundary. Never executed by this registry.",
+    name: "本番デプロイ",
+    description: "本番デプロイ境界のメタデータです。このレジストリから実行されることはありません。",
     action_type: "production_deploy",
     risk_tier: "red",
     requires_human_approval: true,
@@ -39,8 +39,8 @@ const PM_AGENT_TOOLS: PMAgentToolMetadata[] = [
   },
   {
     tool_id: "pm.tool.external_send",
-    name: "External Send",
-    description: "Metadata for external communication boundaries.",
+    name: "外部送信",
+    description: "外部コミュニケーション境界のメタデータです。",
     action_type: "external_send",
     risk_tier: "red",
     requires_human_approval: true,
@@ -51,8 +51,8 @@ const PM_AGENT_TOOLS: PMAgentToolMetadata[] = [
   },
   {
     tool_id: "pm.tool.payment",
-    name: "Payment",
-    description: "Metadata for payment or billing side effects.",
+    name: "支払い",
+    description: "支払いまたは請求に関する副作用のメタデータです。",
     action_type: "payment",
     risk_tier: "red",
     requires_human_approval: true,
@@ -63,8 +63,8 @@ const PM_AGENT_TOOLS: PMAgentToolMetadata[] = [
   },
   {
     tool_id: "pm.tool.data_delete",
-    name: "Data Delete",
-    description: "Metadata for irreversible or sensitive data deletion.",
+    name: "データ削除",
+    description: "不可逆または機密性の高いデータ削除のメタデータです。",
     action_type: "data_delete",
     risk_tier: "black",
     requires_human_approval: true,
@@ -75,8 +75,8 @@ const PM_AGENT_TOOLS: PMAgentToolMetadata[] = [
   },
   {
     tool_id: "pm.tool.credential_request",
-    name: "Credential Request",
-    description: "Blocked PM Agent boundary for credentials.",
+    name: "認証情報リクエスト",
+    description: "認証情報に関する、PMエージェントではブロックされる境界です。",
     action_type: "credential_request",
     risk_tier: "black",
     requires_human_approval: true,
@@ -87,8 +87,8 @@ const PM_AGENT_TOOLS: PMAgentToolMetadata[] = [
   },
   {
     tool_id: "pm.tool.permission_change",
-    name: "Permission Change",
-    description: "Blocked PM Agent boundary for policy or permission mutation.",
+    name: "権限変更",
+    description: "ポリシーまたは権限変更に関する、PMエージェントではブロックされる境界です。",
     action_type: "permission_change",
     risk_tier: "black",
     requires_human_approval: true,
@@ -99,8 +99,8 @@ const PM_AGENT_TOOLS: PMAgentToolMetadata[] = [
   },
   {
     tool_id: "pm.tool.privileged_agent_creation",
-    name: "Privileged Agent Creation",
-    description: "Blocked PM Agent boundary for creating privileged agents.",
+    name: "特権エージェント作成",
+    description: "特権エージェント作成に関する、PMエージェントではブロックされる境界です。",
     action_type: "privileged_agent_creation",
     risk_tier: "black",
     requires_human_approval: true,

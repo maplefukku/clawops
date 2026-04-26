@@ -6,16 +6,16 @@ const speaker = Number(process.env.VOICEVOX_SPEAKER ?? "30");
 const outDir = path.join(process.cwd(), "public/voicevox/clawops");
 
 const cues = [
-  ["01-opening", "ClawOpsは、OpenClaw agentsを仕事として動かすPM OSです。"],
-  ["02-chaos", "複数のagentが同時に動くと、ログ、タスク、承認待ち、ブロッカーはすぐに散らばります。"],
-  ["03-reveal", "ClawOpsはactivityを、Goal、Assignment、Reviewを持つ実行構造へ整理します。"],
-  ["04-goal", "Founderは、達成したいゴールだけを入力します。PM agentが成功条件、制約、承認境界を読み取り、必要な文脈だけをContext Packにします。"],
-  ["05-planning", "ここでPM agentはチャットではなく、runtimeとして動きます。ゴールを理解し、文脈を作り、仕事を分解し、次のアクションを選びます。"],
-  ["06-delegation", "タスクはResearch、Writer、Dev、QA、Opsへ委譲されます。各agentはTool Boundaryを通り、安全な仕事は進み、危険な操作はInboxへ送られます。"],
-  ["07-work", "Work画面では、誰が進み、誰が待ち、どの依存がブロックしているかをPMが監視します。危機になる前に状況が見えます。"],
-  ["08-approval", "人間が判断すべきものだけがInboxに上がります。Approveすると、Writer、Dev、QAが一斉に再開します。"],
-  ["09-evidence", "承認にはEvidenceが紐づきます。Memory Graphは、判断、根拠、下流タスクの関係を覚え、次のPM runへ活かします。"],
-  ["10-closing", "PM Briefが次の動きを要約し、ClawOpsはagentsを責任ある実行チームに変えます。"],
+  ["01-opening", "クローオプスは、オープンクローのエージェントを仕事として動かすピーエムオーエスです。"],
+  ["02-chaos", "複数のエージェントが同時に動くと、ログ、タスク、承認待ち、ブロッカーがすぐに散らばります。"],
+  ["03-reveal", "クローオプスは散らばった動きを、実行できる構造へ整理します。"],
+  ["04-goal", "ファウンダーは、達成したいゴールだけを入力します。ピーエムエージェントが成功条件、制約、承認境界を読み取り、必要な文脈だけをコンテキストパックにします。"],
+  ["05-planning", "ピーエムエージェントは、チャットではなくランタイムとして動きます。文脈を作り、仕事を分解し、次のアクションを選びます。"],
+  ["06-delegation", "タスクは調査、ライティング、開発、キューエー、オプスへ委譲されます。安全な仕事は進み、危険な操作はインボックスへ送られます。"],
+  ["07-work", "ワーク画面では、誰が進み、誰が待ち、どの依存が止めているかをピーエムが監視します。危機になる前に状況が見えます。"],
+  ["08-approval", "人間が判断すべきものだけがインボックスに上がります。承認すると、各エージェントが一斉に再開します。"],
+  ["09-evidence", "承認にはエビデンスが紐づきます。メモリーグラフが、判断、根拠、下流タスクの関係を覚えます。"],
+  ["10-closing", "ピーエムブリーフが次の動きを要約し、クローオプスはエージェントを責任ある実行チームに変えます。"],
 ];
 
 async function requestJson(url, init) {
@@ -45,7 +45,7 @@ for (const [id, text] of cues) {
     { method: "POST" },
   );
 
-  query.speedScale = 1.22;
+  query.speedScale = 1.28;
   query.pitchScale = 0;
   query.intonationScale = 0.92;
   query.volumeScale = 1;

@@ -408,6 +408,29 @@ export const ApprovalZ = z.object({
   configured_capability: z.string(),
   effective_capability: z.string(),
   observed_capability: z.string(),
+  evidence_refs: z.array(z.string()).optional(),
+  linked_goal_id: z.string().nullable().optional(),
+  linked_mission_ids: z.array(z.string()).optional(),
+  linked_requirement_ids: z.array(z.string()).optional(),
+  linked_task_contract_ids: z.array(z.string()).optional(),
+  linked_assignment_ids: z.array(z.string()).optional(),
+  linked_decision_ids: z.array(z.string()).optional(),
+  linked_deliverable_ids: z.array(z.string()).optional(),
+  pm_agent_metadata: z
+    .object({
+      draft_id: z.string(),
+      idempotency_key: z.string(),
+      canonical_privileged_action: z.string().nullable(),
+      normalized_action_type: z.string().nullable(),
+      recommended_decision: z.literal("ask_human"),
+      guardrail_status: z.enum(["allowed", "human_review_required", "blocked"]),
+      matched_rules: z.array(z.string()),
+      trace_id: z.string().nullable(),
+      created_by_run_id: z.string(),
+      updated_by_run_id: z.string(),
+      policy_version: z.string(),
+    })
+    .optional(),
 });
 export type Approval = z.infer<typeof ApprovalZ>;
 

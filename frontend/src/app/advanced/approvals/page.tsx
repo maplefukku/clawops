@@ -71,17 +71,16 @@ export default function ApprovalsPage() {
     <div>
       <PageHeader>
         <div>
-          <PageTitle>Approvals</PageTitle>
+          <PageTitle>承認</PageTitle>
           {!isLoading && (
             <PageSubtitle>
-              {pendingCount} pending · {approvedCount} approved · {deniedCount} denied
+              {pendingCount}件保留中 · {approvedCount}件承認済み · {deniedCount}件拒否
             </PageSubtitle>
           )}
         </div>
         <PageActions>
           <Button variant="secondary" size="sm" onClick={() => refetch()}>
-            <RefreshCw className="size-3.5" />
-            Refresh
+            <RefreshCw className="size-3.5" />更新
           </Button>
         </PageActions>
       </PageHeader>
@@ -96,8 +95,7 @@ export default function ApprovalsPage() {
       />
 
       {!canDecide && (
-        <div className="surface rounded-lg px-4 py-3 mb-4 text-[12.5px] text-fg-muted ring-1 ring-amber-500/20">
-          Inspector mode is read-only. Switch to Operator mode to approve or deny pending actions.
+        <div className="surface rounded-lg px-4 py-3 mb-4 text-[12.5px] text-fg-muted ring-1 ring-amber-500/20">インスペクターモードは読み取り専用です。保留中の操作を承認または拒否するには運用者モードに切り替えてください。
         </div>
       )}
 
@@ -110,7 +108,7 @@ export default function ApprovalsPage() {
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={Inbox}
-          title="No approvals match this filter"
+          title="この条件に合う承認はありません"
         />
       ) : (
         <div className="grid grid-cols-1 gap-3">

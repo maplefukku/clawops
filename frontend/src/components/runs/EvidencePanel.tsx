@@ -25,6 +25,17 @@ const FAKE_EVIDENCE = [
 
 type RedactionStatus = "clean" | "redacted" | "denied";
 
+const REDACTION_LABEL: Record<RedactionStatus, string> = {
+  clean: "秘匿なし",
+  redacted: "秘匿済み",
+  denied: "拒否",
+};
+
+const MODE_LABEL = {
+  inspector: "インスペクター",
+  operator: "運用者",
+} as const;
+
 function redactionTone(s: RedactionStatus) {
   if (s === "clean") return "success" as const;
   if (s === "redacted") return "warn" as const;
@@ -62,22 +73,18 @@ export function EvidencePanel({ count }: EvidencePanelProps) {
       <div className="flex items-center gap-3 mb-3">
         <span className="inline-flex items-center gap-1.5 text-[12.5px] text-fg-muted">
           <FileSearch className="size-3.5 text-fg-subtle" />
-          {count} evidence reference{count !== 1 ? "s" : ""}
+          根拠参照 {count}件
         </span>
       </div>
-      <p className="text-[12.5px] text-fg-muted leading-relaxed mb-4">
-        Evidence payloads are subject to redaction enforcement. Redacted records are stored
-        encrypted and require operator role to access. All evidence access is audited.
+      <p className="text-[12.5px] text-fg-muted leading-relaxed mb-4">根拠ペイロードには秘匿化が適用されます。秘匿済みレコードは暗号化保存され、アクセスには運用者ロールが必要です。すべての根拠アクセスは監査されます。
       </p>
-      <Button variant="secondary" size="sm" onClick={openDrawer}>
-        Open evidence drawer
+      <Button variant="secondary" size="sm" onClick={openDrawer}>根拠ドロワーを開く
       </Button>
 
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerHeader onClose={() => setOpen(false)}>
-          <DrawerTitle>Evidence</DrawerTitle>
-          <DrawerDescription>
-            Evidence access is audited. Operator role required to open redacted payloads.
+          <DrawerTitle>根拠</DrawerTitle>
+          <DrawerDescription>根拠アクセスは監査されます。秘匿済みペイロードを開くには運用者ロールが必要です。
           </DrawerDescription>
         </DrawerHeader>
         <DrawerBody>
@@ -102,7 +109,7 @@ export function EvidencePanel({ count }: EvidencePanelProps) {
                     </span>
                   </div>
                   <StatusPill tone={redactionTone(item.redaction_status)} dot={false}>
-                    {item.redaction_status}
+                    {REDACTION_LABEL[item.redaction_status]}
                   </StatusPill>
                 </button>
               ))}
@@ -111,14 +118,14 @@ export function EvidencePanel({ count }: EvidencePanelProps) {
             <div className="surface-2 rounded-md hairline min-h-[280px]">
               <div className="flex flex-col gap-3 border-b border-black/[0.08] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                  <p className="text-[12px] font-medium text-fg">Evidence payload</p>
+                  <p className="text-[12px] font-medium text-fg">根拠ペイロード</p>
                   <p className="font-mono text-[10.5px] text-fg-subtle truncate">
-                    {selectedId ?? "no evidence selected"}
+                    {selectedId ?? "根拠が選択されていません"}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusPill tone={canRequestRaw ? "success" : "warn"} dot={false}>
-                    {mode}
+                    {MODE_LABEL[mode]}
                   </StatusPill>
                   <Button
                     variant="secondary"
@@ -127,22 +134,21 @@ export function EvidencePanel({ count }: EvidencePanelProps) {
                     onClick={() => setRaw(true)}
                     className="w-full sm:w-auto"
                   >
-                    <Shield className="size-3.5" />
-                    Raw
+                    <Shield className="size-3.5" />生データ
                   </Button>
                 </div>
               </div>
 
               <div className="p-4">
                 {selectedEvidence.isLoading ? (
-                  <p className="text-[12.5px] text-fg-muted">Loading evidence…</p>
+                  <p className="text-[12.5px] text-fg-muted">根拠を読み込み中…</p>
                 ) : selectedEvidence.isError ? (
                   <div className="flex items-start gap-2 rounded-lg bg-red-500/10 px-3 py-2 text-[12px] text-red-700 ring-1 ring-red-500/25">
                     <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
                     <span>
                       {selectedEvidence.error instanceof Error
                         ? selectedEvidence.error.message
-                        : "Evidence access denied"}
+                        : "根拠アクセスが拒否されました"}
                     </span>
                   </div>
                 ) : selectedEvidence.data ? (
@@ -152,7 +158,7 @@ export function EvidencePanel({ count }: EvidencePanelProps) {
                         tone={selectedEvidence.data.access.raw_granted ? "danger" : "warn"}
                         dot={false}
                       >
-                        {selectedEvidence.data.access.raw_granted ? "raw granted" : "redacted"}
+                        {selectedEvidence.data.access.raw_granted ? "生データ許可済み" : "秘匿済み"}
                       </StatusPill>
                       <span className="text-[12px] text-fg-muted">
                         {selectedEvidence.data.access.reason}
@@ -163,13 +169,11 @@ export function EvidencePanel({ count }: EvidencePanelProps) {
                         selectedEvidence.data.redacted_payload}
                     </pre>
                     <div className="flex items-center gap-1.5 text-[11.5px] text-fg-subtle">
-                      <Eye className="size-3.5" />
-                      Access audited under {selectedEvidence.data.access.policy_version}
+                      <Eye className="size-3.5" />監査対象アクセス: {selectedEvidence.data.access.policy_version}
                     </div>
                   </div>
                 ) : (
-                  <p className="text-[12.5px] text-fg-muted">
-                    Select an evidence record.
+                  <p className="text-[12.5px] text-fg-muted">根拠レコードを選択してください。
                   </p>
                 )}
               </div>

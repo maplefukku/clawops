@@ -9,10 +9,11 @@ import {
   Bot,
   Building2,
   ClipboardList,
-  Home,
   Inbox,
   MessageSquare,
+  MoreHorizontal,
   PackageCheck,
+  Radar,
   Shield,
   ShieldCheck,
   SlidersHorizontal,
@@ -31,23 +32,28 @@ type NavItem = {
 };
 
 const PRIMARY_NAV: NavItem[] = [
-  { label: "Home", href: "/home", icon: Home },
-  { label: "Work", href: "/work", icon: Target },
-  { label: "Agents", href: "/agents", icon: Bot },
-  { label: "Runs", href: "/runs", icon: Workflow },
-  { label: "Approvals", href: "/approvals", icon: ShieldCheck },
-  { label: "Inbox", href: "/inbox", icon: Inbox, badge: "inbox" },
-  { label: "Governance", href: "/governance", icon: Shield },
-  { label: "Health", href: "/health", icon: Activity },
+  { label: "今日", href: "/home", icon: Target },
+  { label: "作業", href: "/work", icon: ClipboardList },
+  { label: "相談", href: "/pm", icon: MessageSquare },
+  { label: "その他", href: "/more", icon: MoreHorizontal, badge: "inbox" },
+];
+
+const MORE_NAV: NavItem[] = [
+  { label: "目標", href: "/goals", icon: Target },
+  { label: "受信箱", href: "/inbox", icon: Inbox, badge: "inbox" },
+  { label: "割り当て", href: "/assignments", icon: ClipboardList },
+  { label: "エージェント", href: "/agents", icon: Bot },
+  { label: "成果物", href: "/deliverables", icon: PackageCheck },
+  { label: "自律性", href: "/autonomy", icon: SlidersHorizontal },
+  { label: "組織", href: "/org", icon: Building2 },
 ];
 
 const ADVANCED_NAV: NavItem[] = [
-  { label: "Goals", href: "/goals", icon: Target },
-  { label: "Assignments", href: "/assignments", icon: ClipboardList },
-  { label: "PM", href: "/pm", icon: MessageSquare },
-  { label: "Autonomy", href: "/autonomy", icon: SlidersHorizontal },
-  { label: "Org", href: "/org", icon: Building2 },
-  { label: "Deliverables", href: "/deliverables", icon: PackageCheck },
+  { label: "PMエージェント", href: "/pm-agent", icon: Radar },
+  { label: "承認", href: "/approvals", icon: ShieldCheck },
+  { label: "実行履歴", href: "/runs", icon: Workflow },
+  { label: "ガバナンス", href: "/governance", icon: Shield },
+  { label: "ヘルス", href: "/advanced/health", icon: Activity },
 ];
 
 const ACTIVE_ALIASES: Record<string, string[]> = {
@@ -56,6 +62,22 @@ const ACTIVE_ALIASES: Record<string, string[]> = {
   "/governance": ["/advanced/governance"],
   "/health": ["/advanced/health"],
 };
+
+const MORE_ACTIVE_PREFIXES = [
+  "/goals",
+  "/inbox",
+  "/assignments",
+  "/agents",
+  "/deliverables",
+  "/autonomy",
+  "/org",
+  "/pm-agent",
+  "/approvals",
+  "/runs",
+  "/governance",
+  "/health",
+  "/advanced",
+];
 
 function InboxBadge() {
   const items = useFounderInbox({ status: "open" });
@@ -72,6 +94,13 @@ function isActivePath(pathname: string, href: string): boolean {
   if (pathname === href || pathname.startsWith(`${href}/`)) return true;
   return (ACTIVE_ALIASES[href] ?? []).some(
     (alias) => pathname === alias || pathname.startsWith(`${alias}/`),
+  );
+}
+
+function isMorePath(pathname: string): boolean {
+  if (pathname === "/more") return true;
+  return MORE_ACTIVE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 }
 
@@ -203,18 +232,23 @@ export function Sidebar() {
           <span className="truncate text-[13px] font-semibold leading-tight text-[var(--color-fg)]">
             ClawOps
           </span>
-          <span className="truncate text-[11px] leading-tight text-[var(--color-fg-subtle)]">
-            Workspace
+          <span className="truncate text-[11px] leading-tight text-[var(--color-fg-subtle)]">ワークスペース
           </span>
         </span>
       </div>
 
       <nav className="flex flex-1 flex-col gap-3 overflow-y-auto px-2 py-3">
-        <NavSection label="Pages" items={PRIMARY_NAV} expanded={isOperator} />
+        <NavSection label="ページ" items={PRIMARY_NAV} expanded={isOperator} />
+        <NavSection
+          label="その他"
+          items={MORE_NAV}
+          expanded={isOperator}
+          muted
+        />
       </nav>
       <div className="border-t border-[var(--color-border)] px-2 pb-3 pt-2">
         <NavSection
-          label="More"
+          label="詳細"
           items={ADVANCED_NAV}
           expanded={isOperator}
           alwaysShowLabel
@@ -229,53 +263,32 @@ export function MobileNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="border-b border-[var(--color-border)] bg-[var(--color-surface-2)] md:hidden">
-      <div className="scrollbar-none overflow-x-auto px-3 py-2">
-        <div className="flex min-w-max items-center gap-1">
-          {PRIMARY_NAV.map(({ label, href, icon: Icon, badge }) => {
-            const active = isActivePath(pathname, href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={cn(
-                  "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12px] font-medium transition-colors",
-                  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)]",
-                  active
-                    ? "bg-black/[0.06] text-fg"
-                    : "text-fg-muted hover:bg-black/[0.04] hover:text-fg",
-                )}
-              >
-                <Icon className="size-3.5 shrink-0" aria-hidden />
-                <span>{label}</span>
-                {badge === "inbox" && <InboxBadge />}
-              </Link>
-            );
-          })}
-          <span className="mx-1 h-5 w-px bg-[var(--color-border)]" aria-hidden />
-          <span className="inline-flex h-8 items-center px-1 text-[10px] font-medium uppercase tracking-wider text-fg-subtle">
-            More
-          </span>
-          {ADVANCED_NAV.map(({ label, href, icon: Icon }) => {
-            const active = isActivePath(pathname, href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={cn(
-                  "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12px] font-medium transition-colors",
-                  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)]",
-                  active
-                    ? "bg-black/[0.06] text-fg"
-                    : "text-fg-subtle hover:bg-black/[0.04] hover:text-fg-muted",
-                )}
-              >
-                <Icon className="size-3.5 shrink-0" aria-hidden />
-                <span>{label}</span>
-              </Link>
-            );
-          })}
-        </div>
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--color-border)] bg-[var(--color-bg)]/95 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 backdrop-blur md:hidden">
+      <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
+        {PRIMARY_NAV.map(({ label, href, icon: Icon, badge }) => {
+          const active = href === "/more" ? isMorePath(pathname) : isActivePath(pathname, href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={cn(
+                "relative flex h-11 flex-col items-center justify-center gap-1 rounded-md text-[11px] font-medium transition-colors",
+                "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)]",
+                active
+                  ? "bg-black/[0.06] text-fg"
+                  : "text-fg-muted hover:bg-black/[0.04] hover:text-fg",
+              )}
+            >
+              <Icon className="size-4 shrink-0" aria-hidden />
+              <span>{label}</span>
+              {badge === "inbox" && (
+                <span className="absolute right-2 top-1">
+                  <InboxBadge />
+                </span>
+              )}
+            </Link>
+          );
+        })}
       </div>
     </nav>
   );

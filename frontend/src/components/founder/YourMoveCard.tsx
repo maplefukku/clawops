@@ -23,7 +23,7 @@ const TYPE_LABEL: Record<FounderInboxItemType, string> = {
   blocked: "ブロック",
   escalation: "エスカレーション",
   human_task: "人間タスク",
-  fyi: "FYI",
+  fyi: "参考情報",
 };
 
 function ringClass(item: FounderInboxItem): string {

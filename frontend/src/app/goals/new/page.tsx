@@ -16,23 +16,23 @@ import { Button, PageHeader, PageSubtitle, PageTitle } from "@/components/ui";
 import { useCreateGoal, type CreateGoalInput } from "@/hooks/useFounderHQ";
 import { cn } from "@/lib/utils";
 
-const AI_SCOPE = ["research", "spec", "implementation", "qa", "docs"];
+const AI_SCOPE = ["調査", "仕様", "実装", "QA", "ドキュメント"];
 const APPROVAL_ACTIONS = [
-  "production_deploy",
-  "external_send",
-  "payment",
-  "data_delete",
-  "credential_request",
-  "budget_overrun",
-  "major_scope_change",
-  "new_privileged_agent",
+  "本番デプロイ",
+  "外部送信",
+  "決済",
+  "データ削除",
+  "認証情報リクエスト",
+  "予算超過",
+  "大幅なスコープ変更",
+  "新しい特権エージェント",
 ];
 const QUALITY_CRITERIA = [
-  "mobile responsive",
-  "basic SEO configured",
-  "form submission verified",
+  "モバイル対応",
+  "基本SEO設定済み",
+  "フォーム送信検証済み",
   "Lighthouse 90+",
-  "review evidence attached",
+  "レビュー根拠を添付",
 ];
 
 type Preview = {
@@ -54,11 +54,11 @@ export default function NewGoalPage() {
 
   const missionPreview = useMemo(
     () => [
-      "Clarify success criteria and approval gates",
-      "Generate requirement hierarchy",
-      "Create mission plan and task contracts",
-      "Dispatch low-risk AI work inside the autonomy envelope",
-      "Prepare human Inbox decisions for blocked or privileged actions",
+      "成功基準と承認ゲートを明確化",
+      "要件階層を生成",
+      "ミッション計画とタスク契約を作成",
+      "自律範囲内で低リスクAI作業を割り当て",
+      "停止中または特権操作の判断を受信箱へ準備",
     ],
     [],
   );
@@ -79,7 +79,7 @@ export default function NewGoalPage() {
     setPreview(nextPreview);
 
     if (!nextPreview.title) {
-      setSubmitError("Goal is required.");
+      setSubmitError("目標を入力してください。");
       return;
     }
 
@@ -104,18 +104,15 @@ export default function NewGoalPage() {
     <div className="mx-auto w-full max-w-6xl">
       <PageHeader>
         <div>
-          <PageTitle>New goal</PageTitle>
-          <PageSubtitle>
-            Define intent, participants, permissions, deadline, and quality
-            criteria before PM plans.
+          <PageTitle>新しい目標</PageTitle>
+          <PageSubtitle>PMが計画する前に、意図、参加者、権限、期限、品質基準を定義します。
           </PageSubtitle>
         </div>
         <Link
           href="/goals"
           className="inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium text-fg-muted hover:bg-black/[0.04] hover:text-fg"
         >
-          <ArrowLeft size={14} aria-hidden />
-          Goals
+          <ArrowLeft size={14} aria-hidden />目標
         </Link>
       </PageHeader>
 
@@ -126,25 +123,23 @@ export default function NewGoalPage() {
         <div className="space-y-4">
           <FormSection
             icon={ClipboardList}
-            title="Goal"
-            description="The outcome PM should organize work around."
+            title="目標"
+            description="PMが作業を組み立てる中心となる成果です。"
           >
             <label className="block">
-              <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-fg-subtle">
-                Goal
+              <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-fg-subtle">目標
               </span>
               <textarea
                 name="goal"
                 rows={5}
                 required
-                defaultValue="Launch the paid beta without lowering the quality bar"
+                defaultValue="品質基準を下げずに有料ベータを公開する"
                 className={fieldClass("min-h-[120px] resize-y py-2")}
               />
             </label>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-fg-subtle">
-                  Deadline
+                <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-fg-subtle">期限
                 </span>
                 <input
                   name="deadline"
@@ -153,12 +148,11 @@ export default function NewGoalPage() {
                 />
               </label>
               <label className="block">
-                <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-fg-subtle">
-                  Desired outcome
+                <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-fg-subtle">望む成果
                 </span>
                 <input
                   name="desired_outcome"
-                  defaultValue="First 10 paid beta users can safely purchase"
+                  defaultValue="最初の有料ベータユーザー10名が安全に購入できる"
                   className={fieldClass()}
                 />
               </label>
@@ -167,32 +161,32 @@ export default function NewGoalPage() {
 
           <FormSection
             icon={Users}
-            title="Participants"
-            description="Humans and AI agents PM can assign, review with, or escalate to."
+            title="参加者"
+            description="PMが割り当て、レビュー、エスカレーションできる人間とAIエージェント。"
           >
             <textarea
               name="participants"
               rows={5}
-              defaultValue={`founder: 5h/week, product direction, final approval
-writer agent: copy and release notes
-dev agent: implementation, no deploy authority
-qa agent: review contracts and smoke tests`}
+              defaultValue={`創業者: 週5時間、プロダクト方針、最終承認
+ライターエージェント: コピーとリリースノート
+開発エージェント: 実装、デプロイ権限なし
+QAエージェント: レビュー契約とスモークテスト`}
               className={fieldClass("min-h-[116px] resize-y py-2 font-mono text-[12px]")}
             />
           </FormSection>
 
           <FormSection
             icon={Bot}
-            title="AI delegation scope"
-            description="Work PM may start or assign without step-by-step human instruction."
+            title="AI委任範囲"
+            description="PMが人間の逐次指示なしに開始または割り当てできる作業範囲。"
           >
             <CheckboxGrid name="ai_scope" options={AI_SCOPE} defaultChecked />
           </FormSection>
 
           <FormSection
             icon={ShieldCheck}
-            title="Human approval required"
-            description="Privileged actions that PM must stop and raise to Inbox."
+            title="人間の承認が必要"
+            description="PMが停止して受信箱へ上げる必要がある特権操作。"
           >
             <CheckboxGrid
               name="approval_actions"
@@ -203,24 +197,24 @@ qa agent: review contracts and smoke tests`}
 
           <FormSection
             icon={CheckCircle2}
-            title="Quality criteria"
-            description="The review bar PM should use before accepting deliverables."
+            title="品質基準"
+            description="PMが成果物を受け入れる前に使うレビュー基準。"
           >
             <CheckboxGrid name="quality" options={QUALITY_CRITERIA} defaultChecked />
           </FormSection>
 
           <FormSection
             icon={Sparkles}
-            title="Advanced constraints"
-            description="Budget, brand, legal, security, forbidden actions, dependencies, and required formats."
+            title="詳細制約"
+            description="予算、ブランド、法務、セキュリティ、禁止操作、依存関係、必須形式。"
           >
             <textarea
               name="constraints"
               rows={5}
-              defaultValue={`Do not show raw logs in primary views.
-Production deploy and external send require approval.
-Prefer reversible work before interrupting the founder.
-No credential access for AI agents.`}
+              defaultValue={`主要画面では生ログを表示しない。
+本番デプロイと外部送信には承認が必要。
+創業者へ割り込む前に可逆な作業を優先する。
+AIエージェントに認証情報アクセスを与えない。`}
               className={fieldClass("min-h-[116px] resize-y py-2 font-mono text-[12px]")}
             />
           </FormSection>
@@ -228,7 +222,7 @@ No credential access for AI agents.`}
 
         <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
           <section className="surface-2 rounded-lg p-4 ring-1 ring-black/[0.08]">
-            <p className="text-[13px] font-semibold text-fg">PM plan preview</p>
+            <p className="text-[13px] font-semibold text-fg">PM計画プレビュー</p>
             <ol className="mt-3 space-y-2">
               {missionPreview.map((item, index) => (
                 <li key={item} className="flex gap-2 text-[12.5px] text-fg-muted">
@@ -243,7 +237,7 @@ No credential access for AI agents.`}
               className="mt-4 w-full"
               loading={createGoal.isPending}
             >
-              {createGoal.isPending ? "Saving goal" : "Save goal and start plan"}
+              {createGoal.isPending ? "目標を保存中" : "目標を保存して計画開始"}
             </Button>
             {submitError && (
               <p
@@ -257,30 +251,24 @@ No credential access for AI agents.`}
 
           {preview && (
             <section className="surface-2 rounded-lg p-4 ring-1 ring-emerald-400/20">
-              <p className="text-[13px] font-semibold text-fg">
-                Goal preview
+              <p className="text-[13px] font-semibold text-fg">目標プレビュー
               </p>
-              <p className="mt-2 text-[12.5px] leading-relaxed text-fg-muted">
-                PM has enough structure to generate requirements, missions,
-                task contracts, reviews, and Inbox decisions.
+              <p className="mt-2 text-[12.5px] leading-relaxed text-fg-muted">PMが要件、ミッション、タスク契約、レビュー、受信箱の判断を生成できるだけの構造があります。
               </p>
               <div className="mt-3 space-y-2 text-[12px]">
-                <PreviewRow label="Goal" value={preview.title || "Untitled"} />
-                <PreviewRow label="Outcome" value={preview.desiredOutcome || "Not set"} />
-                <PreviewRow label="AI scope" value={preview.aiScope.join(", ")} />
-                <PreviewRow label="Approvals" value={`${preview.approvals.length} gates`} />
-                <PreviewRow label="Quality" value={`${preview.quality.length} checks`} />
+                <PreviewRow label="目標" value={preview.title || "無題"} />
+                <PreviewRow label="成果" value={preview.desiredOutcome || "未設定"} />
+                <PreviewRow label="AI範囲" value={preview.aiScope.join(", ")} />
+                <PreviewRow label="承認" value={`${preview.approvals.length}件の承認ゲート`} />
+                <PreviewRow label="品質" value={`${preview.quality.length}件の品質チェック`} />
               </div>
             </section>
           )}
 
           <section className="rounded-lg border border-black/[0.08] px-4 py-3">
-            <p className="text-[12px] font-medium text-fg-subtle">
-              Human control
+            <p className="text-[12px] font-medium text-fg-subtle">人間による制御
             </p>
-            <p className="mt-1 text-[12px] leading-relaxed text-fg-muted">
-              PM can plan, assign low-risk work, review outputs, and replan
-              locally. It still stops for approval-gated actions.
+            <p className="mt-1 text-[12px] leading-relaxed text-fg-muted">PMは計画、低リスク作業の割り当て、成果物レビュー、ローカル再計画ができます。ただし承認ゲート対象の操作では停止します。
             </p>
           </section>
         </aside>
@@ -360,14 +348,14 @@ function PreviewRow({ label, value }: { label: string; value: string }) {
 function buildGoalDescription(preview: Preview) {
   return [
     preview.title,
-    preview.participants ? `Participants:\n${preview.participants}` : null,
+    preview.participants ? `参加者:\n${preview.participants}` : null,
     preview.aiScope.length > 0
-      ? `AI delegation scope: ${preview.aiScope.join(", ")}`
+      ? `AI委任範囲: ${preview.aiScope.join(", ")}`
       : null,
     preview.approvals.length > 0
-      ? `Human approval required: ${preview.approvals.join(", ")}`
+      ? `人間承認が必要: ${preview.approvals.join(", ")}`
       : null,
-    preview.constraints ? `Constraints:\n${preview.constraints}` : null,
+    preview.constraints ? `制約:\n${preview.constraints}` : null,
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -382,9 +370,9 @@ function toIsoDateTime(value: string): string | null {
 
 function errorMessage(error: unknown) {
   if (error instanceof Error && error.message) {
-    return `Could not save goal: ${error.message}`;
+    return `目標を保存できませんでした: ${error.message}`;
   }
-  return "Could not save goal.";
+  return "目標を保存できませんでした。";
 }
 
 function fieldClass(extra?: string) {

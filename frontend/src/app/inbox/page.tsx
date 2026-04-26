@@ -7,9 +7,13 @@ import { InboxFilters } from "@/components/founder/InboxFilters";
 import { InboxList } from "@/components/founder/InboxList";
 import { InboxDetail } from "@/components/founder/InboxDetail";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { pickInitialInboxItem, sortInboxItemsByPriority } from "@/lib/inbox-priority";
+import { pickInitialInboxItem } from "@/lib/inbox-priority";
 import { isSameDay } from "@/lib/utils";
-import type { FounderInboxItemStatus, FounderInboxItemType, InboxDecisionAction } from "@/lib/mock-pm-state";
+import type {
+  FounderInboxItemStatus,
+  FounderInboxItemType,
+  InboxDecisionAction,
+} from "@/lib/mock-pm-state";
 
 type TypeFilterValue = FounderInboxItemType | "all";
 type StatusFilterValue = FounderInboxItemStatus | "all";
@@ -24,15 +28,15 @@ export default function InboxPage() {
 
 function InboxPageLoading() {
   return (
-    <div className="flex min-h-0 flex-col gap-4">
-      <div className="flex shrink-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+    <div className="flex flex-col h-full min-h-0 p-4 gap-4">
+      <div className="flex items-baseline justify-between gap-4 shrink-0">
         <Skeleton className="h-6 w-24 rounded" />
         <Skeleton className="h-4 w-36 rounded" />
       </div>
       <Skeleton className="h-9 w-full rounded" />
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]">
-        <Skeleton className="h-[520px] rounded-lg" />
-        <Skeleton className="h-[520px] rounded-lg" />
+      <div className="grid flex-1 min-h-0 grid-cols-1 gap-4 lg:grid-cols-[360px_1fr]">
+        <Skeleton className="h-[520px] rounded-xl" />
+        <Skeleton className="h-[520px] rounded-xl" />
       </div>
     </div>
   );
@@ -53,7 +57,7 @@ function InboxPageInner() {
 
   const localItems = useMemo(
     () =>
-      sortInboxItemsByPriority(allItems).map((item) => {
+      allItems.map((item) => {
         const decidedAt = optimisticDoneAt[item.id];
         if (!decidedAt) return item;
         return {
@@ -65,26 +69,22 @@ function InboxPageInner() {
     [allItems, optimisticDoneAt],
   );
 
-  const filtered = useMemo(
-    () =>
-      localItems.filter((item) => {
-        if (typeFilter !== "all" && item.type !== typeFilter) return false;
-        if (statusFilter !== "all" && item.status !== statusFilter) return false;
-        return true;
-      }),
-    [localItems, statusFilter, typeFilter],
-  );
-
   const selectedId = useMemo(() => {
-    if (filtered.length === 0) return null;
-    if (focusParam && filtered.some((i) => i.id === focusParam)) {
+    if (localItems.length === 0) return null;
+    if (focusParam && localItems.some((i) => i.id === focusParam)) {
       return focusParam;
     }
-    if (manualSelectedId && filtered.some((i) => i.id === manualSelectedId)) {
+    if (manualSelectedId && localItems.some((i) => i.id === manualSelectedId)) {
       return manualSelectedId;
     }
-    return pickInitialInboxItem(filtered)?.id ?? null;
-  }, [filtered, focusParam, manualSelectedId]);
+    return pickInitialInboxItem(localItems)?.id ?? null;
+  }, [focusParam, localItems, manualSelectedId]);
+
+  const filtered = localItems.filter(
+    (item) =>
+      (typeFilter === "all" || item.type === typeFilter) &&
+      (statusFilter === "all" || item.status === statusFilter),
+  );
 
   const selected = localItems.find((i) => i.id === selectedId) ?? null;
 
@@ -95,19 +95,14 @@ function InboxPageInner() {
     let today = 0;
     for (const item of localItems) {
       if (item.status === "open" || item.status === "waiting_on_pm") open++;
-      if (
-        item.status === "open" &&
-        (item.type === "approval" || item.type === "decision" || item.type === "blocked" || item.type === "escalation")
-      ) {
-        blocking++;
-      }
+      if (item.type === "decision" && item.status === "open") blocking++;
       if (item.due_at && isSameDay(new Date(item.due_at), now)) today++;
     }
     return { openCount: open, blockingCount: blocking, todayCount: today };
   }, [localItems]);
 
   const handleDecide = useCallback(
-    (id: string, selectedOptionId: InboxDecisionAction | null) => {
+    (id: string, selectedOptionId: string | null) => {
       const decidedAt = new Date().toISOString();
       const updated = localItems.map((item) =>
         item.id === id
@@ -121,8 +116,9 @@ function InboxPageInner() {
       setOptimisticDoneAt((current) => ({ ...current, [id]: decidedAt }));
       const next = pickInitialInboxItem(updated.filter((i) => i.id !== id));
       setManualSelectedId(next?.id ?? null);
+      const decision = selectedOptionId as InboxDecisionAction | null;
       void decideInboxItem
-        .mutateAsync({ id, selectedOptionId })
+        .mutateAsync({ id, selectedOptionId: decision })
         .catch(() =>
           setOptimisticDoneAt((current) => {
             const nextOptimistic = { ...current };
@@ -141,14 +137,14 @@ function InboxPageInner() {
   if (isLoading && localItems.length === 0) return <InboxPageLoading />;
 
   return (
-    <div className="flex min-h-[calc(100dvh-9rem)] flex-col gap-4">
+    <div className="flex flex-col h-full min-h-0 p-4 gap-4">
       {/* Header */}
-      <div className="flex shrink-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-        <h1 className="text-[20px] font-semibold text-fg">Inbox</h1>
+      <div className="flex items-baseline justify-between gap-4 shrink-0">
+        <h1 className="text-[18px] font-semibold text-fg">受信箱</h1>
         <p className="text-[12px] text-fg-muted">
           未完了 {openCount}件
           {blockingCount > 0 && (
-            <span className="text-amber-700"> · ブロック中 {blockingCount}件</span>
+            <span className="text-amber-300"> · ブロック中 {blockingCount}件</span>
           )}
           {todayCount > 0 && ` · 今日 ${todayCount}件`}
         </p>
@@ -165,9 +161,9 @@ function InboxPageInner() {
       </div>
 
       {/* Master-detail grid */}
-      <div className="grid flex-1 grid-cols-1 gap-4 lg:min-h-0 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]">
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-4">
         {/* Left: list */}
-        <div className="max-h-[42dvh] overflow-y-auto pr-1 lg:max-h-none">
+        <div className="overflow-y-auto">
           <InboxList
             items={filtered}
             selectedId={selectedId}
@@ -176,7 +172,7 @@ function InboxPageInner() {
         </div>
 
         {/* Right: detail — sticky, fixed height, InboxDetail owns internal scroll */}
-        <div className="surface min-h-[520px] overflow-hidden rounded-lg lg:sticky lg:top-4 lg:h-[calc(100dvh-8rem)] lg:min-h-0 lg:self-start">
+        <div className="surface-2 rounded-xl ring-1 ring-white/[0.06] overflow-hidden lg:sticky lg:top-4 lg:self-start lg:h-[calc(100vh-8rem)]">
           <InboxDetail item={selected} onDecide={handleDecide} />
         </div>
       </div>

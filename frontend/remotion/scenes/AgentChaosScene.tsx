@@ -12,7 +12,13 @@ import {
 } from "lucide-react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { StatusPill } from "../components/StatusPill";
-import { agents, goal } from "../data/demoState";
+import {
+  agentLabel,
+  agents,
+  goal,
+  permissionLabel,
+  statusLabel,
+} from "../data/demoState";
 import { drawProgress, enterY, fade, fadeOut } from "../lib/animation";
 import {
   colors,
@@ -59,8 +65,8 @@ const fragmentLayouts: FragmentLayout[] = [
 
 const logFragments: LogFragment[] = [
   {
-    label: "BLOCKER",
-    value: "pricing direction needed",
+    label: "ブロッカー",
+    value: "料金方針が必要",
     tone: "warn",
     icon: "alert",
     x: 114,
@@ -73,8 +79,8 @@ const logFragments: LogFragment[] = [
     seed: 5,
   },
   {
-    label: "REVIEW",
-    value: "production deploy held",
+    label: "レビュー",
+    value: "本番デプロイ保留",
     tone: "danger",
     icon: "lock",
     x: 1120,
@@ -87,8 +93,8 @@ const logFragments: LogFragment[] = [
     seed: 17,
   },
   {
-    label: "SIGNAL",
-    value: "competitor scan attached",
+    label: "シグナル",
+    value: "競合調査を添付",
     tone: "success",
     icon: "check",
     x: 1456,
@@ -101,8 +107,8 @@ const logFragments: LogFragment[] = [
     seed: 29,
   },
   {
-    label: "WAITING",
-    value: "QA queues billing smoke test",
+    label: "待機",
+    value: "QAが請求テスト待ち",
     tone: "info",
     icon: "clock",
     x: 532,
@@ -115,8 +121,8 @@ const logFragments: LogFragment[] = [
     seed: 37,
   },
   {
-    label: "THREAD",
-    value: "launch goal stays visible",
+    label: "文脈",
+    value: "公開ゴールを維持",
     tone: "running",
     icon: "message",
     x: 1136,
@@ -144,18 +150,18 @@ const intelligenceRows: Array<{
   },
   {
     label: "担当を明確化",
-    value: "Writer, Dev, QA",
+    value: "ライター、開発、QA",
     tone: "info",
     icon: <Waypoints size={15} color={colors.info} strokeWidth={1.9} />,
   },
   {
     label: "レビューを保護",
-    value: "founder承認",
+    value: "創業者承認",
     tone: "danger",
     icon: <ShieldCheck size={15} color={colors.danger} strokeWidth={1.9} />,
   },
   {
-    label: "Evidenceを束ねる",
+    label: "証跡を束ねる",
     value: "調査、監査、条件",
     tone: "success",
     icon: <CheckCircle2 size={15} color={colors.success} strokeWidth={1.9} />,
@@ -169,14 +175,14 @@ export function AgentChaosScene() {
     const needsApproval = agent.gate.includes("approval");
     return {
       ...layout,
-      eyebrow: `${agent.name} agent`,
+      eyebrow: `${agentLabel(agent.name)}エージェント`,
       title: agent.task,
-      detail: needsApproval ? `${agent.permission} needs approval` : agent.role,
-      status: agent.status,
+      detail: needsApproval ? `${permissionLabel(agent.permission)}は承認が必要` : agent.role,
+      status: statusLabel(agent.status),
       tone: agent.tone,
     };
   });
-  const sceneOut = fadeOut(frame, 270, 24);
+  const sceneOut = fadeOut(frame, 238, 22);
   const firstCopyOpacity =
     Math.min(fade(frame, 10, 30), sceneOut) *
     interpolate(frame, [154, 236], [1, 0.38], {
@@ -225,7 +231,7 @@ export function AgentChaosScene() {
             opacity: firstCopyOpacity,
           }}
         >
-          Agentは速い。
+          エージェントは速い。
         </div>
         <div
           style={{
@@ -249,7 +255,7 @@ export function AgentChaosScene() {
             opacity: Math.min(fade(frame, 190, 28), sceneOut),
           }}
         >
-          ClawOpsは、担当・ブロッカー・Evidence・承認を仕事の構造に変える。
+          ClawOpsは、担当・ブロッカー・証跡・承認を仕事の構造に変える。
         </div>
       </div>
 
@@ -303,7 +309,7 @@ function ActivityCard({
   fragment: ActivityFragment;
 }) {
   const token = statusTokens[fragment.tone];
-  const opacity = Math.min(fade(frame, fragment.start, 18), fadeOut(frame, 274, 22));
+  const opacity = Math.min(fade(frame, fragment.start, 16), fadeOut(frame, 244, 20));
   const settle = interpolate(frame, [fragment.start, fragment.start + 106], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -392,7 +398,7 @@ function ActivityCard({
 
 function LogChip({ frame, fragment }: { frame: number; fragment: LogFragment }) {
   const token = statusTokens[fragment.tone];
-  const opacity = Math.min(fade(frame, fragment.start, 16), fadeOut(frame, 274, 22));
+  const opacity = Math.min(fade(frame, fragment.start, 14), fadeOut(frame, 244, 20));
   const settle = interpolate(frame, [fragment.start, fragment.start + 92], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -461,8 +467,8 @@ function LogChip({ frame, fragment }: { frame: number; fragment: LogFragment }) 
 }
 
 function CoordinationPanel({ frame }: { frame: number }) {
-  const opacity = Math.min(fade(frame, 146, 30), fadeOut(frame, 274, 22));
-  const y = enterY(frame, 146, 44, 22, 0);
+  const opacity = Math.min(fade(frame, 128, 24), fadeOut(frame, 244, 20));
+  const y = enterY(frame, 128, 34, 22, 0);
 
   return (
     <div
@@ -498,7 +504,7 @@ function CoordinationPanel({ frame }: { frame: number }) {
             <BrainCircuit size={18} color={colors.brand} strokeWidth={1.9} />
           </div>
           <div>
-            <div style={{ fontSize: 16, fontWeight: 690 }}>PM Intelligence</div>
+            <div style={{ fontSize: 16, fontWeight: 690 }}>PM判断</div>
             <div
               style={{
                 marginTop: 3,
@@ -511,7 +517,7 @@ function CoordinationPanel({ frame }: { frame: number }) {
             </div>
           </div>
         </div>
-        <StatusPill tone="running">live</StatusPill>
+        <StatusPill tone="running">稼働中</StatusPill>
       </div>
 
       <div
@@ -531,7 +537,7 @@ function CoordinationPanel({ frame }: { frame: number }) {
             marginBottom: 6,
           }}
         >
-          GOAL THREAD
+          ゴール文脈
         </div>
         <div style={{ fontSize: 15, fontWeight: 650, lineHeight: 1.25 }}>
           {goal.title}
@@ -601,7 +607,7 @@ function CoordinationPanel({ frame }: { frame: number }) {
       >
         <LockKeyhole size={16} color={colors.warn} strokeWidth={1.9} />
         <div style={{ fontSize: 13, fontWeight: 640 }}>
-          文脈を失う前に、次の判断だけをInboxへ。
+          文脈を失う前に、次の判断だけをインボックスへ。
         </div>
       </div>
     </div>

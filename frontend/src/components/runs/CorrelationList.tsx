@@ -13,8 +13,8 @@ export function CorrelationList({ edges }: CorrelationListProps) {
     return (
       <EmptyState
         icon={GitFork}
-        title="No correlations"
-        description="No correlation edges found for this run."
+        title="相関はありません"
+        description="この実行では相関エッジが見つかりませんでした。"
       />
     );
   }

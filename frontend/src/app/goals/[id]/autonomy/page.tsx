@@ -9,8 +9,7 @@ export default function GoalAutonomyPage() {
         href="/goals"
         className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-fg-muted hover:bg-black/[0.04] hover:text-fg"
       >
-        <ArrowLeft size={13} aria-hidden />
-        Goals
+        <ArrowLeft size={13} aria-hidden />目標
       </Link>
       <AutonomyPage />
     </div>

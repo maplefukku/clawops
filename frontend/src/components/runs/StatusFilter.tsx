@@ -6,13 +6,13 @@ import type { RunStatus } from "@/types/entities";
 type FilterOption = "all" | RunStatus;
 
 const OPTIONS: { value: FilterOption; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "running", label: "Running" },
-  { value: "blocked", label: "Blocked" },
-  { value: "succeeded", label: "Succeeded" },
-  { value: "failed", label: "Failed" },
-  { value: "cancelled", label: "Cancelled" },
-  { value: "queued", label: "Queued" },
+  { value: "all", label: "すべて" },
+  { value: "running", label: "実行中" },
+  { value: "blocked", label: "ブロック中" },
+  { value: "succeeded", label: "成功" },
+  { value: "failed", label: "失敗" },
+  { value: "cancelled", label: "キャンセル済み" },
+  { value: "queued", label: "待機中" },
 ];
 
 const ACTIVE: Record<FilterOption, string> = {

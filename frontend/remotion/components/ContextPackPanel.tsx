@@ -30,7 +30,7 @@ export function ContextPackPanel({
         <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
           <DatabaseZap size={18} color={colors.brand} strokeWidth={1.8} />
           <div>
-            <div style={{ fontSize: 14, fontWeight: 650 }}>Context Pack</div>
+            <div style={{ fontSize: 14, fontWeight: 650 }}>コンテキストパック</div>
             <div
               style={{
                 marginTop: 2,
@@ -39,11 +39,11 @@ export function ContextPackPanel({
                 fontFamily: typography.mono,
               }}
             >
-                PM planning用に圧縮
+              PM計画用に圧縮
             </div>
           </div>
         </div>
-        <StatusPill tone="info">ready</StatusPill>
+        <StatusPill tone="info">準備完了</StatusPill>
       </div>
       <div style={{ marginTop: 16, display: "grid", gap: 8 }}>
         {contextPack.map((item, index) => (

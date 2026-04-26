@@ -83,8 +83,8 @@ export function DataTable<T>({
                 <td colSpan={columns.length}>
                   {emptyState ?? (
                     <EmptyState
-                      title="No data"
-                      description="Nothing to display here yet."
+                      title="データがありません"
+                      description="ここに表示する項目はまだありません。"
                     />
                   )}
                 </td>

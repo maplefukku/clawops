@@ -29,7 +29,7 @@ export function PMConversation({ messages, pending, onDraftAction }: PMConversat
   }, [messages]);
 
   return (
-    <div className="flex flex-1 flex-col gap-0 overflow-y-auto rounded-lg bg-[var(--color-surface)] px-3 py-3 sm:px-4 sm:py-4">
+    <div className="flex flex-col gap-0 overflow-y-auto flex-1 px-4 py-4 bg-gradient-to-b from-white/[0.02] to-transparent rounded-xl">
       {messages.map((msg, i) => {
         const isFounder = msg.role === "founder";
         const previous = messages[i - 1];
@@ -40,8 +40,8 @@ export function PMConversation({ messages, pending, onDraftAction }: PMConversat
           <div
             key={msg.id}
             className={cn(
-              "mx-auto w-full max-w-2xl py-3 transition-all duration-[200ms] sm:py-4",
-              !isPrev && i > 0 && "border-t border-black/[0.06]",
+              "mx-auto w-full max-w-2xl py-4 transition-all duration-[200ms]",
+              !isPrev && i > 0 && "border-t border-white/[0.05]",
             )}
           >
             {isFounder ? (
@@ -59,7 +59,7 @@ export function PMConversation({ messages, pending, onDraftAction }: PMConversat
       })}
 
       {pending && (
-        <div className="mx-auto w-full max-w-2xl py-4 border-t border-black/[0.06]">
+        <div className="mx-auto w-full max-w-2xl py-4 border-t border-white/[0.05]">
           <div className="flex items-center gap-2 mb-2">
             <StatusPill tone="info" dot={false} className="text-[11px]">
               PM
@@ -83,7 +83,7 @@ function FounderMessage({ text }: { text: string }) {
       <span className="text-[11px] text-fg-subtle font-medium">
         あなた
       </span>
-      <p className="max-w-[92%] text-right text-[13.5px] leading-relaxed text-fg-muted sm:max-w-[78%]">
+      <p className="text-[13.5px] text-fg-muted leading-relaxed max-w-[78%] text-right">
         {text}
       </p>
     </div>
@@ -106,7 +106,7 @@ function PMMessage({
       className={cn(
         "flex flex-col gap-2 rounded-lg p-3 transition-colors",
         isLatest
-          ? "bg-black/[0.03] ring-1 ring-black/[0.12]"
+          ? "bg-white/[0.03] ring-1 ring-white/[0.10]"
           : "bg-transparent",
       )}
     >
@@ -132,7 +132,7 @@ function PMMessage({
               key={action.id}
               variant="ghost"
               size="sm"
-              className="text-[11.5px] text-fg-muted border border-black/[0.10] hover:border-black/[0.14] rounded-md"
+              className="text-[11.5px] text-fg-muted border border-white/[0.08] hover:border-white/[0.15] rounded-md"
               onClick={() => onDraftAction?.(action)}
               title="クリックで送信前確認を開きます"
             >

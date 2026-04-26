@@ -144,7 +144,7 @@ export async function dispatchAssignmentToOpenClaw(
         gateway: readiness.gateway,
         warnings: [
           ...readiness.warnings,
-          "Dispatch blocked because the assignment has no task contract.",
+          "割り当てにタスク契約がないため、ディスパッチをブロックしました。",
         ],
       },
     });
@@ -178,7 +178,7 @@ export async function dispatchAssignmentToOpenClaw(
       ? readiness.warnings
       : [
           ...readiness.warnings,
-          `OpenClaw Gateway returned HTTP ${response.status}; dispatch side effect may be partial.`,
+          `OpenClaw GatewayがHTTP ${response.status}を返しました。ディスパッチの副作用が一部だけ発生している可能性があります。`,
         ];
 
     return {
@@ -187,8 +187,8 @@ export async function dispatchAssignmentToOpenClaw(
       response: {
         status: ok ? "dispatched" : "failed",
         message: ok
-          ? "OpenClaw dispatch accepted by Gateway."
-          : "OpenClaw dispatch failed after contacting Gateway.",
+          ? "OpenClawディスパッチはGatewayに受理されました。"
+          : "Gatewayへの接続後にOpenClawディスパッチが失敗しました。",
         assignment_id: payload.assignment_id,
         task_contract_id: payload.task_contract_id,
         external_side_effect: true,
@@ -214,7 +214,7 @@ export async function dispatchAssignmentToOpenClaw(
   } catch (error) {
     const warnings = [
       ...readiness.warnings,
-      `OpenClaw Gateway request failed: ${error instanceof Error ? error.message : String(error)}`,
+      `OpenClaw Gatewayリクエストが失敗しました: ${error instanceof Error ? error.message : String(error)}`,
     ];
 
     return {
@@ -222,7 +222,7 @@ export async function dispatchAssignmentToOpenClaw(
       warnings,
       response: {
         status: "failed",
-        message: "OpenClaw dispatch failed before Gateway accepted the request.",
+        message: "Gatewayがリクエストを受理する前にOpenClawディスパッチが失敗しました。",
         assignment_id: payload.assignment_id,
         task_contract_id: payload.task_contract_id,
         external_side_effect: true,
@@ -256,7 +256,7 @@ function blockedResult({
 }): OpenClawDispatchResult {
   const warnings = [
     ...readiness.warnings,
-    "External OpenClaw dispatch was not attempted.",
+    "外部OpenClawディスパッチは試行されませんでした。",
   ];
 
   return {
@@ -266,8 +266,8 @@ function blockedResult({
       status: "blocked",
       message:
         readiness.reason === "dispatch disabled"
-          ? "dispatch disabled"
-          : `dispatch blocked: ${readiness.reason}`,
+          ? "ディスパッチは無効です。"
+          : `ディスパッチはブロックされました: ${dispatchBlockReasonLabel(readiness.reason)}`,
       assignment_id: detail.assignment.assignment_id,
       task_contract_id: detail.assignment.task_contract_id ?? null,
       external_side_effect: true,
@@ -287,12 +287,27 @@ function blockedResult({
   };
 }
 
+function dispatchBlockReasonLabel(reason: string): string {
+  switch (reason) {
+    case "assignment task contract missing":
+      return "割り当てにタスク契約がありません。";
+    case "dispatch disabled on Vercel":
+      return "Vercelではディスパッチが無効です。";
+    case "dispatch disabled":
+      return "ディスパッチが無効です。";
+    case "OpenClaw Gateway URL missing":
+      return "OpenClaw Gateway URLが未設定です。";
+    default:
+      return reason;
+  }
+}
+
 function getDispatchReadiness(): DispatchReadiness {
   const gatewayConfig = getGatewayConfig();
   const gateway = gatewayConfig.gateway;
   const warnings = [
-    "OpenClaw dispatch is an external side effect; response is audit-oriented and includes whether dispatch was attempted.",
-    "Callback URLs are bridge skeleton URLs and must be backed by Gateway callback handling before production use.",
+    "OpenClawディスパッチは外部副作用です。レスポンスは監査向けで、ディスパッチ試行の有無を含みます。",
+    "コールバックURLはブリッジ用の雛形です。本番利用前にGateway側のコールバック処理が必要です。",
   ];
 
   if (isVercelRuntime()) {
@@ -303,7 +318,7 @@ function getDispatchReadiness(): DispatchReadiness {
       gateway,
       warnings: [
         ...warnings,
-        "Vercel runtime detected; CLAWOPS_ENABLE_OPENCLAW_DISPATCH is ignored.",
+        "Vercelランタイムを検出したため、CLAWOPS_ENABLE_OPENCLAW_DISPATCHは無視されます。",
       ],
     };
   }
@@ -326,7 +341,7 @@ function getDispatchReadiness(): DispatchReadiness {
       gateway,
       warnings: [
         ...warnings,
-        "Set OPENCLAW_GATEWAY_URL or OPENCLAW_GATEWAY_HTTP_URL to enable dispatch.",
+        "ディスパッチを有効にするには、OPENCLAW_GATEWAY_URLまたはOPENCLAW_GATEWAY_HTTP_URLを設定してください。",
       ],
     };
   }

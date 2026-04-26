@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 const VectorMemorySearchRequestZ = z.object({
   query: z.string().min(1),
   goal_id: z.string().min(1).optional(),
+  run_id: z.string().min(1).optional(),
   limit: z.number().int().positive().max(50).optional(),
 });
 
@@ -19,6 +20,7 @@ export async function POST(req: Request) {
   const data = searchPMAgentVectorMemory({
     query: parsed.data.query,
     goalId: parsed.data.goal_id,
+    runId: parsed.data.run_id,
     limit: parsed.data.limit,
   });
 
@@ -38,6 +40,7 @@ export async function GET(req: NextRequest) {
   const data = searchPMAgentVectorMemory({
     query,
     goalId: req.nextUrl.searchParams.get("goal_id") ?? undefined,
+    runId: req.nextUrl.searchParams.get("run_id") ?? undefined,
     limit: limitParam ? Number(limitParam) : undefined,
   });
 

@@ -31,10 +31,10 @@ export function RunningWithoutYou({
         {visible.map((item) => (
           <li
             key={item.id}
-            className="flex flex-col items-start justify-between gap-1.5 text-[13px] sm:flex-row sm:items-center sm:gap-3"
+            className="flex items-center justify-between gap-3 text-[13px]"
           >
             <div className="flex items-baseline gap-1.5 min-w-0">
-              <span className="shrink-0 font-medium text-fg">
+              <span className="font-medium text-fg shrink-0">
                 {agentDisplayName(item.agent_id)}
               </span>
               <span className="text-fg-subtle shrink-0">—</span>

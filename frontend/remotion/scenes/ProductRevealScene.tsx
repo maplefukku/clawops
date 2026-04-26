@@ -32,11 +32,11 @@ export function ProductRevealScene() {
         }}
       >
         {[
-          ["run log", "stripe webhook retry", 240, 146],
-          ["chat", "Can someone review pricing?", 1340, 210],
-          ["approval", "deploy blocked", 1140, 730],
-          ["task", "writer waiting", 378, 720],
-          ["evidence", "competitor scan ready", 820, 120],
+          ["実行ログ", "Stripe Webhookを再試行", 240, 146],
+          ["チャット", "料金をレビューできますか？", 1340, 210],
+          ["承認", "デプロイ停止中", 1140, 730],
+          ["タスク", "ライター待機中", 378, 720],
+          ["証跡", "競合調査の準備完了", 820, 120],
         ].map(([kind, text, left, top], index) => (
           <div
             key={`${kind}-${text}`}
@@ -83,7 +83,7 @@ export function ProductRevealScene() {
           transform: `scale(${windowScale})`,
         }}
       >
-        <ProductWindow active="Goals" title="Founder HQ">
+        <ProductWindow active="Goals" title="創業者HQ">
           <div style={{ display: "grid", gap: 22 }}>
             <div
               style={{
@@ -103,10 +103,10 @@ export function ProductRevealScene() {
                   }}
                 >
                   <Layers3 size={20} color={colors.brand} strokeWidth={1.8} />
-                  <StatusPill tone="running">PM operating layer</StatusPill>
+                  <StatusPill tone="running">PM運用レイヤー</StatusPill>
                 </div>
                 <div style={{ fontSize: 30, fontWeight: 680, lineHeight: 1.08 }}>
-                  activityを、executionへ。
+                  活動を、実行へ。
                 </div>
                 <div
                   style={{
@@ -117,8 +117,8 @@ export function ProductRevealScene() {
                     maxWidth: 580,
                   }}
                 >
-                  ClawOpsはOpenClaw runsを、Goal、Contract、Assignment、
-                  Review、Evidence、Human gateを持つPMの仕事に変える。
+                  ClawOpsはOpenClawの実行ログを、ゴール、契約、担当、
+                  レビュー、証跡、人間承認ゲートを持つPMの仕事に変える。
                 </div>
               </div>
               <div
@@ -138,16 +138,16 @@ export function ProductRevealScene() {
                     marginBottom: 12,
                   }}
                 >
-                  OPERATING MODEL
+                  運用モデル
                 </div>
                 {[
-                  "Goal",
-                  "Requirement",
-                  "Mission",
-                  "Task Contract",
-                  "Assignment",
-                  "Review",
-                  "Inbox",
+                  "ゴール",
+                  "要件",
+                  "ミッション",
+                  "タスク契約",
+                  "担当作業",
+                  "レビュー",
+                  "インボックス",
                 ].map((item, index, items) => (
                   <div
                     key={item}
@@ -190,7 +190,7 @@ export function ProductRevealScene() {
                     marginBottom: 10,
                   }}
                 >
-                  ACTIVE GOAL
+                  進行中ゴール
                 </div>
                 <div style={{ fontSize: 19, fontWeight: 650 }}>{goal.title}</div>
                 <div
@@ -220,11 +220,11 @@ export function ProductRevealScene() {
                     marginBottom: 12,
                   }}
                 >
-                  HUMAN ATTENTION
+                  人間の判断
                 </div>
                 <StatusPill tone="danger">1件の判断が必要</StatusPill>
                 <div style={{ marginTop: 12, fontSize: 13, color: colors.fg }}>
-                  料金方針がWriter、Dev、QAを止めている。
+                  料金方針がライター、開発、QAを止めている。
                 </div>
               </div>
             </div>

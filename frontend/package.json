@@ -11,6 +11,7 @@
     "build": "next build",
     "start": "next start",
     "eval:pm": "node scripts/eval-pm.mjs",
+    "verify:pm-agent": "node scripts/verify-pm-agent-persistence.mjs",
     "lint": "eslint",
     "remotion:studio": "remotion studio remotion/index.ts",
     "remotion:compositions": "remotion compositions remotion/index.ts",

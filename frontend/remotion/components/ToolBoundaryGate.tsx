@@ -1,6 +1,11 @@
 import { LockKeyhole, ShieldCheck } from "lucide-react";
 import { useCurrentFrame } from "remotion";
-import { agents } from "../data/demoState";
+import {
+  agentLabel,
+  agents,
+  gateLabel,
+  permissionLabel,
+} from "../data/demoState";
 import { fade } from "../lib/animation";
 import { colors, radii, typography } from "../lib/tokens";
 import { StatusPill } from "./StatusPill";
@@ -25,7 +30,7 @@ export function ToolBoundaryGate({
       <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
         <ShieldCheck size={18} color={colors.brand} strokeWidth={1.8} />
         <div>
-          <div style={{ fontSize: 14, fontWeight: 650 }}>Tool Boundary</div>
+          <div style={{ fontSize: 14, fontWeight: 650 }}>ツール境界</div>
           <div
             style={{
               marginTop: 3,
@@ -34,7 +39,7 @@ export function ToolBoundaryGate({
               color: colors.subtle,
             }}
           >
-            MCP-ready / sandboxed execution
+            MCP対応 / サンドボックス実行
           </div>
         </div>
       </div>
@@ -61,7 +66,7 @@ export function ToolBoundaryGate({
               />
               <div>
                 <div style={{ fontSize: 12, color: colors.fg }}>
-                  {agent.permission}
+                  {permissionLabel(agent.permission)}
                 </div>
                 <div
                   style={{
@@ -71,14 +76,14 @@ export function ToolBoundaryGate({
                     fontFamily: typography.mono,
                   }}
                 >
-                  {agent.name.toLowerCase()} agent
+                  {agentLabel(agent.name)}エージェント
                 </div>
               </div>
               <StatusPill
                 tone={blocked ? "danger" : approval ? "warn" : "success"}
                 dot={false}
               >
-                {blocked ? "route to Inbox" : agent.gate}
+                {blocked ? "インボックスへ送る" : gateLabel(agent.gate)}
               </StatusPill>
             </div>
           );

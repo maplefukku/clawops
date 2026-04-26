@@ -3,18 +3,25 @@ import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { ConnectorLine } from "../components/CardFlow";
 import { StatusPill } from "../components/StatusPill";
-import { agents, evidence, qualityMetrics } from "../data/demoState";
+import {
+  agentLabel,
+  agents,
+  evidence,
+  gateLabel,
+  qualityMetrics,
+  statusLabel,
+} from "../data/demoState";
 import { drawProgress, enterY, fade, fadeOut } from "../lib/animation";
 import { colors, radii, shadows, typography, type StatusTone } from "../lib/tokens";
 
-const closingCopy = "ClawOpsは、agentsを責任ある実行チームに変える。";
-const hackathonCopy = "Built with OpenClaw for Camel OpenClaw Hackathon";
+const closingCopy = "ClawOpsは、エージェントを責任ある実行チームに変える。";
+const hackathonCopy = "OpenClawで制作 / Camel OpenClaw Hackathon";
 
 const reviewCoverage = qualityMetrics.find(
-  (metric) => metric.label === "Review gate coverage",
+  (metric) => metric.label === "レビューゲート網羅率",
 );
 const missedApproval = qualityMetrics.find(
-  (metric) => metric.label === "Missed approval",
+  (metric) => metric.label === "承認漏れ",
 );
 
 const closingSignals: Array<{
@@ -22,15 +29,15 @@ const closingSignals: Array<{
   value: string;
   tone: StatusTone;
 }> = [
-  { label: "Agents", value: `${agents.length} assigned`, tone: "running" },
-  { label: "Evidence", value: `${evidence.length} linked`, tone: "info" },
+  { label: "エージェント", value: `${agents.length}件割り当て`, tone: "running" },
+  { label: "証跡", value: `${evidence.length}件リンク`, tone: "info" },
   {
-    label: "Review gates",
-    value: `${reviewCoverage?.value ?? 91}% covered`,
+    label: "レビューゲート",
+    value: `${reviewCoverage?.value ?? 91}%網羅`,
     tone: "success",
   },
   {
-    label: "Missed approval",
+    label: "承認漏れ",
     value: String(missedApproval?.value ?? 0),
     tone: "success",
   },
@@ -127,7 +134,7 @@ function SignalStrip({ frame }: { frame: number }) {
               {signal.value}
             </span>
             <StatusPill tone={signal.tone} dot={index !== 3}>
-              {index === 3 ? "0" : "ok"}
+              {index === 3 ? "0" : "正常"}
             </StatusPill>
           </div>
         </div>
@@ -220,7 +227,7 @@ function AgentRail({ frame }: { frame: number }) {
                   color: colors.fg,
                 }}
               >
-                {agent.name}
+                {agentLabel(agent.name)}
               </div>
               <div
                 style={{
@@ -231,7 +238,7 @@ function AgentRail({ frame }: { frame: number }) {
                   color: colors.subtle,
                 }}
               >
-                {agent.status} / {agent.gate}
+                {statusLabel(agent.status)} / {gateLabel(agent.gate)}
               </div>
             </div>
           );
@@ -305,16 +312,16 @@ export function ClosingScene() {
         <LedgerLine y={916} start={14} />
 
         <div style={{ ...edgeLabelStyle, left: 190, top: 132 }}>
-          CLAWOPS / OPERATING TEAM
+          CLAWOPS / 実行チーム
         </div>
         <div style={{ ...edgeLabelStyle, right: 190, top: 132 }}>
-          ACCOUNTABILITY RECORDED
+          責任を記録
         </div>
         <div style={{ ...edgeLabelStyle, left: 190, bottom: 132 }}>
-          HUMAN GATES PRESERVED
+          人間承認を保持
         </div>
         <div style={{ ...edgeLabelStyle, right: 190, bottom: 132 }}>
-          EVIDENCE ATTACHED
+          証跡を添付
         </div>
 
         <div
@@ -346,7 +353,7 @@ export function ClosingScene() {
                 marginBottom: 22,
               }}
             >
-          FINAL STATE
+          最終状態
             </div>
             <div
               style={{

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui";
 import { useFounderHQ } from "@/hooks/useFounderHQ";
 import { pmState } from "@/lib/mock-pm-state";
+import { statusLabel } from "@/lib/product-state";
 
 function statusTone(status: string) {
   if (["completed", "done", "verified", "accepted"].includes(status)) return "success";
@@ -24,9 +25,9 @@ function statusTone(status: string) {
 }
 
 function formatDeadline(iso: string | null): string {
-  if (!iso) return "No deadline";
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
+  if (!iso) return "期限なし";
+  return new Date(iso).toLocaleDateString("ja-JP", {
+    month: "numeric",
     day: "numeric",
   });
 }
@@ -63,19 +64,15 @@ export default function GoalsPage() {
               <Target size={17} aria-hidden />
             </div>
             <div>
-              <h1 className="text-[18px] font-semibold text-fg">
-                Define the first goal
+              <h1 className="text-[18px] font-semibold text-fg">最初の目標を定義
               </h1>
-              <p className="mt-1 text-[13px] leading-relaxed text-fg-muted">
-                Start by giving PM intent, constraints, humans, permissions,
-                deadline, and quality criteria.
+              <p className="mt-1 text-[13px] leading-relaxed text-fg-muted">PMに意図、制約、人間、権限、期限、品質基準を渡すところから始めます。
               </p>
               <Link
                 href="/goals/new"
                 className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-md bg-[var(--color-brand)] px-3 text-[13px] font-medium text-white hover:bg-neutral-700"
               >
-                <Plus size={14} aria-hidden />
-                New goal
+                <Plus size={14} aria-hidden />新しい目標
               </Link>
             </div>
           </div>
@@ -88,10 +85,8 @@ export default function GoalsPage() {
     <div className="mx-auto w-full max-w-6xl">
       <PageHeader>
         <div>
-          <PageTitle>Goals</PageTitle>
-          <PageSubtitle>
-            PM works from goal intent, constraints, quality gates, and
-            human-required decisions.
+          <PageTitle>目標</PageTitle>
+          <PageSubtitle>PMは目標の意図、制約、品質ゲート、人間判断が必要な項目から作業します。
           </PageSubtitle>
         </div>
         <PageActions>
@@ -99,8 +94,7 @@ export default function GoalsPage() {
             href="/goals/new"
             className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[var(--color-brand)] px-3 text-[13px] font-medium text-white hover:bg-neutral-700"
           >
-            <Plus size={14} aria-hidden />
-            New goal
+            <Plus size={14} aria-hidden />新しい目標
           </Link>
         </PageActions>
       </PageHeader>
@@ -134,15 +128,14 @@ export default function GoalsPage() {
                 <div className="min-w-0">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <StatusPill tone={statusTone(goal.status)} dot>
-                      {goal.status.replace(/_/g, " ")}
+                      {statusLabel(goal.status)}
                     </StatusPill>
                     {goal.goal_id === activeGoalId && (
                       <StatusPill tone="info" dot={false}>
-                        active
+                        アクティブ
                       </StatusPill>
                     )}
-                    <span className="text-[11px] text-fg-muted">
-                      Due {formatDeadline(goal.target_end_at)}
+                    <span className="text-[11px] text-fg-muted">期限 {formatDeadline(goal.target_end_at)}
                     </span>
                   </div>
                   <h2 className="text-[16px] font-semibold leading-snug text-fg">
@@ -157,20 +150,20 @@ export default function GoalsPage() {
 
               <div className="mt-4 grid grid-cols-3 gap-2 text-[12px]">
                 <div>
-                  <p className="text-fg-subtle">Progress</p>
+                  <p className="text-fg-subtle">進捗</p>
                   <p className="mt-0.5 font-medium text-fg">{progress}%</p>
                 </div>
                 <div>
-                  <p className="text-fg-subtle">Missions</p>
+                  <p className="text-fg-subtle">ミッション</p>
                   <p className="mt-0.5 font-medium text-fg">
-                    {missions.length} ·{" "}
-                    {missions.filter((mission) => mission.status === "blocked").length} blocked
+                    {missions.length}件 ·{" "}
+                    ブロック中 {missions.filter((mission) => mission.status === "blocked").length}件
                   </p>
                 </div>
                 <div>
-                  <p className="text-fg-subtle">Decisions</p>
+                  <p className="text-fg-subtle">判断</p>
                   <p className="mt-0.5 truncate font-medium text-fg">
-                    {decisions.length} pending
+                    未対応 {decisions.length}件
                   </p>
                 </div>
               </div>

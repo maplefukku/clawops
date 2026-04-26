@@ -35,7 +35,7 @@ export function PMRuntimeRail({
         }}
       >
         <div>
-          <div style={{ fontSize: 14, fontWeight: 650 }}>PM Runtime</div>
+          <div style={{ fontSize: 14, fontWeight: 650 }}>PMランタイム</div>
           <div
             style={{
               marginTop: 3,
@@ -44,10 +44,10 @@ export function PMRuntimeRail({
               color: colors.subtle,
             }}
           >
-            state machine
+            状態遷移
           </div>
         </div>
-        <StatusPill tone="running">live</StatusPill>
+        <StatusPill tone="running">稼働中</StatusPill>
       </div>
       <div style={{ display: "grid", gap: 8 }}>
         {runtimeSteps.map((step, index) => {
@@ -114,7 +114,7 @@ export function PMRuntimeRail({
           opacity: fade(frame, start + runtimeSteps.length * 42, 20),
         }}
       >
-        Next action selected
+        次のアクションを選択済み
       </div>
     </div>
   );

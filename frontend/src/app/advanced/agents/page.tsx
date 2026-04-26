@@ -45,11 +45,11 @@ function AgentsPageInner() {
     const stale = agents.filter((a) => a.is_stale).length;
     const conflicted = agents.filter((a) => a.conflict.has).length;
     const parts = [
-      `${total} agent${total !== 1 ? "s" : ""}`,
-      `${configured} configured`,
-      `${stale} stale`,
+      `${total}件のエージェント`,
+      `${configured}件設定済み`,
+      `${stale}件古い`,
     ];
-    if (conflicted > 0) parts.push(`${conflicted} conflict${conflicted !== 1 ? "s" : ""}`);
+    if (conflicted > 0) parts.push(`${conflicted}件の競合`);
     return parts.join(" · ");
   }, [agents]);
 
@@ -69,7 +69,7 @@ function AgentsPageInner() {
     <div>
       <PageHeader>
         <div>
-          <PageTitle>Agents</PageTitle>
+          <PageTitle>エージェント</PageTitle>
           {isLoading ? (
             <Skeleton className="h-4 w-48 rounded mt-2" />
           ) : subtitle ? (
@@ -83,20 +83,17 @@ function AgentsPageInner() {
             loading={isRefetching}
             onClick={() => refetch()}
           >
-            <RefreshCw className="size-3.5" />
-            Refresh
+            <RefreshCw className="size-3.5" />更新
           </Button>
         </PageActions>
       </PageHeader>
 
       <Tabs value={view} onChange={handleTabChange}>
         <TabsList className="mb-6">
-          <Tab value="inventory">Inventory</Tab>
-          <Tab value="risk" badge={elevatedCount > 0 ? elevatedCount : undefined}>
-            Risk
+          <Tab value="inventory">インベントリ</Tab>
+          <Tab value="risk" badge={elevatedCount > 0 ? elevatedCount : undefined}>リスク
           </Tab>
-          <Tab value="conflicts" badge={conflictCount > 0 ? conflictCount : undefined}>
-            Conflicts
+          <Tab value="conflicts" badge={conflictCount > 0 ? conflictCount : undefined}>競合
           </Tab>
         </TabsList>
 
@@ -111,7 +108,7 @@ function AgentsPageInner() {
         <TabPanel value="risk">
           {view === "risk" && !isLoading && elevatedCount > 0 && (
             <p className="text-[13px] text-amber-700 mb-4">
-              {elevatedCount} agent{elevatedCount !== 1 ? "s" : ""} at elevated risk
+              {elevatedCount}件のエージェントが高リスク
             </p>
           )}
           <AgentTable

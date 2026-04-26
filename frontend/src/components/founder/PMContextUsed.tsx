@@ -2,23 +2,23 @@ import { Card, CardHeader, CardTitle, CardBody } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { ChatMessage } from "@/lib/mock-pm-state";
 
-const KEY_PREFIXES = [
-  "ミッション",
-  "根拠",
-  "カレンダー",
-  "確信度",
-  "ミッション目標",
-  "Mission",
-  "Evidence",
-  "Calendar",
-  "Confidence",
-  "Mission goal",
-];
+const KEY_PREFIX_LABEL: Record<string, string> = {
+  ミッション: "ミッション",
+  根拠: "根拠",
+  カレンダー: "カレンダー",
+  確信度: "確信度",
+  ミッション目標: "ミッション目標",
+  Mission: "ミッション",
+  Evidence: "根拠",
+  Calendar: "カレンダー",
+  Confidence: "確信度",
+  "Mission goal": "ミッション目標",
+};
 
 function splitContextLine(line: string): { key: string | null; value: string } {
-  for (const prefix of KEY_PREFIXES) {
+  for (const [prefix, label] of Object.entries(KEY_PREFIX_LABEL)) {
     if (line.startsWith(prefix + ":")) {
-      return { key: prefix + ":", value: line.slice(prefix.length + 1).trim() };
+      return { key: label + ":", value: line.slice(prefix.length + 1).trim() };
     }
   }
   const colonIdx = line.indexOf(":");

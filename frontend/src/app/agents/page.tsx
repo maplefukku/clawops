@@ -10,6 +10,7 @@ import {
   deriveAssignments,
   getAgents,
   ownerLabel,
+  statusLabel,
 } from "@/lib/product-state";
 
 const AVAILABILITY_TONE = {
@@ -19,6 +20,19 @@ const AVAILABILITY_TONE = {
   waiting: "warn",
   offline: "danger",
 } as const;
+
+const LOAD_LABEL: Record<string, string> = {
+  idle: "待機中",
+  low: "低",
+  medium: "中",
+  high: "高",
+  busy: "稼働中",
+  overloaded: "過負荷",
+};
+
+function loadLabel(loadValue: string): string {
+  return LOAD_LABEL[loadValue] ?? loadValue;
+}
 
 export default function ProductAgentsPage() {
   const { data, isLoading } = useFounderHQ();
@@ -38,16 +52,14 @@ export default function ProductAgentsPage() {
     <div className="mx-auto w-full max-w-6xl">
       <PageHeader>
         <div>
-          <PageTitle>Agents</PageTitle>
-          <PageSubtitle>
-            Product-facing roster: capability, assignment load, availability, and where PM should delegate next.
+          <PageTitle>エージェント</PageTitle>
+          <PageSubtitle>プロダクト向けの名簿です。能力、割り当て負荷、稼働状況、PMが次に委任すべき先を示します。
           </PageSubtitle>
         </div>
         <Link
           href="/advanced/agents"
           className="inline-flex h-9 items-center rounded-md px-3 text-[13px] font-medium text-fg-subtle hover:bg-black/[0.04] hover:text-fg-muted"
-        >
-          Advanced Agents
+        >詳細エージェント
         </Link>
       </PageHeader>
 
@@ -70,28 +82,25 @@ export default function ProductAgentsPage() {
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <StatusPill tone={AVAILABILITY_TONE[agent.availability]} dot>
-                {agent.availability}
+                {statusLabel(agent.availability)}
               </StatusPill>
               <span className="text-[12px] text-fg-muted">
-                {load[agent.id] ?? 0} active assignment{(load[agent.id] ?? 0) === 1 ? "" : "s"}
+                進行中の割り当て {load[agent.id] ?? 0}件
               </span>
-              <span className="text-[12px] text-fg-muted">Load: {agent.load}</span>
+              <span className="text-[12px] text-fg-muted">負荷: {loadLabel(agent.load)}</span>
             </div>
             {agent.current_task && (
-              <p className="mt-3 text-[12.5px] leading-relaxed text-fg-subtle">
-                Current: {agent.current_task}
+              <p className="mt-3 text-[12.5px] leading-relaxed text-fg-subtle">現在: {agent.current_task}
               </p>
             )}
           </Link>
         ))}
 
         <div className="rounded-lg border border-dashed border-black/[0.14] p-4">
-          <h2 className="text-[15px] font-semibold text-fg">Sub-PM growth</h2>
-          <p className="mt-2 text-[12.5px] leading-relaxed text-fg-muted">
-            PM may propose narrow Sub-PMs when review backlog, mission count, or domain repetition justifies delegation.
+          <h2 className="text-[15px] font-semibold text-fg">サブPMの成長</h2>
+          <p className="mt-2 text-[12.5px] leading-relaxed text-fg-muted">レビュー滞留、ミッション数、領域の反復が委任を正当化する場合、PMは限定的なサブPMを提案できます。
           </p>
-          <p className="mt-3 text-[12px] text-fg-subtle">
-            Candidate signal: {ownerLabel("clawops-qa")} has review work with low load.
+          <p className="mt-3 text-[12px] text-fg-subtle">候補シグナル: {ownerLabel("clawops-qa")}低負荷でレビュー作業を持っています。
           </p>
         </div>
       </div>

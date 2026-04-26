@@ -34,6 +34,23 @@ pnpm access:doctor
 pnpm access:status
 ```
 
+PM Agent artifact persistence check:
+
+```bash
+pnpm verify:pm-agent
+```
+
+The first pass runs `production_deploy` against the local dev server and writes
+the artifact IDs to `.clawops/pm-agent-persistence-manifest.json`. After
+restarting the dev server, run:
+
+```bash
+pnpm verify:pm-agent -- --second-pass
+```
+
+The second pass only reads back the saved trace, snapshot, vector-memory,
+approval, and Goal links over HTTP.
+
 ## Data Source
 
 Vercel deployments intentionally use mock data. The public demo route is

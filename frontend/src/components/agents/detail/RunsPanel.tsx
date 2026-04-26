@@ -20,10 +20,19 @@ function runStatusTone(status: Run["status"]): StatusTone {
   return "neutral";
 }
 
+const RUN_STATUS_LABEL: Record<Run["status"], string> = {
+  queued: "待機中",
+  running: "実行中",
+  succeeded: "成功",
+  failed: "失敗",
+  cancelled: "キャンセル済み",
+  blocked: "ブロック中",
+};
+
 const columns: ColumnDef<Run>[] = [
   {
     id: "run_id",
-    header: "Run",
+    header: "実行",
     cell: ({ row }) => (
       <span className="font-mono text-[11px] text-fg-muted">
         {shortId(row.original.run_id)}
@@ -32,7 +41,7 @@ const columns: ColumnDef<Run>[] = [
   },
   {
     id: "summary",
-    header: "Summary",
+    header: "概要",
     cell: ({ row }) => (
       <span className="text-fg-muted text-[12px] max-w-xs line-clamp-1">
         {row.original.summary || "—"}
@@ -41,21 +50,21 @@ const columns: ColumnDef<Run>[] = [
   },
   {
     id: "status",
-    header: "Status",
+    header: "ステータス",
     cell: ({ row }) => (
       <StatusPill tone={runStatusTone(row.original.status)}>
-        {row.original.status}
+        {RUN_STATUS_LABEL[row.original.status]}
       </StatusPill>
     ),
   },
   {
     id: "risk",
-    header: "Risk",
+    header: "リスク",
     cell: ({ row }) => <RiskBadge tier={row.original.risk_tier} />,
   },
   {
     id: "started_at",
-    header: "Started",
+    header: "開始",
     cell: ({ row }) => (
       <span className="text-fg-muted text-[12px]">
         {formatRelativeTime(row.original.started_at)}
@@ -64,7 +73,7 @@ const columns: ColumnDef<Run>[] = [
   },
   {
     id: "duration",
-    header: "Duration",
+    header: "所要時間",
     cell: ({ row }) => (
       <span className="text-fg-muted text-[12px] tabular-nums">
         {row.original.duration_ms != null
@@ -87,7 +96,7 @@ export function RunsPanel({ runs, runsCount, isLoading }: RunsPanelProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Runs · {runsCount}</CardTitle>
+        <CardTitle>実行 · {runsCount}</CardTitle>
       </CardHeader>
       <CardBody className="!px-0 !py-0">
         <DataTable
@@ -98,8 +107,8 @@ export function RunsPanel({ runs, runsCount, isLoading }: RunsPanelProps) {
           className="!rounded-none !surface-none"
           emptyState={
             <EmptyState
-              title="No runs yet"
-              description="This agent has not executed any runs."
+              title="実行はまだありません"
+              description="このエージェントはまだ実行していません。"
             />
           }
         />

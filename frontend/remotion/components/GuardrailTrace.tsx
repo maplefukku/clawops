@@ -24,7 +24,7 @@ export function GuardrailTrace({
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <ShieldAlert size={17} color={colors.danger} strokeWidth={1.8} />
         <div>
-          <div style={{ fontSize: 13, fontWeight: 650 }}>Guardrail Trace</div>
+          <div style={{ fontSize: 13, fontWeight: 650 }}>ガードレール履歴</div>
           <div
             style={{
               marginTop: 2,
@@ -33,7 +33,7 @@ export function GuardrailTrace({
               color: colors.subtle,
             }}
           >
-            trace recorded
+            記録済み
           </div>
         </div>
       </div>

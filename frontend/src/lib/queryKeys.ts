@@ -20,6 +20,17 @@ export const qk = {
   founderHQ: () => ["founder-hq"] as const,
   goals: () => ["goals"] as const,
   goal: (id: string) => ["goals", id] as const,
+  pmAgent: () => ["pm-agent"] as const,
+  pmAgentTraces: (runId?: string, goalId?: string, limit?: number) =>
+    ["pm-agent", "traces", runId ?? "", goalId ?? "", limit ?? ""] as const,
+  pmAgentSnapshots: (runId?: string, goalId?: string, limit?: number) =>
+    ["pm-agent", "snapshots", runId ?? "", goalId ?? "", limit ?? ""] as const,
+  pmAgentVectorMemory: (
+    query: string,
+    goalId?: string,
+    runId?: string,
+    limit?: number,
+  ) => ["pm-agent", "vector-memory", query, goalId ?? "", runId ?? "", limit ?? ""] as const,
   requirements: (goalId?: string) =>
     goalId ? (["requirements", goalId] as const) : (["requirements"] as const),
   assignments: (goalId?: string) =>

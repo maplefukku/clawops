@@ -20,7 +20,7 @@ export function SessionsPanel({ sessions, isLoading }: SessionsPanelProps) {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>Sessions</CardTitle>
+        <CardTitle>セッション</CardTitle>
       </CardHeader>
       <CardBody className="!px-0 !py-0">
         {isLoading ? (
@@ -33,7 +33,7 @@ export function SessionsPanel({ sessions, isLoading }: SessionsPanelProps) {
             ))}
           </ul>
         ) : !sessions || sessions.length === 0 ? (
-          <EmptyState title="No sessions" description="This agent has no recorded sessions yet." />
+          <EmptyState title="セッションはありません" description="このエージェントには記録済みセッションがまだありません。" />
         ) : (
           <ul className="divide-y divide-black/[0.07]">
             {sessions.map((s) => {
@@ -48,7 +48,7 @@ export function SessionsPanel({ sessions, isLoading }: SessionsPanelProps) {
                       {shortId(s.session_id, 12)}
                     </p>
                     <p className="text-[11px] text-fg-subtle mt-0.5">
-                      {formatRelativeTime(s.started_at)} · {s.runs_count} run{s.runs_count !== 1 ? "s" : ""}
+                      {formatRelativeTime(s.started_at)} · 実行 {s.runs_count}件
                     </p>
                   </div>
                   <span
@@ -62,7 +62,7 @@ export function SessionsPanel({ sessions, isLoading }: SessionsPanelProps) {
                     {running ? (
                       <span className="inline-flex items-center gap-1.5">
                         <span className="size-1.5 rounded-full bg-indigo-400 animate-[pulse-soft_1.4s_ease-in-out_infinite]" />
-                        running
+                        実行中
                       </span>
                     ) : (
                       s.ended_at ? formatRelativeTime(s.ended_at) : "—"

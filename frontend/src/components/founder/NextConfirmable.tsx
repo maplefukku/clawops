@@ -30,10 +30,10 @@ export function NextConfirmable({ actions, selectedId, onSelect }: NextConfirmab
               title="クリックで送信前確認を開きます"
               className={cn(
                 "flex w-full items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-colors",
-                "bg-black/[0.02] text-[12.5px]",
+                "bg-white/[0.02] text-[12.5px]",
                 selected
-                  ? "border-black/[0.16] bg-black/[0.04] text-fg"
-                  : "border-black/[0.08] text-fg-muted hover:border-black/[0.14] hover:text-fg",
+                  ? "border-white/[0.20] bg-white/[0.04] text-fg"
+                  : "border-white/[0.07] text-fg-muted hover:border-white/[0.15] hover:text-fg",
               )}
             >
               <ArrowRight

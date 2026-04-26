@@ -60,12 +60,11 @@ export default function RunDetailPage({
     return (
       <EmptyState
         icon={AlertTriangle}
-        title="Run not found"
-        description={`Could not load run ${id}.`}
+        title="実行が見つかりません"
+        description={`実行 ${id} を読み込めませんでした。`}
         action={
           <Link href="/advanced/runs">
-            <Button variant="secondary" size="sm">
-              Back to runs
+            <Button variant="secondary" size="sm">実行履歴へ戻る
             </Button>
           </Link>
         }
@@ -89,7 +88,7 @@ export default function RunDetailPage({
                 <span className="font-mono">{shortId(run.run_id)}</span>
                 {" · "}
                 {run.agent_display_name}
-                {" · started "}
+                {" · 開始 "}
                 {formatRelativeTime(run.started_at)}
               </PageSubtitle>
             </>
@@ -99,22 +98,19 @@ export default function RunDetailPage({
         <PageActions>
           <Link href="/advanced/runs">
             <Button variant="ghost" size="sm">
-              <ArrowLeft className="size-3.5" />
-              Back to runs
+              <ArrowLeft className="size-3.5" />実行履歴へ戻る
             </Button>
           </Link>
           {run && (
             <Link href={`/advanced/agents/${run.agent_id}`}>
               <Button variant="secondary" size="sm">
-                <ExternalLink className="size-3.5" />
-                Open agent
+                <ExternalLink className="size-3.5" />エージェントを開く
               </Button>
             </Link>
           )}
           {run?.status === "running" && (
             <Button variant="danger" size="sm" onClick={() => {}}>
-              <XCircle className="size-3.5" />
-              Cancel
+              <XCircle className="size-3.5" />キャンセル
             </Button>
           )}
         </PageActions>
@@ -136,34 +132,34 @@ export default function RunDetailPage({
             </aside>
 
             <div className="min-w-0">
-              <ContentSection id="timeline" title="Timeline">
+              <ContentSection id="timeline" title="タイムライン">
                 <TimelineList events={events} />
               </ContentSection>
 
-              <ContentSection id="policy" title="Policy decisions">
+              <ContentSection id="policy" title="ポリシー判定">
                 <PolicyDecisionsList records={policyDecisions} />
               </ContentSection>
 
-              <ContentSection id="calls" title="Tool / Model calls">
+              <ContentSection id="calls" title="ツール / モデル呼び出し">
                 <ToolModelCallsList events={events} />
               </ContentSection>
 
-              <ContentSection id="side-effects" title="Side effects">
+              <ContentSection id="side-effects" title="副作用">
                 <SideEffectsList
                   events={events}
                   totalCount={run.side_effect_count}
                 />
               </ContentSection>
 
-              <ContentSection id="artifacts" title="Artifacts">
+              <ContentSection id="artifacts" title="成果物">
                 <ArtifactsList events={events} />
               </ContentSection>
 
-              <ContentSection id="correlation" title="Correlation">
+              <ContentSection id="correlation" title="相関">
                 <CorrelationList edges={edges} />
               </ContentSection>
 
-              <ContentSection id="evidence" title="Evidence">
+              <ContentSection id="evidence" title="根拠">
                 <EvidencePanel count={run.evidence_count} />
               </ContentSection>
             </div>

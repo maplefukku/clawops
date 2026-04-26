@@ -48,6 +48,11 @@ function Section({ label, children, className }: { label: string; children: Reac
   );
 }
 
+const MODE_LABEL = {
+  inspector: "インスペクター",
+  operator: "運用者",
+} as const;
+
 export function DecideDrawer({ approval, open, onOpenChange }: DecideDrawerProps) {
   const [reason, setReason] = useState("");
   const decide = useDecideApproval();
@@ -58,7 +63,7 @@ export function DecideDrawer({ approval, open, onOpenChange }: DecideDrawerProps
   const blocked = blocksApproval(approval.critical_relationship_confidence, approval.risk_tier);
   const canDecide = mode === "operator";
   const blockMsg = !canDecide
-    ? "Operator mode is required to mutate approval state."
+    ? "承認状態を変更するには運用者モードが必要です。"
     : blockReason(approval.critical_relationship_confidence);
   const isPending = decide.isPending;
 
@@ -77,7 +82,7 @@ export function DecideDrawer({ approval, open, onOpenChange }: DecideDrawerProps
   return (
     <Drawer open={open} onOpenChange={onOpenChange} size="lg">
       <DrawerHeader onClose={() => onOpenChange(false)}>
-        <DrawerTitle>Decide approval</DrawerTitle>
+        <DrawerTitle>承認を判断</DrawerTitle>
         <DrawerDescription>{approval.action_summary}</DrawerDescription>
         <p className="mt-1.5 font-mono text-[11px] text-fg-subtle">
           {shortId(approval.approval_id, 12)}
@@ -85,7 +90,7 @@ export function DecideDrawer({ approval, open, onOpenChange }: DecideDrawerProps
       </DrawerHeader>
 
       <DrawerBody className="space-y-0">
-        <Section label="Action">
+        <Section label="アクション">
           <div className="bg-black/[0.03] rounded-lg p-3 ring-1 ring-black/[0.08]">
             <pre className="font-mono text-[11.5px] text-fg-muted whitespace-pre-wrap break-all leading-5">
               {approval.action_detail}
@@ -93,7 +98,7 @@ export function DecideDrawer({ approval, open, onOpenChange }: DecideDrawerProps
           </div>
         </Section>
 
-        <Section label="Risk + Confidence">
+        <Section label="リスク・信頼度">
           <div className="flex items-center gap-3 mb-2">
             <RiskBadge tier={approval.risk_tier} />
             <ConfidenceBadge level={approval.critical_relationship_confidence} showLabel />
@@ -103,29 +108,29 @@ export function DecideDrawer({ approval, open, onOpenChange }: DecideDrawerProps
           </p>
         </Section>
 
-        <Section label="Mode gate">
+        <Section label="モードゲート">
           <div className="flex items-center gap-2 flex-wrap">
             <StatusPill tone={canDecide ? "success" : "warn"} dot={false}>
-              {mode}
+              {MODE_LABEL[mode]}
             </StatusPill>
             <span className="text-[12.5px] text-fg-muted">
               {canDecide
-                ? "Operator mode can decide only after policy gates pass."
-                : "Inspector mode can inspect evidence and policy only."}
+                ? "運用者モードはポリシーゲート通過後にのみ判断できます。"
+                : "インスペクターモードでは根拠とポリシーの確認のみ可能です。"}
             </span>
           </div>
         </Section>
 
-        <Section label="Why this is happening">
+        <Section label="発生理由">
           <p className="text-[12.5px] text-fg-muted leading-5">{approval.why}</p>
         </Section>
 
-        <Section label="Policy decision">
+        <Section label="ポリシー判定">
           <p className="text-[12.5px] text-fg-muted leading-5 mb-2">{approval.policy_reason}</p>
           {approval.evidence_count > 0 && <EvidenceCount count={approval.evidence_count} />}
         </Section>
 
-        <Section label="Capability comparison">
+        <Section label="能力比較">
           <CapabilityCompareMini
             configured={approval.configured_capability}
             effective={approval.effective_capability}
@@ -134,60 +139,59 @@ export function DecideDrawer({ approval, open, onOpenChange }: DecideDrawerProps
         </Section>
 
         {(approval.before_state || approval.after_state) && (
-          <Section label="State change">
+          <Section label="状態変更">
             <div className="flex flex-col gap-2">
               <pre className="font-mono text-[11.5px] text-fg-muted bg-black/[0.03] rounded-lg p-3 ring-1 ring-black/[0.08] whitespace-pre-wrap break-all leading-5">
-                {approval.before_state ?? "(no before state)"}
+                {approval.before_state ?? "(変更前の状態なし)"}
               </pre>
               <div className="flex items-center justify-center">
                 <ArrowRight className="size-4 text-fg-subtle" />
               </div>
               <pre className="font-mono text-[11.5px] text-fg-muted bg-black/[0.03] rounded-lg p-3 ring-1 ring-black/[0.08] whitespace-pre-wrap break-all leading-5">
-                {approval.after_state ?? "(no after state)"}
+                {approval.after_state ?? "(変更後の状態なし)"}
               </pre>
             </div>
           </Section>
         )}
 
-        <Section label="Blast radius + reversibility">
+        <Section label="影響範囲・可逆性">
           <div className="flex flex-col gap-1.5 text-[12.5px]">
             <div className="flex items-center gap-2">
-              <span className="text-fg-subtle w-28 shrink-0">Blast radius</span>
+              <span className="text-fg-subtle w-28 shrink-0">影響範囲</span>
               <span className="text-fg font-mono text-[11.5px]">{approval.blast_radius}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-fg-subtle w-28 shrink-0">Reversible</span>
+              <span className="text-fg-subtle w-28 shrink-0">可逆</span>
               <StatusPill tone={approval.reversible ? "success" : "danger"} dot={false}>
-                {approval.reversible ? "reversible" : "irreversible"}
+                {approval.reversible ? "可逆" : "不可逆"}
               </StatusPill>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-fg-subtle w-28 shrink-0">External side effect</span>
+              <span className="text-fg-subtle w-28 shrink-0">外部副作用</span>
               <StatusPill tone={approval.external_side_effect ? "warn" : "muted"} dot={false}>
-                {approval.external_side_effect ? "yes" : "no"}
+                {approval.external_side_effect ? "あり" : "なし"}
               </StatusPill>
             </div>
           </div>
         </Section>
 
-        <Section label="Evidence">
+        <Section label="根拠">
           <div className="flex items-center gap-3">
             <EvidenceCount count={approval.evidence_count} />
             <Button variant="ghost" size="sm" disabled className="cursor-not-allowed opacity-40">
-              <FileSearch className="size-3.5" />
-              Open redacted bundle
+              <FileSearch className="size-3.5" />秘匿済みバンドルを開く
             </Button>
           </div>
         </Section>
 
-        <Section label="Decision" className="!mb-0">
+        <Section label="判断" className="!mb-0">
           {decide.isError && (
             <div className="mb-3 flex items-start gap-2 rounded-lg bg-red-500/10 px-3 py-2 text-[12px] text-red-700 ring-1 ring-red-500/25">
               <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
               <span>
                 {decide.error instanceof Error
                   ? decide.error.message
-                  : "Decision blocked by governance policy."}
+                  : "ガバナンスポリシーにより判断がブロックされています。"}
               </span>
             </div>
           )}
@@ -196,7 +200,7 @@ export function DecideDrawer({ approval, open, onOpenChange }: DecideDrawerProps
             onChange={(e) => setReason(e.target.value)}
             maxLength={500}
             rows={3}
-            placeholder="Optional reason…"
+            placeholder="任意の理由…"
             className={cn(
               "w-full bg-black/[0.03] ring-1 ring-black/[0.10] rounded-lg px-3 py-2",
               "text-[12.5px] text-fg placeholder:text-fg-subtle",
@@ -211,8 +215,7 @@ export function DecideDrawer({ approval, open, onOpenChange }: DecideDrawerProps
                   variant="primary"
                   disabled
                   className="cursor-not-allowed"
-                >
-                  Approve
+                >承認
                 </Button>
               </Tooltip>
             ) : (
@@ -221,8 +224,7 @@ export function DecideDrawer({ approval, open, onOpenChange }: DecideDrawerProps
                 loading={isPending}
                 disabled={isPending}
                 onClick={() => handleDecide("approve")}
-              >
-                Approve
+              >承認
               </Button>
             )}
             <Button
@@ -230,16 +232,14 @@ export function DecideDrawer({ approval, open, onOpenChange }: DecideDrawerProps
               loading={isPending}
               disabled={isPending || !canDecide}
               onClick={() => handleDecide("deny")}
-            >
-              Deny
+            >拒否
             </Button>
           </div>
         </Section>
       </DrawerBody>
 
       <DrawerFooter className="!justify-start">
-        <p className="text-[11px] text-fg-subtle">
-          Requested <RelativeTime iso={approval.requested_at} fallback="—" /> by{" "}
+        <p className="text-[11px] text-fg-subtle">要求日時 <RelativeTime iso={approval.requested_at} fallback="—" /> · 要求者{" "}
           <span className="font-mono">{shortId(approval.requested_by_actor_id)}</span>
         </p>
       </DrawerFooter>

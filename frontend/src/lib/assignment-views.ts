@@ -5,30 +5,30 @@ import type {
 } from "@/lib/mock-pm-state";
 
 export const ASSIGNMENT_STATUS_LABEL: Record<AssignmentStatus, string> = {
-  assigned: "Assigned",
-  accepted: "Accepted",
-  in_progress: "In progress",
-  submitted: "Submitted",
-  under_review: "Under review",
-  needs_revision: "Needs revision",
-  done: "Done",
-  blocked: "Blocked",
-  waiting_on_human: "Waiting on human",
-  failed: "Failed",
-  reassigned: "Reassigned",
+  assigned: "割り当て済み",
+  accepted: "受諾済み",
+  in_progress: "進行中",
+  submitted: "提出済み",
+  under_review: "レビュー中",
+  needs_revision: "修正依頼中",
+  done: "完了",
+  blocked: "停止中",
+  waiting_on_human: "人間待ち",
+  failed: "失敗",
+  reassigned: "再割り当て",
 };
 
 export const REVIEW_STATE_LABEL: Record<ReviewState, string> = {
-  not_submitted: "Not submitted",
-  submitted: "Submitted",
-  automated_review: "Automated review",
-  pm_review: "PM review",
-  peer_review: "Peer review",
-  human_review: "Human review",
-  needs_revision: "Needs revision",
-  accepted: "Accepted",
-  rejected: "Rejected",
-  blocked_by_policy: "Blocked by policy",
+  not_submitted: "未提出",
+  submitted: "提出済み",
+  automated_review: "自動レビュー",
+  pm_review: "PMレビュー",
+  peer_review: "ピアレビュー",
+  human_review: "人間レビュー",
+  needs_revision: "修正依頼中",
+  accepted: "受諾済み",
+  rejected: "却下",
+  blocked_by_policy: "ポリシーで停止",
 };
 
 export function isAssignmentOverdue(assignment: OperationalAssignment) {

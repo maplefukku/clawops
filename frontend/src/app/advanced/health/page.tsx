@@ -45,6 +45,25 @@ function correlationTone(val: string): StatusTone {
   return "danger";
 }
 
+const HEALTH_STATUS_LABEL: Record<string, string> = {
+  localhost: "ローカルホスト",
+  public: "公開",
+  mtls: "mTLS",
+  token: "トークン",
+  ok: "正常",
+  degraded: "低下",
+  stale: "古い",
+  complete: "完全",
+  partial: "部分的",
+  enforced: "適用中",
+  best_effort: "ベストエフォート",
+  disabled: "無効",
+};
+
+function healthStatusLabel(value: string): string {
+  return HEALTH_STATUS_LABEL[value] ?? value;
+}
+
 export default function HealthPage() {
   const { data: health, isLoading, isError, error, refetch } = useHealth();
 
@@ -52,17 +71,16 @@ export default function HealthPage() {
     <div>
       <PageHeader>
         <div>
-          <PageTitle>Health</PageTitle>
+          <PageTitle>ヘルス</PageTitle>
           {health && (
             <PageSubtitle>
-              {health.service.name} v{health.service.version} · started{" "}
+              {health.service.name} v{health.service.version}· 開始{" "}
               {formatRelativeTime(health.service.started_at)}
             </PageSubtitle>
           )}
         </div>
         <PageActions>
-          <Button variant="secondary" size="sm" onClick={() => refetch()}>
-            Refresh
+          <Button variant="secondary" size="sm" onClick={() => refetch()}>更新
           </Button>
         </PageActions>
       </PageHeader>
@@ -70,11 +88,10 @@ export default function HealthPage() {
       {isError && (
         <EmptyState
           icon={AlertTriangle}
-          title="Health unavailable"
+          title="ヘルス情報を取得できません"
           description={error instanceof Error ? error.message : String(error)}
           action={
-            <Button variant="primary" onClick={() => refetch()}>
-              Retry
+            <Button variant="primary" onClick={() => refetch()}>再試行
             </Button>
           }
         />
@@ -93,25 +110,25 @@ export default function HealthPage() {
             ) : health ? (
               <>
                 <Stat
-                  label="Pending approvals"
+                  label="保留中の承認"
                   value={health.totals.pending_approvals}
                   tone={health.totals.pending_approvals > 0 ? "warn" : "muted"}
                   icon={ShieldCheck}
                 />
                 <Stat
-                  label="Unresolved conflicts"
+                  label="未解決の競合"
                   value={health.totals.unresolved_conflicts}
                   tone={health.totals.unresolved_conflicts > 0 ? "danger" : "muted"}
                   icon={GitFork}
                 />
                 <Stat
-                  label="High-risk events · 24h"
+                  label="高リスクイベント · 24時間"
                   value={health.totals.high_risk_events_24h}
                   tone="muted"
                   icon={Activity}
                 />
                 <Stat
-                  label="Blocked actions · 24h"
+                  label="ブロックされた操作 · 24時間"
                   value={health.totals.blocked_actions_24h}
                   tone="muted"
                   icon={ShieldX}
@@ -123,9 +140,9 @@ export default function HealthPage() {
           <Card className="mb-6">
             <CardHeader>
               <div>
-                <CardTitle>Trust Checklist</CardTitle>
+                <CardTitle>信頼チェックリスト</CardTitle>
                 <CardDescription>
-                  {health ? health.trust_checklist.length : 0} invariants the Inspector verifies. No aggregate score by design — every claim stands alone.
+                  {health ? health.trust_checklist.length : 0}インスペクターが検証する不変条件。総合スコアは設計上なく、各主張を独立して確認します。
                 </CardDescription>
               </div>
             </CardHeader>
@@ -153,99 +170,99 @@ export default function HealthPage() {
           {health && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <HealthStatCard
-                title="Gateway · OTel · Pipeline"
+                title="ゲートウェイ · OTel · パイプライン"
                 rows={[
                   {
-                    label: "Gateway bind",
+                    label: "ゲートウェイのバインド",
                     value: health.gateway.bind,
                     mono: true,
                   },
                   {
-                    label: "Exposure",
+                    label: "露出範囲",
                     value: (
                       <StatusPill
                         tone={health.gateway.exposure === "localhost" ? "success" : "warn"}
                       >
-                        {health.gateway.exposure}
+                        {healthStatusLabel(health.gateway.exposure)}
                       </StatusPill>
                     ),
                   },
                   {
-                    label: "Auth mode",
+                    label: "認証モード",
                     value: (
                       <StatusPill tone={authTone(health.gateway.auth_mode)}>
-                        {health.gateway.auth_mode}
+                        {healthStatusLabel(health.gateway.auth_mode)}
                       </StatusPill>
                     ),
                   },
                   {
-                    label: "OTel status",
+                    label: "OTelステータス",
                     value: (
                       <StatusPill tone={otelTone(health.otel.status)}>
-                        {health.otel.status}
+                        {healthStatusLabel(health.otel.status)}
                       </StatusPill>
                     ),
                   },
                   {
-                    label: "OTel endpoint",
+                    label: "OTelエンドポイント",
                     value: health.otel.endpoint ?? "—",
                     mono: !!health.otel.endpoint,
                   },
                   {
-                    label: "Task DB",
+                    label: "タスクDB",
                     value: (
                       <StatusPill tone={pipelineTone(health.pipeline.task_db, "ok", "stale")}>
-                        {health.pipeline.task_db}
+                        {healthStatusLabel(health.pipeline.task_db)}
                       </StatusPill>
                     ),
                   },
                   {
-                    label: "Correlation",
+                    label: "相関",
                     value: (
                       <StatusPill tone={correlationTone(health.pipeline.correlation)}>
-                        {health.pipeline.correlation}
+                        {healthStatusLabel(health.pipeline.correlation)}
                       </StatusPill>
                     ),
                   },
                   {
-                    label: "Redaction",
+                    label: "秘匿化",
                     value: (
                       <StatusPill tone={redactionTone(health.pipeline.redaction)}>
-                        {health.pipeline.redaction}
+                        {healthStatusLabel(health.pipeline.redaction)}
                       </StatusPill>
                     ),
                   },
                 ]}
               />
               <HealthStatCard
-                title="Inventory"
+                title="インベントリ"
                 rows={[
                   {
-                    label: "Agents configured",
+                    label: "設定済みエージェント",
                     value: (
                       <span className="tabular-nums">{health.inventory.agents_configured}</span>
                     ),
                   },
                   {
-                    label: "Agents on disk",
+                    label: "ディスク上のエージェント",
                     value: (
                       <span className="tabular-nums">{health.inventory.agents_on_disk}</span>
                     ),
                   },
                   {
-                    label: "Stale",
+                    label: "古い",
                     value: (
                       <span className="tabular-nums">{health.inventory.agents_stale}</span>
                     ),
                   },
                   {
-                    label: "Unknown",
+                    label: "不明",
                     value: (
                       <span className="tabular-nums">{health.inventory.agents_unknown}</span>
                     ),
                   },
                   {
-                    label: "Sessions indexed",
+                    label: "索引済みセッション",
                     value: (
                       <span className="tabular-nums">{health.inventory.sessions_indexed}</span>
                     ),

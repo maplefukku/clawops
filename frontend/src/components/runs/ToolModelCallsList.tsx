@@ -26,8 +26,8 @@ export function ToolModelCallsList({ events }: ToolModelCallsListProps) {
     return (
       <EmptyState
         icon={Terminal}
-        title="No tool or model calls"
-        description="No tool or model call events recorded for this run."
+        title="ツール / モデル呼び出しはありません"
+        description="この実行にはツールまたはモデル呼び出しイベントが記録されていません。"
       />
     );
   }
@@ -40,7 +40,7 @@ export function ToolModelCallsList({ events }: ToolModelCallsListProps) {
           className="flex items-center gap-3 surface-2 rounded-md px-3 py-2.5 hairline"
         >
           <StatusPill tone={eventStatusTone(event.status)} dot={false}>
-            {event.event_type === "tool_call" ? "tool" : "model"}
+            {event.event_type === "tool_call" ? "ツール" : "モデル"}
           </StatusPill>
           <span className="font-mono text-[12px] text-fg tracking-tight flex-1 min-w-0 truncate">
             {event.action_name}

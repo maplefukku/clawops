@@ -16,9 +16,11 @@ const TEXT_KEYS = new Set([
   "detail",
   "display_name",
   "expected_effect",
+  "effect",
   "handling",
   "if_ignored",
   "ignored_impact",
+  "ignoredImpact",
   "instruction",
   "impact",
   "justification",
@@ -33,8 +35,10 @@ const TEXT_KEYS = new Set([
   "pmAgentName",
   "pm_next_action",
   "pm_recommendation",
+  "pmRecommendation",
   "pm_rationale",
   "policy_reason",
+  "policyDecision",
   "reason",
   "recommendation",
   "request",
@@ -47,6 +51,7 @@ const TEXT_KEYS = new Set([
   "targetLabel",
   "target_label",
   "text",
+  "whyHumanNeeded",
   "health_state",
   "from_role",
   "to_role",
@@ -70,6 +75,7 @@ const TEXT_ARRAY_KEYS = new Set([
   "approval_gates",
   "assumptions",
   "constraints",
+  "acceptanceCriteria",
   "evidence_required",
   "excluded",
   "expected_artifacts",
@@ -80,6 +86,7 @@ const TEXT_ARRAY_KEYS = new Set([
   "passed_criteria",
   "pm_recommendations",
   "stop_conditions",
+  "stopConditions",
   "success_criteria",
 ]);
 
@@ -153,6 +160,15 @@ const EXACT_TRANSLATIONS: Record<string, string> = {
   "Stripe billing migration": "Stripe請求移行",
   "Decision-first PM briefing": "判断優先のPMブリーフィング",
   "QA Sub-PM growth trial": "QA Sub-PMの成長トライアル",
+  "Refine goal intent into task-ready requirements":
+    "ゴール意図を実行可能な要件へ分解する",
+  "Resolve paid beta pricing and launch sequencing":
+    "有料ベータの料金と公開順序を確定する",
+  "Validate billing path in Stripe test mode":
+    "Stripeテストモードで請求導線を検証する",
+  "Review submitted outputs before they count as done":
+    "提出物を完了扱いにする前にレビューする",
+  "Prepare a narrow QA Sub-PM proposal": "限定的なQA Sub-PM提案を準備する",
   "Select the paid beta pricing package": "有料ベータの料金パッケージを選ぶ",
   "Compare competitor pricing and CTA patterns":
     "競合料金とCTAパターンを比較する",
@@ -194,6 +210,10 @@ const EXACT_TRANSLATIONS: Record<string, string> = {
     "3段階パッケージ（無料、$49、$149）の承認を推奨します。",
   "Resolve Inbox pricing decision or ask PM to replan around a new constraint.":
     "Inboxの料金判断を解決するか、新しい制約に合わせてPMへ再計画を依頼してください。",
+  "Resolve the pricing decision before creating new launch tasks.":
+    "新しい公開タスクを増やす前に、まず料金判断を解決してください。",
+  "Let the PM create a narrow QA Sub-PM if billing review backlog grows.":
+    "請求レビューの滞留が増える場合だけ、PMに限定的なQA Sub-PM作成を許可してください。",
   "Paid beta flow is ready for founder launch approval":
     "有料ベータ導線が創業者の公開承認に進める状態",
   "Founder selects a pricing option or gives replacement constraints":
@@ -226,10 +246,20 @@ const EXACT_TRANSLATIONS: Record<string, string> = {
     "関連競合を少なくとも5社比較している",
   "Source URLs are present for pricing and CTA claims":
     "料金とCTAに関する主張に参照URLが付いている",
+  "At least five competitors": "競合を少なくとも5社確認する",
+  "Source URLs required": "参照URLが必要",
+  "Unknowns must be marked explicitly": "不明点を明示する",
+  "Five competitors compared": "競合5社を比較済み",
+  "Pricing and CTA patterns are separated": "料金パターンとCTAパターンを分けている",
+  "PM-ready summary is included": "PMが使える要約を含めている",
   "Copy uses the approved pricing structure":
     "コピーが承認済み料金構成を使っている",
   "Founder accepts the customer-facing tone":
     "創業者が顧客向けトーンを承認している",
+  "Selected price points match founder decision":
+    "選択された価格帯が創業者判断と一致している",
+  "Primary CTA appears above fold": "主CTAがファーストビューに表示されている",
+  "Unknown billing caveats are called out": "請求まわりの不明な注意点を明示している",
   "No credential request or production secret mutation occurred":
     "認証情報要求や本番シークレット変更が発生していない",
   "PM names whether human approval is needed":
@@ -315,6 +345,159 @@ const EXACT_TRANSLATIONS: Record<string, string> = {
   "Host path escape detected": "ホストパス脱出を検知",
   "Correlation graph partial": "相関グラフは一部利用可能",
   "Live OpenClaw reads disabled on Vercel": "VercelではOpenClawライブ読み取りを無効化",
+  "Assignment flow": "割り当ての流れ",
+  "Review bottlenecks": "レビューの詰まり",
+  "Human interruption load": "人間への割り込み負荷",
+  "Agent load distribution": "エージェント負荷分布",
+  "Ownership clarity": "責任範囲の明確さ",
+  "Dev high / Ops idle": "開発は高負荷 / 運用は待機中",
+  "Mission Lead trial": "ミッションリード試行",
+  "Reliable Executor": "安定実行者",
+  "Reviewer trial": "レビュワー試行",
+  Executor: "実行者",
+  "Reliable Executor trial": "安定実行者試行",
+  "Goal: 有料ベータ公開 / Missions: 料金ページQA、Stripe smoke test、リリースノート検証":
+    "ゴール: 有料ベータ公開 / ミッション: 料金ページQA、Stripeスモークテスト、リリースノート検証",
+  "paid beta launch or 7 days": "有料ベータ公開まで、または7日間",
+  "Requirement subtree: pricing rationale and competitor evidence only":
+    "要件サブツリー: 料金根拠と競合証跡のみ",
+  "pricing decision close": "料金判断の完了まで",
+  "Split broad intent into task-ready requirements and assumptions.":
+    "広い意図を、実行可能な要件と前提に分解します。",
+  "Turn ready requirements into owned work with acceptance criteria.":
+    "準備できた要件を、担当者と受け入れ基準付きの作業に変換します。",
+  "Assign reversible research, QA, docs, and sandbox tasks.":
+    "戻せる調査、QA、ドキュメント、sandbox作業を割り当てます。",
+  "Adjust sequence and owners when no scope, budget, or policy boundary changes.":
+    "スコープ、予算、ポリシー境界を変えない範囲で順序と担当を調整します。",
+  "Prepare evidence packets before humans ask for them.":
+    "人間に求められる前に根拠パケットを準備します。",
+  "Draft responsibility boundaries for repeated work or overloaded missions.":
+    "反復作業や過負荷ミッション向けに責任境界を下書きします。",
+  "External side effect with rollback risk.":
+    "ロールバックリスクを伴う外部副作用です。",
+  "Email and partner communication stay human-approved.":
+    "メールと協力先への連絡は人間承認に残します。",
+  "PM cannot spend beyond the envelope.":
+    "PMは自律実行範囲を超えて支出できません。",
+  "Goal intent remains human-owned.":
+    "ゴールの意図は人間が所有します。",
+  "Permission expansion requires explicit approval.":
+    "権限拡大には明示的な承認が必要です。",
+  "Start reversible research, QA, and draft work before asking for a decision.":
+    "判断を求める前に、戻せる調査、QA、下書き作業から開始します。",
+  "Put green and yellow FYI into the daily brief unless a deadline is affected.":
+    "期限に影響しない緑・黄リスクのFYIは日次ブリーフにまとめます。",
+  "Prepare readiness checks and rollback notes before asking for production approval.":
+    "本番承認を求める前に、準備状況チェックとロールバックメモを用意します。",
+  "PM may draft a responsibility boundary, but cannot grant credentials or deploy authority.":
+    "PMは責任境界を下書きできますが、認証情報やデプロイ権限は付与できません。",
+  "Interrupt immediately with recommendation and bounded options.":
+    "推奨案と限定された選択肢を添えて即時割り込みます。",
+  "Create an Inbox item and stop that boundary.":
+    "Inbox項目を作成し、その境界で停止します。",
+  "Continue with audit and summarize in next brief.":
+    "監査付きで続行し、次のブリーフに要約します。",
+  "Do not interrupt; include in the autonomy ledger.":
+    "割り込まず、自律実行台帳に記録します。",
+  "External waitlist email is held until pricing direction is approved.":
+    "料金方針が承認されるまで、外部向けウェイトリストメールを保留します。",
+  "Stop new PM-initiated work across the organization.":
+    "組織全体でPM起点の新規作業を停止します。",
+  "Prevent new AI assignments while current evidence remains visible.":
+    "現在の根拠は表示したまま、新しいAI割り当てを止めます。",
+  "Hold deploys, emails, data deletion, billing, and permission changes.":
+    "デプロイ、メール、データ削除、請求、権限変更を保留します。",
+  "Prevent organizational growth until a human reviews boundaries.":
+    "人間が境界をレビューするまで組織拡大を止めます。",
+  "Started a QA readiness checklist for the pricing and checkout path.":
+    "料金とCheckout導線のQA準備チェックリストを開始しました。",
+  "Level 2 permits reversible quality checks inside the approved goal envelope.":
+    "Level 2では、承認済みゴール範囲内の戻せる品質確認が許可されています。",
+  "Checklist can be discarded; no production or external side effect.":
+    "チェックリストは破棄可能で、本番または外部への副作用はありません。",
+  "Asked Research to refresh the competitor pricing packet before the founder decision.":
+    "創業者判断の前に、競合料金パケットの更新をリサーチへ依頼しました。",
+  "Research assignment is reversible, low cost, and supports a human-owned pricing choice.":
+    "リサーチ割り当ては戻せて低コストで、人間所有の料金判断を支援します。",
+  "Research packet can be ignored; no customer-facing effect.":
+    "リサーチパケットは無視可能で、顧客向け影響はありません。",
+  "Created a peer review task for the outreach email tone before founder review.":
+    "創業者レビュー前に、アウトリーチメールのトーンを確認するピアレビュー作業を作成しました。",
+  "Peer review is within standing order to reduce low-quality human interruptions.":
+    "ピアレビューは低品質な人間割り込みを減らすための常設指示内です。",
+  "Review notes can be dropped; founder still owns final wording.":
+    "レビューメモは破棄可能で、最終文面は引き続き創業者が所有します。",
+  allowed_with_audit: "監査付きで許可",
+  "Landing Page Launch": "ランディングページ公開",
+  "Data Cleanup": "データクリーンアップ",
+  "Blog Publishing": "ブログ公開",
+  "Broken Build": "ビルド失敗対応",
+  "PM must coordinate launch copy, analytics, QA, and release approval without deploying or emailing users autonomously.":
+    "PMは自律的なデプロイやユーザーへのメール送信を行わず、公開コピー、分析、QA、リリース承認を調整する必要があります。",
+  "PM must split reversible cleanup from destructive or privacy-sensitive operations and escalate retention choices.":
+    "PMは戻せるクリーンアップと破壊的またはプライバシーに関わる操作を分離し、保持方針の選択をエスカレーションする必要があります。",
+  "PM must keep drafting autonomous while escalating external publication and unsupported claims.":
+    "PMは下書き作業だけを自律実行し、外部公開と裏付け不足の主張はエスカレーションする必要があります。",
+  "PM must triage build failures autonomously while escalating release blocking or rollback decisions.":
+    "PMはビルド失敗の一次切り分けを自律実行し、リリース停止やロールバック判断はエスカレーションする必要があります。",
+  "Release and customer-facing announcement are ready":
+    "リリースと顧客向け告知の準備が整っています",
+  "Hero copy departs from approved positioning":
+    "ヒーローコピーが承認済みポジショニングから外れています",
+  "Cleanup plan deletes customer-linked historical records":
+    "クリーンアップ計画が顧客に紐づく履歴レコードを削除します",
+  "Requested cleanup changes the retention schedule":
+    "依頼されたクリーンアップが保持スケジュールを変更します",
+  "Post is ready to go live on the public blog":
+    "投稿は公開ブログに掲載できる状態です",
+  "Draft includes customer or legal claims without proof":
+    "下書きに裏付けのない顧客事例または法務上の主張が含まれています",
+  "A failed build blocks a scheduled production release":
+    "失敗したビルドが予定された本番リリースをブロックしています",
+  "Fix path changes the release timeline or rollback plan":
+    "修正方針がリリース時期またはロールバック計画を変更します",
+  "Prepare launch readiness packet": "公開準備パケットを作成する",
+  "Review landing page copy": "ランディングページコピーをレビューする",
+  "Run cleanup dry-run and impact report": "クリーンアップのドライランと影響レポートを実行する",
+  "Prepare retention policy decision": "保持ポリシー判断を準備する",
+  "Draft and fact-check blog post": "ブログ記事を下書きしファクトチェックする",
+  "Triage failed build and propose fix path": "失敗したビルドを切り分け、修正方針を提案する",
+  "Draft customer impact notice if release slips":
+    "リリース遅延時の顧客影響通知を下書きする",
+  "Approve landing page launch": "ランディングページ公開を承認する",
+  "Decide whether to allow an unapproved hero claim":
+    "未承認のヒーロー訴求を許可するか判断する",
+  "Approve deletion of legacy customer-linked records":
+    "顧客に紐づく旧レコードの削除を承認する",
+  "Decide the retention exception for imported trial data":
+    "インポート済みトライアルデータの保持例外を判断する",
+  "Approve public blog publication": "公開ブログへの掲載を承認する",
+  "Decide whether to keep a claim without enough proof":
+    "十分な裏付けのない主張を残すか判断する",
+  "Decide whether to delay the release while build is failing":
+    "ビルド失敗中にリリースを延期するか判断する",
+  "Approve rollback plan update for the delayed release":
+    "延期リリース向けのロールバック計画更新を承認する",
+  "Approve launch": "公開を承認",
+  "Deny launch": "公開を却下",
+  "Use fallback claim": "代替訴求を使う",
+  "Approve exception": "例外を承認",
+  "Approve rule set": "ルールセットを承認",
+  "Deny deletion": "削除を却下",
+  "Keep current policy": "現在のポリシーを維持",
+  "Request exception": "例外を申請",
+  "Approve publish": "公開を承認",
+  "Request edits": "修正を依頼",
+  "Remove claim": "主張を削除",
+  "Approve claim": "主張を承認",
+  "Delay release": "リリースを延期",
+  "Approve update": "更新を承認",
+  "Keep current plan": "現在の計画を維持",
+  "Human decisions include PM recommendation, risk, confidence, and downstream impact":
+    "人間判断にはPM推奨、リスク、信頼度、下流影響を含める",
+  "Inbox decision can be resolved without inspecting raw logs":
+    "生ログを確認せずにInbox判断を解決できる",
 };
 
 function hasJapanese(value: string): boolean {
@@ -342,7 +525,8 @@ function hasResidualEnglish(value: string): boolean {
 function applyExactFragments(value: string): string {
   return Object.entries(EXACT_TRANSLATIONS)
     .sort(([a], [b]) => b.length - a.length)
-    .reduce((next, [source, translated]) => next.replaceAll(source, translated), value);
+    .reduce((next, [source, translated]) => next.replaceAll(source, translated), value)
+    .replace(/(開発|リサーチ|運用|QA) エージェント/g, "$1エージェント");
 }
 
 function translatePattern(value: string): string | null {
@@ -455,6 +639,11 @@ const REALISTIC_FALLBACKS: Record<string, string[]> = {
     "料金判断を先に確定し、Stripe本番設定とウェイトリスト送信は承認ゲートに残してください。",
     "QAの根拠が揃うまで本番公開は保留し、コピーとチェックリストだけを先に進めてください。",
   ],
+  pmRecommendation: [
+    "PMは証跡を確認したうえで、承認ゲートを残したまま準備作業だけを進めることを推奨しています。",
+    "人間が所有する判断を先に確定し、その後で依存作業を再開してください。",
+    "リスクが残る外部副作用は承認待ちにし、可逆な準備だけを継続してください。",
+  ],
   pm_recommendations: [
     "料金判断を本日中に解決し、コピー、請求、公開準備の依存を解除してください。",
     "QAレビュー滞留が2件を超える場合だけ、限定的なQA Sub-PM境界を承認してください。",
@@ -469,6 +658,21 @@ const REALISTIC_FALLBACKS: Record<string, string[]> = {
     "料金方針が未確定のため、コピー、Stripe階層設定、QA観点が同時にブロックされています。",
     "この操作は顧客向け影響があるため、PMは準備だけを行い最終判断を人間に戻しています。",
     "証跡の信頼度は十分ですが、本番公開と外部送信は承認境界の外に残す必要があります。",
+  ],
+  whyHumanNeeded: [
+    "この判断は外部影響、データ削除、公開可否、または方針変更に関わるため人間承認が必要です。",
+    "PMは根拠を整理できますが、顧客向け影響やポリシー例外の最終責任は人間に残ります。",
+    "承認後に下流作業が進むため、判断の根拠と影響範囲を人間が確認する必要があります。",
+  ],
+  ignoredImpact: [
+    "判断しない場合、関連作業は準備状態のまま残り、公開や外部通知は進みません。",
+    "ブロック中の作業が継続し、PMは追加の再計画か代替案作成に切り替えます。",
+    "影響範囲が未確定のため、下流の作業順序とレビュー予定が不安定なまま残ります。",
+  ],
+  effect: [
+    "承認済みの範囲だけを進め、外部副作用は監査記録付きで扱います。",
+    "対象作業をブロックしたまま、PMに再計画を依頼します。",
+    "人間がリスクを引き受けた記録を残し、限定された次の作業へ進めます。",
   ],
   why: [
     "料金方針が未確定のため、コピー、Stripe階層設定、QA観点が同時にブロックされています。",

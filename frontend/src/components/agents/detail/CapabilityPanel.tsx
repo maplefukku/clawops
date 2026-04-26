@@ -11,9 +11,8 @@ export function CapabilityPanel({ agent }: CapabilityPanelProps) {
     <Card>
       <CardHeader>
         <div>
-          <CardTitle>Capability</CardTitle>
-          <CardDescription>
-            configured · effective · observed. Highlight escalations and unused privileges.
+          <CardTitle>能力</CardTitle>
+          <CardDescription>設定・有効・観測を比較し、権限昇格や未使用権限を強調します。
           </CardDescription>
         </div>
       </CardHeader>

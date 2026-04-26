@@ -55,42 +55,52 @@ const AUTONOMY_LEVELS: {
 }[] = [
   {
     level: 0,
-    label: "Level 0",
-    title: "Manual PM",
-    summary: "PM drafts suggestions only.",
+    label: "レベル0",
+    title: "手動PM",
+    summary: "PMは提案の下書きのみ行います。",
   },
   {
     level: 1,
-    label: "Level 1",
-    title: "Assisted PM",
-    summary: "PM creates plans and task contracts; humans approve dispatch.",
+    label: "レベル1",
+    title: "支援PM",
+    summary: "PMが計画とタスク契約を作成し、人間が割り当てを承認します。",
   },
   {
     level: 2,
-    label: "Level 2",
-    title: "Managed Autonomy",
-    summary: "PM may dispatch low and medium-risk reversible work.",
+    label: "レベル2",
+    title: "管理された自律性",
+    summary: "PMは低・中リスクで可逆な作業を割り当てられます。",
   },
   {
     level: 3,
-    label: "Level 3",
-    title: "Proactive PM",
-    summary: "PM may start background research, QA, docs, and readiness work.",
+    label: "レベル3",
+    title: "先回りPM",
+    summary: "PMはバックグラウンド調査、QA、ドキュメント、準備作業を開始できます。",
   },
   {
     level: 4,
-    label: "Level 4",
-    title: "Executive PM",
-    summary: "PM may coordinate Sub-PMs within budget and policy boundaries.",
+    label: "レベル4",
+    title: "統括PM",
+    summary: "PMは予算とポリシー境界内でサブPMを調整できます。",
   },
 ];
 
 const SCOPE_LABEL: Record<AutonomyScope, string> = {
-  organization: "Org",
-  goal: "Goal",
-  mission: "Mission",
-  agent: "Agent",
+  organization: "組織",
+  goal: "目標",
+  mission: "ミッション",
+  agent: "エージェント",
   pm: "PM",
+};
+
+const SEVERITY_LABEL: Record<"silent" | "brief" | "interrupt", string> = {
+  silent: "記録のみ",
+  brief: "ブリーフ",
+  interrupt: "割り込み",
+};
+
+const POLICY_DECISION_LABEL: Record<string, string> = {
+  allowed_with_audit: "監査付きで許可",
 };
 
 const SEVERITY_CLASS = {
@@ -232,7 +242,7 @@ export function AutonomyControlSurface({
   const scopedGoalId = scopeGoalId ?? state.goal.id;
   const isGoalScoped = Boolean(scopeGoalId);
   const goalTitle =
-    scopedGoalId === state.goal.id ? state.goal.title : `Goal ${scopedGoalId}`;
+    scopedGoalId === state.goal.id ? state.goal.title : `目標 ${scopedGoalId}`;
   const level = currentLevel(state.autonomyLevel);
   const activeHolds = state.holds.filter((hold) => hold.status === "active");
   const activeKillSwitches = state.killSwitches.filter((item) => item.active);
@@ -281,8 +291,8 @@ export function AutonomyControlSurface({
         buildHold(
           "pm",
           "root-pm",
-          "Root PM",
-          "Human paused new PM-initiated work from Autonomy Control.",
+          "ルートPM",
+          "人間が自律性コントロールからPM起点の新規作業を一時停止しました。",
         ),
       ),
     }));
@@ -301,7 +311,7 @@ export function AutonomyControlSurface({
           "goal",
           scopedGoalId,
           goalTitle,
-          "Human paused goal execution while boundaries are reviewed.",
+          "境界をレビューしている間、人間が目標の実行を一時停止しました。",
         ),
       ),
     }));
@@ -318,7 +328,7 @@ export function AutonomyControlSurface({
           "mission",
           missionId,
           missionLabel,
-          "Human paused this mission; PM may continue unrelated work only.",
+          "人間がこのミッションを一時停止しました。PMは無関係な作業のみ継続できます。",
         ),
       ),
     }));
@@ -335,7 +345,7 @@ export function AutonomyControlSurface({
           "agent",
           agentId,
           agentLabel,
-          "Human paused new assignments to this agent.",
+          "人間がこのエージェントへの新規割り当てを一時停止しました。",
         ),
       ),
     }));
@@ -354,8 +364,8 @@ export function AutonomyControlSurface({
           : [
               {
                 id: "plan_change_approval",
-                label: "Next plan or replan",
-                reason: "Human requested explicit approval before PM dispatches the next plan.",
+                label: "次の計画または再計画",
+                reason: "PMが次の計画を割り当てる前に、人間が明示承認を求めています。",
                 risk: "yellow",
               },
               ...current.approvalRequiredActions,
@@ -407,24 +417,21 @@ export function AutonomyControlSurface({
     <div className="mx-auto w-full max-w-7xl space-y-5">
       <PageHeader className="mb-4">
         <div className="min-w-0">
-          <PageTitle>{isGoalScoped ? "Goal Autonomy" : "Autonomy Control"}</PageTitle>
+          <PageTitle>{isGoalScoped ? "目標の自律性" : "自律性コントロール"}</PageTitle>
           <PageSubtitle className="max-w-3xl leading-relaxed">
-            Humans manage intent and boundaries. PM manages execution.
-            {isGoalScoped ? ` Scope: ${goalTitle}.` : " Scope: organization and active goals."}
+            人間が意図と境界を管理し、PMが実行を管理します。
+            {isGoalScoped ? ` 範囲: ${goalTitle}。` : " 範囲: 組織と進行中の目標。"}
           </PageSubtitle>
         </div>
         <PageActions>
           <Button variant="danger" size="sm" onClick={pausePM}>
-            <PauseCircle className="size-3.5" />
-            Pause PM
+            <PauseCircle className="size-3.5" />PMを一時停止
           </Button>
           <Button variant="secondary" size="sm" onClick={reduceAutonomy}>
-            <ArrowDown className="size-3.5" />
-            Reduce autonomy
+            <ArrowDown className="size-3.5" />自律性を下げる
           </Button>
           <Button variant="secondary" size="sm" onClick={increaseAutonomy}>
-            <ArrowUp className="size-3.5" />
-            Increase
+            <ArrowUp className="size-3.5" />上げる
           </Button>
         </PageActions>
       </PageHeader>
@@ -439,8 +446,7 @@ export function AutonomyControlSurface({
                     <div>
                       <div className="flex items-center gap-2">
                         <Gauge className="size-4 text-[var(--color-brand-fg)]" />
-                        <p className="text-[12px] font-medium uppercase tracking-wider text-fg-subtle">
-                          Autonomy level
+                        <p className="text-[12px] font-medium uppercase tracking-wider text-fg-subtle">自律レベル
                         </p>
                       </div>
                       <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -459,8 +465,8 @@ export function AutonomyControlSurface({
                     </div>
                     <Pill tone={activeKillSwitches.length > 0 ? "warn" : "success"}>
                       {activeKillSwitches.length > 0
-                        ? `${activeKillSwitches.length} switch active`
-                        : "Running"}
+                        ? `${activeKillSwitches.length}件のスイッチが有効`
+                        : "実行中"}
                     </Pill>
                   </div>
 
@@ -490,21 +496,21 @@ export function AutonomyControlSurface({
 
                 <div className="grid gap-4 p-5 sm:grid-cols-3">
                   <MetricBlock
-                    label="Allowed initiatives"
+                    label="許可された取り組み"
                     value={allowedInitiatives.length}
-                    sub={`${lockedInitiatives.length} gated by level`}
+                    sub={`${lockedInitiatives.length}件はレベルで制限`}
                     icon={SlidersHorizontal}
                   />
                   <MetricBlock
-                    label="Approval gates"
+                    label="承認ゲート"
                     value={state.approvalRequiredActions.length}
-                    sub={state.planApprovalRequired ? "plan approval required" : "standard policy"}
+                    sub={state.planApprovalRequired ? "計画承認が必要" : "標準ポリシー"}
                     icon={ClipboardCheck}
                   />
                   <MetricBlock
-                    label="Active holds"
+                    label="有効な保留"
                     value={activeHolds.length}
-                    sub={state.nextDeliverableHumanReviewRequired ? "next deliverable review" : "boundary holds"}
+                    sub={state.nextDeliverableHumanReviewRequired ? "次の成果物レビュー" : "境界保留"}
                     icon={Hand}
                     tone={activeHolds.length > 0 ? "warn" : "default"}
                   />
@@ -517,9 +523,8 @@ export function AutonomyControlSurface({
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Allowed PM Initiatives</CardTitle>
-                  <CardDescription>
-                    PM may self-start only the work inside this envelope.
+                  <CardTitle>PMに許可された取り組み</CardTitle>
+                  <CardDescription>PMが自律開始できるのは、この範囲内の作業だけです。
                   </CardDescription>
                 </div>
               </CardHeader>
@@ -546,10 +551,10 @@ export function AutonomyControlSurface({
                 {lockedInitiatives.length > 0 && (
                   <div className="rounded-md border border-dashed border-black/[0.12] px-3 py-2">
                     <p className="text-[12px] text-fg-muted">
-                      Next gated initiative: {lockedInitiatives[0]?.label} at{" "}
+                      次にゲートされる取り組み: {lockedInitiatives[0]?.label} /{" "}
                       {lockedInitiatives[0]
                         ? currentLevel(lockedInitiatives[0].minLevel).label
-                        : "higher level"}
+                        : "より高いレベル"}
                     </p>
                   </div>
                 )}
@@ -559,9 +564,8 @@ export function AutonomyControlSurface({
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Approval-Required Actions</CardTitle>
-                  <CardDescription>
-                    PM must stop and ask before crossing these boundaries.
+                  <CardTitle>承認が必要なアクション</CardTitle>
+                  <CardDescription>PMはこれらの境界を越える前に停止して確認します。
                   </CardDescription>
                 </div>
               </CardHeader>
@@ -593,27 +597,26 @@ export function AutonomyControlSurface({
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Budget and Parallelism Limits</CardTitle>
-                  <CardDescription>
-                    Execution can continue while these limits remain inside policy.
+                  <CardTitle>予算と並列実行の上限</CardTitle>
+                  <CardDescription>これらの上限がポリシー内に収まる間は実行を継続できます。
                   </CardDescription>
                 </div>
               </CardHeader>
               <CardBody className="space-y-5">
                 <Meter
-                  label="AI budget"
+                  label="AI予算"
                   value={state.budget.spentAiCostUsd}
                   max={state.budget.maxAiCostUsd}
                   formatter={(value, max) => `$${value.toFixed(2)} / $${max}`}
                 />
                 <Meter
-                  label="Parallel assignments"
+                  label="並列割り当て"
                   value={state.budget.activeAssignments}
                   max={state.budget.maxParallelAssignments}
                   formatter={(value, max) => `${value} / ${max}`}
                 />
                 <Meter
-                  label="Local replans without human"
+                  label="人間なしのローカル再計画"
                   value={state.budget.replansUsed}
                   max={state.budget.maxReplansWithoutHuman}
                   formatter={(value, max) => `${value} / ${max}`}
@@ -625,9 +628,8 @@ export function AutonomyControlSurface({
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Interrupt Rules</CardTitle>
-                  <CardDescription>
-                    Humans are interrupted for decisions, not routine execution.
+                  <CardTitle>割り込みルール</CardTitle>
+                  <CardDescription>人間への割り込みは判断のためであり、定常実行のためではありません。
                   </CardDescription>
                 </div>
               </CardHeader>
@@ -652,7 +654,7 @@ export function AutonomyControlSurface({
                     </div>
                     <div className="min-w-0">
                       <Pill className={SEVERITY_CLASS[rule.severity]}>
-                        {rule.severity}
+                        {SEVERITY_LABEL[rule.severity]}
                       </Pill>
                       <p className="mt-1.5 text-[12px] leading-relaxed text-fg-muted">
                         {rule.handling}
@@ -667,9 +669,8 @@ export function AutonomyControlSurface({
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>Standing Orders</CardTitle>
-                <CardDescription>
-                  Persistent boundaries that shape PM behavior across work.
+                <CardTitle>常設指示</CardTitle>
+                <CardDescription>作業全体のPM行動を形づける永続的な境界です。
                 </CardDescription>
               </div>
             </CardHeader>
@@ -712,8 +713,8 @@ export function AutonomyControlSurface({
                         )}
                         aria-label={
                           order.active
-                            ? `Pause standing order ${order.title}`
-                            : `Enable standing order ${order.title}`
+                            ? `常設指示「${order.title}」を一時停止`
+                            : `常設指示「${order.title}」を有効化`
                         }
                       >
                         {order.active ? (
@@ -732,15 +733,13 @@ export function AutonomyControlSurface({
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>Recent Autonomy Ledger</CardTitle>
-                <CardDescription>
-                  PM self-started work summarized for audit review.
+                <CardTitle>最近の自律性台帳</CardTitle>
+                <CardDescription>PMが自律開始した作業を監査レビュー向けに要約します。
                 </CardDescription>
               </div>
               <Link href="/advanced/runs">
                 <Button variant="ghost" size="sm">
-                  <ShieldCheck className="size-3.5" />
-                  Advanced evidence
+                  <ShieldCheck className="size-3.5" />詳細な根拠
                 </Button>
               </Link>
             </CardHeader>
@@ -756,16 +755,15 @@ export function AutonomyControlSurface({
                     </p>
                     <div className="flex flex-wrap items-center gap-2">
                       <RiskBadge tier={entry.risk} showAll />
-                      <Pill>{entry.policyDecision}</Pill>
+                      <Pill>{POLICY_DECISION_LABEL[entry.policyDecision] ?? entry.policyDecision}</Pill>
                     </div>
                   </div>
                   <div className="min-w-0 space-y-3">
-                    <LedgerField label="What PM did" value={entry.whatPmDid} />
-                    <LedgerField label="Why allowed" value={entry.whyAllowed} />
-                    <LedgerField label="Reversibility" value={entry.reversibility} />
+                    <LedgerField label="PMが行ったこと" value={entry.whatPmDid} />
+                    <LedgerField label="許可された理由" value={entry.whyAllowed} />
+                    <LedgerField label="可逆性" value={entry.reversibility} />
                     <div>
-                      <p className="text-[10.5px] font-medium uppercase tracking-wider text-fg-subtle">
-                        Evidence refs
+                      <p className="text-[10.5px] font-medium uppercase tracking-wider text-fg-subtle">根拠参照
                       </p>
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {entry.evidenceRefs.map((ref) => (
@@ -789,32 +787,27 @@ export function AutonomyControlSurface({
           <Card className="hairline">
             <CardHeader>
               <div>
-                <CardTitle>Fast Controls</CardTitle>
-                <CardDescription>
-                  Pause and approval controls are intentionally easy to reach.
+                <CardTitle>即時コントロール</CardTitle>
+                <CardDescription>一時停止と承認の操作は意図的にすぐ使える位置にあります。
                 </CardDescription>
               </div>
             </CardHeader>
             <CardBody className="space-y-4">
               <div className="grid grid-cols-1 gap-2">
                 <Button variant="danger" size="md" onClick={pausePM} className="justify-start">
-                  <PauseCircle className="size-4" />
-                  Pause PM
+                  <PauseCircle className="size-4" />PMを一時停止
                 </Button>
                 <Button variant="secondary" size="md" onClick={reduceAutonomy} className="justify-start">
-                  <ArrowDown className="size-4" />
-                  Reduce autonomy
+                  <ArrowDown className="size-4" />自律性を下げる
                 </Button>
                 <Button variant="secondary" size="md" onClick={increaseAutonomy} className="justify-start">
-                  <ArrowUp className="size-4" />
-                  Increase autonomy
+                  <ArrowUp className="size-4" />自律性を上げる
                 </Button>
               </div>
 
               <div className="space-y-2 border-t border-black/[0.08] pt-4">
                 <Button variant="danger" size="sm" onClick={pauseGoal} className="w-full justify-start">
-                  <Target className="size-3.5" />
-                  Pause Goal
+                  <Target className="size-3.5" />目標を一時停止
                 </Button>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
                   <select
@@ -829,8 +822,7 @@ export function AutonomyControlSurface({
                     ))}
                   </select>
                   <Button variant="danger" size="sm" onClick={pauseMission}>
-                    <Square className="size-3.5" />
-                    Mission
+                    <Square className="size-3.5" />ミッション
                   </Button>
                 </div>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
@@ -846,8 +838,7 @@ export function AutonomyControlSurface({
                     ))}
                   </select>
                   <Button variant="danger" size="sm" onClick={pauseAgent}>
-                    <Bot className="size-3.5" />
-                    Agent
+                    <Bot className="size-3.5" />エージェント
                   </Button>
                 </div>
               </div>
@@ -859,8 +850,7 @@ export function AutonomyControlSurface({
                   onClick={requirePlanApproval}
                   className="justify-start"
                 >
-                  <ClipboardCheck className="size-3.5" />
-                  Require plan approval
+                  <ClipboardCheck className="size-3.5" />計画承認を必須にする
                 </Button>
                 <Button
                   variant={
@@ -872,8 +862,7 @@ export function AutonomyControlSurface({
                   onClick={requireNextDeliverableReview}
                   className="justify-start"
                 >
-                  <FileCheck2 className="size-3.5" />
-                  Human review next deliverable
+                  <FileCheck2 className="size-3.5" />次の成果物を人間がレビュー
                 </Button>
               </div>
             </CardBody>
@@ -882,15 +871,14 @@ export function AutonomyControlSurface({
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>Active Holds</CardTitle>
-                <CardDescription>
-                  PM must not advance held scopes until released.
+                <CardTitle>有効な保留</CardTitle>
+                <CardDescription>解除されるまで、PMは保留中の範囲を進めてはいけません。
                 </CardDescription>
               </div>
             </CardHeader>
             <CardBody className="space-y-3">
               {activeHolds.length === 0 ? (
-                <SectionIntro>No active holds. PM can operate inside the envelope.</SectionIntro>
+                <SectionIntro>有効な保留はありません。PMは範囲内で稼働できます。</SectionIntro>
               ) : (
                 activeHolds.map((hold) => (
                   <div
@@ -916,7 +904,7 @@ export function AutonomyControlSurface({
                         type="button"
                         onClick={() => releaseHold(hold.id)}
                         className="rounded-full p-1 text-fg-subtle ring-1 ring-inset ring-black/[0.10] hover:bg-black/[0.04] hover:text-fg"
-                        aria-label={`Release hold ${hold.targetLabel}`}
+                        aria-label={`保留「${hold.targetLabel}」を解除`}
                       >
                         <X className="size-3.5" />
                       </button>
@@ -930,9 +918,8 @@ export function AutonomyControlSurface({
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>Kill Switches</CardTitle>
-                <CardDescription>
-                  Stop classes of work without reading operational logs.
+                <CardTitle>停止スイッチ</CardTitle>
+                <CardDescription>運用ログを読まずに作業カテゴリを停止します。
                 </CardDescription>
               </div>
             </CardHeader>
@@ -960,7 +947,7 @@ export function AutonomyControlSurface({
                         {item.label}
                       </span>
                       <Pill tone={item.active ? "danger" : "muted"}>
-                        {item.active ? "active" : "ready"}
+                        {item.active ? "有効" : "待機中"}
                       </Pill>
                     </span>
                     <span className="mt-1 block text-[12px] leading-relaxed text-fg-muted">
@@ -976,17 +963,15 @@ export function AutonomyControlSurface({
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Scoped View</CardTitle>
-                  <CardDescription>
-                    Inspect boundaries for the active goal.
+                  <CardTitle>スコープ表示</CardTitle>
+                  <CardDescription>進行中の目標の境界を確認します。
                   </CardDescription>
                 </div>
               </CardHeader>
               <CardBody>
                 <Link href={`/goals/${state.goal.id}/autonomy`}>
                   <Button variant="secondary" size="sm" className="w-full">
-                    <UserCheck className="size-3.5" />
-                    Open goal autonomy
+                    <UserCheck className="size-3.5" />目標の自律性を開く
                   </Button>
                 </Link>
               </CardBody>

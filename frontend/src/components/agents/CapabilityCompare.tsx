@@ -58,10 +58,10 @@ export function CapabilityCompare({
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <div>
-        <ColHeader label="Configured" sub={`${configured.length} tools`} />
+        <ColHeader label="設定済み" sub={`ツール ${configured.length}件`} />
         <div className="flex flex-col gap-1.5">
           {configured.length === 0 ? (
-            <span className="text-[11px] text-fg-subtle">None</span>
+            <span className="text-[11px] text-fg-subtle">なし</span>
           ) : (
             configured.map((t) => (
               <ToolChip key={t} name={t} variant="normal" />
@@ -71,10 +71,10 @@ export function CapabilityCompare({
       </div>
 
       <div>
-        <ColHeader label="Effective" sub={`${effective.length} tools`} />
+        <ColHeader label="有効" sub={`ツール ${effective.length}件`} />
         <div className="flex flex-col gap-1.5">
           {effective.length === 0 ? (
-            <span className="text-[11px] text-fg-subtle">None</span>
+            <span className="text-[11px] text-fg-subtle">なし</span>
           ) : (
             effective.map((t) => {
               const escalated = !configuredSet.has(t);
@@ -83,7 +83,7 @@ export function CapabilityCompare({
                   key={t}
                   name={t}
                   variant={escalated ? "escalated" : "normal"}
-                  tooltip={escalated ? "Not in configured — possible privilege escalation" : undefined}
+                  tooltip={escalated ? "設定にないため、権限昇格の可能性があります" : undefined}
                 />
               );
             })
@@ -92,10 +92,10 @@ export function CapabilityCompare({
       </div>
 
       <div>
-        <ColHeader label="Observed" sub={`${observed.length} tools`} />
+        <ColHeader label="観測済み" sub={`ツール ${observed.length}件`} />
         <div className="flex flex-col gap-1.5">
           {observed.length === 0 ? (
-            <span className="text-[11px] text-fg-subtle">None</span>
+            <span className="text-[11px] text-fg-subtle">なし</span>
           ) : (
             observed.map((t) => {
               const conflict = !effectiveSet.has(t);
@@ -104,7 +104,7 @@ export function CapabilityCompare({
                   key={t}
                   name={t}
                   variant={conflict ? "conflict" : "normal"}
-                  tooltip={conflict ? "Observed but not in effective tools — usage conflict" : undefined}
+                  tooltip={conflict ? "有効ツールにない使用が観測されました。利用競合です" : undefined}
                 />
               );
             })

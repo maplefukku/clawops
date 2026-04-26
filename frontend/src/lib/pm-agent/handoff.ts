@@ -110,10 +110,10 @@ export function selectPMAgentHandoff(input: {
       task_contract_id: linked.task_contract_id,
       assignment_id: linked.assignment_id,
       target_participant_id: owner?.participant_id ?? null,
-      target_label: owner?.display_name ?? "Operator",
+      target_label: owner?.display_name ?? "運用者",
       risk_tier: linked.risk_tier as RiskTier | "unknown",
       rationale:
-        "Privileged or blocked action selected; PM Agent must hand off for human review instead of execution.",
+        "特権またはブロック対象の操作が選択されたため、PMエージェントは実行せず人間レビューへ引き継ぐ必要があります。",
       linked_record_ids: linked.linked_record_ids,
     };
   }
@@ -140,9 +140,9 @@ export function selectPMAgentHandoff(input: {
     task_contract_id: linked.task_contract_id,
     assignment_id: linked.assignment_id,
     target_participant_id: assignee?.participant_id ?? null,
-    target_label: assignee?.display_name ?? "PM Agent",
+    target_label: assignee?.display_name ?? "PMエージェント",
     risk_tier: linked.risk_tier as RiskTier | "unknown",
-    rationale: "Selected deterministically from active goal work and owner fit.",
+    rationale: "進行中の目標作業と担当適性から決定論的に選択しました。",
     linked_record_ids: linked.linked_record_ids,
   };
 }

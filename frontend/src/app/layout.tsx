@@ -11,16 +11,16 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ClawOps · Autonomous PM OS",
-  description: "Goal-first PM OS for human and AI project operations.",
+  title: "ClawOps · 自律型PM OS",
+  description: "人間とAIのプロジェクト運用を目標起点で支えるPM OS。",
   icons: {
     icon: "/clawops-icon.svg",
     shortcut: "/clawops-icon.svg",
     apple: "/clawops-icon.svg",
   },
   openGraph: {
-    title: "ClawOps · Autonomous PM OS",
-    description: "Goal-first PM OS for human and AI project operations.",
+    title: "ClawOps · 自律型PM OS",
+    description: "人間とAIのプロジェクト運用を目標起点で支えるPM OS。",
     images: ["/clawops-icon.svg"],
   },
 };

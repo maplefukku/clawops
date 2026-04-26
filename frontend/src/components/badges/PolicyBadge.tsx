@@ -13,22 +13,22 @@ const META: Record<
   { label: string; tone: string; icon: React.ReactNode }
 > = {
   allow: {
-    label: "Allow",
+    label: "許可",
     tone: "bg-emerald-50 text-emerald-700 ring-emerald-200",
     icon: <CheckCircle2 className="size-3" />,
   },
   allow_with_constraints: {
-    label: "Allow w/ constraints",
+    label: "制約付きで許可",
     tone: "bg-teal-50 text-teal-700 ring-teal-200",
     icon: <Shield className="size-3" />,
   },
   require_approval: {
-    label: "Approval required",
+    label: "承認が必要",
     tone: "bg-amber-50 text-amber-700 ring-amber-200",
     icon: <Hand className="size-3" />,
   },
   deny: {
-    label: "Deny",
+    label: "拒否",
     tone: "bg-red-50 text-red-700 ring-red-200",
     icon: <ShieldX className="size-3" />,
   },

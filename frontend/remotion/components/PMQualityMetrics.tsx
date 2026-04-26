@@ -24,7 +24,7 @@ export function PMQualityMetrics({
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <Activity size={17} color={colors.brand} strokeWidth={1.8} />
         <div>
-          <div style={{ fontSize: 13, fontWeight: 650 }}>PM Quality</div>
+          <div style={{ fontSize: 13, fontWeight: 650 }}>PM品質</div>
           <div
             style={{
               marginTop: 2,
@@ -33,7 +33,7 @@ export function PMQualityMetrics({
               color: colors.subtle,
             }}
           >
-            operational trust, measured
+            運用信頼を計測
           </div>
         </div>
       </div>

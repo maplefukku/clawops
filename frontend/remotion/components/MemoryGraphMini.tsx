@@ -32,7 +32,7 @@ export function MemoryGraphMini({
       }}
     >
       <div style={{ position: "relative", zIndex: 2 }}>
-        <div style={{ fontSize: 14, fontWeight: 650 }}>Memory Graph</div>
+        <div style={{ fontSize: 14, fontWeight: 650 }}>メモリーグラフ</div>
         <div
           style={{
             marginTop: 3,
@@ -41,7 +41,7 @@ export function MemoryGraphMini({
             color: colors.subtle,
           }}
         >
-          GraphRAG-ready relationships
+          GraphRAG用の関係
         </div>
       </div>
       <div
@@ -120,10 +120,10 @@ export function MemoryGraphMini({
         }}
       >
         <div>
-          Query: <span style={{ color: colors.fg }}>Why is launch blocked?</span>
+          質問: <span style={{ color: colors.fg }}>なぜ公開が止まっているか</span>
         </div>
         <div>
-          {"Path: pricing decision -> competitor scan -> writer unblocked -> QA waits"}
+          {"経路: 料金判断 -> 競合調査 -> ライター解除 -> QA待ち"}
         </div>
       </div>
     </div>

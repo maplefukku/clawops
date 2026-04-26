@@ -141,7 +141,7 @@ export function getTailscaleStatus(): LocalAccessTailscale {
       ip4: null,
       dnsName: null,
       hostName: null,
-      error: "tailscale command was not found",
+      error: "tailscaleコマンドが見つかりません",
     };
   }
 
@@ -222,7 +222,7 @@ function localIpv4s(): string[] {
 
 function urlsForMode(mode: LocalAccessMode, port: number, tailscale: LocalAccessTailscale) {
   if (mode === "local") {
-    return [{ label: "Localhost", url: `http://127.0.0.1:${port}`, primary: true }];
+    return [{ label: "ローカルホスト", url: `http://127.0.0.1:${port}`, primary: true }];
   }
 
   if (mode === "tailnet") {
@@ -266,7 +266,7 @@ function allowedOriginsForMode(
 function bindHostForMode(mode: LocalAccessMode, tailscale: LocalAccessTailscale): string {
   if (mode === "tailnet") {
     if (!tailscale.running || !tailscale.ip4) {
-      throw new Error("Tailscale is not running or does not have an IPv4 address.");
+      throw new Error("Tailscaleが実行中でないか、IPv4アドレスがありません。");
     }
     return tailscale.ip4;
   }
@@ -278,7 +278,7 @@ function requestUrl(request?: Request): LocalAccessUrl | null {
   const host = request?.headers.get("host");
   if (!host) return null;
   const proto = request?.headers.get("x-forwarded-proto") ?? "http";
-  return { label: "Current browser", url: `${proto}://${host}` };
+  return { label: "現在のブラウザ", url: `${proto}://${host}` };
 }
 
 export function isLoopbackRequest(request: Request): boolean {
@@ -316,36 +316,36 @@ function buildChecks(opts: {
     title: "Tailscale",
     status: tailscale.running ? "ok" : tailscale.installed ? "warn" : "error",
     detail: tailscale.running
-      ? `Running as ${tailscale.dnsName ?? tailscale.hostName ?? tailscale.ip4 ?? "this device"}.`
-      : tailscale.error ?? "Tailscale is installed but not running.",
+      ? `${tailscale.dnsName ?? tailscale.hostName ?? tailscale.ip4 ?? "このデバイス"} として実行中。`
+      : tailscale.error ?? "Tailscaleはインストール済みですが実行されていません。",
   });
 
   if (mode === "tailnet") {
     checks.push({
       id: "bind",
-      title: "Dev server bind",
+      title: "開発サーバーのバインド",
       status: bindHost === tailscale.ip4 ? "ok" : "warn",
       detail:
         bindHost === tailscale.ip4
-          ? `Bound to ${bindHost}.`
-          : `Runtime bind is ${bindHost ?? "unknown"}; expected ${tailscale.ip4 ?? "tailnet IP"}.`,
+          ? `${bindHost} にバインド済み。`
+          : `実行中のバインドは ${bindHost ?? "不明"} です。期待値は ${tailscale.ip4 ?? "Tailnet IP"} です。`,
     });
   } else if (configuredMode === "tailnet") {
     checks.push({
       id: "restart",
-      title: "Tailnet start",
+      title: "Tailnet起動",
       status: "warn",
-      detail: "Tailnet config is prepared. Restart with pnpm dev:tailnet to activate it.",
+      detail: "Tailnet設定は準備済みです。pnpm dev:tailnet で再起動すると有効になります。",
     });
   } else {
     checks.push({
       id: "bind",
-      title: "Dev server bind",
+      title: "開発サーバーのバインド",
       status: mode === "local" ? "ok" : "warn",
       detail:
         mode === "local"
-          ? "Runtime is local-only."
-          : "Runtime mode is unknown; use pnpm dev:tailnet for remote device access.",
+          ? "実行環境はローカル専用です。"
+          : "実行モードが不明です。別デバイスからアクセスするには pnpm dev:tailnet を使ってください。",
     });
   }
 
@@ -354,19 +354,19 @@ function buildChecks(opts: {
     const hasOrigins = expectedOrigins.every((origin) => allowedDevOrigins.includes(origin));
     checks.push({
       id: "allowed-dev-origins",
-      title: "Next dev origins",
+      title: "Next.js開発用オリジン",
       status: mode === "tailnet" && hasOrigins ? "ok" : "warn",
       detail: mode === "tailnet" && hasOrigins
-        ? "Tailnet hosts are allowed for Next.js dev resources."
-        : "Run pnpm dev:tailnet to activate Tailnet hosts.",
+        ? "TailnetホストはNext.js開発リソースで許可されています。"
+        : "Tailnetホストを有効化するには pnpm dev:tailnet を実行してください。",
     });
   }
 
   checks.push({
     id: "remote-url",
-    title: "Remote URL",
+    title: "リモートURL",
     status: urls.length > 0 ? "ok" : "warn",
-    detail: urls.length > 0 ? urls[0]!.url : "No remote URL is available yet.",
+    detail: urls.length > 0 ? urls[0]!.url : "利用可能なリモートURLはまだありません。",
   });
 
   return checks;
@@ -386,7 +386,7 @@ export function getLocalAccessStatus(request?: Request): LocalAccessStatus {
     3000;
   const bindHost = stringOrNull(process.env.CLAWOPS_BIND_HOST);
   const runtimeUrls = splitList(process.env.CLAWOPS_REMOTE_URLS).map((url, index) => ({
-    label: index === 0 ? "Runtime URL" : `Runtime URL ${index + 1}`,
+    label: index === 0 ? "ランタイムURL" : `ランタイムURL ${index + 1}`,
     url,
     primary: index === 0,
   }));

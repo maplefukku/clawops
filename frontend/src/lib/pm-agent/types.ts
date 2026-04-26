@@ -13,6 +13,8 @@ export type PMAgentRunRequest = {
   action_type?: string | null;
 };
 
+export const PM_AGENT_RUN_RESPONSE_CONTRACT_VERSION = "pm-agent.run.v1" as const;
+
 export type PMAgentRunStatus =
   | "execute_allowed_step"
   | "human_review_required"
@@ -100,16 +102,22 @@ export type PMAgentHandoff = {
 
 export type PMAgentApprovalDraft = {
   draft_id: string;
+  approval_id: string;
+  idempotency_key: string;
+  run_id: string;
   goal_id: string;
   action_type: string;
   requested_by_actor_id: "pm-agent";
   decided_by_actor_id: null;
-  status: "draft";
+  status: "pending";
   recommended_decision: "ask_human";
   why: string;
   risk_tier: RiskTier | "unknown";
+  evidence_count: number;
   evidence_refs: string[];
+  linked_records: PMAgentLinkedRecords;
   linked_record_ids: string[];
+  created_at: string;
 };
 
 export type PMAgentPlannedAction = {
@@ -209,7 +217,22 @@ export type PMAgentGraphRAGResult = {
   related_evidence: PMMemoryEvidenceRelation[];
 };
 
+export type PMAgentRunArtifacts = {
+  trace_id: string;
+  snapshot_id: string | null;
+  memory_record_ids: string[];
+  approval_draft_id: string | null;
+  approval_id: string | null;
+  readback_paths: {
+    traces: string;
+    snapshots: string;
+    vector_memory_search: string;
+    approvals: string;
+  };
+};
+
 export type PMAgentRunResult = {
+  contract_version: typeof PM_AGENT_RUN_RESPONSE_CONTRACT_VERSION;
   run_id: string;
   goal_id: string;
   intent: string;
@@ -223,6 +246,7 @@ export type PMAgentRunResult = {
   context: PMAgentGoalContext | null;
   handoff: PMAgentHandoff | null;
   planned_action: PMAgentPlannedAction | null;
+  artifacts: PMAgentRunArtifacts;
   report: PMAgentReport;
   error?: {
     code: "GOAL_NOT_FOUND";

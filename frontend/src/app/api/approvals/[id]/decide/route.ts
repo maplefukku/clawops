@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { ZodError } from "zod";
-import { db, meta } from "@/lib/mock-db";
+import { db, meta } from "@/lib/data-source";
 import { evaluateApprovalGate, GOVERNANCE_POLICY_VERSION } from "@/lib/governance";
 import {
   actorFromRequest,
@@ -83,8 +83,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   }
 
   const decision = parsed.decision === "approve" ? "approve" : "deny";
-  const operatorActor = { actor_id: actor.actor_id, mode: "operator" as const };
-  const gate = evaluateApprovalGate(existing, decision, operatorActor);
+  const gate = evaluateApprovalGate(existing, decision, actor);
 
   if (!gate.allowed) {
     const audit = db.recordAudit({

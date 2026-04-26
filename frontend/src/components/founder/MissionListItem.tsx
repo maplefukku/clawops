@@ -48,10 +48,10 @@ export function MissionListItem({ mission, isSelected }: MissionListItemProps) {
     <button
       onClick={() => router.replace(`/work?id=${mission.id}`)}
       className={cn(
-        "surface w-full rounded-lg px-3 py-3 text-left transition-colors duration-150",
+        "w-full text-left rounded-lg surface-2 px-3 py-3 ring-1 transition-all duration-150",
         isSelected
-          ? "border-[var(--color-border-strong)] bg-black/[0.04]"
-          : "hover:border-[var(--color-border-strong)] hover:bg-black/[0.02]",
+          ? "ring-[var(--color-brand)]/50 bg-[var(--color-brand)]/5"
+          : "ring-white/[0.05] hover:ring-white/[0.10]",
       )}
     >
       <div className="flex items-start justify-between gap-2 mb-1.5">
@@ -67,7 +67,7 @@ export function MissionListItem({ mission, isSelected }: MissionListItemProps) {
           {STATE_LABEL[mission.state]}
         </StatusPill>
         {humanStepCount > 0 && (
-          <span className="text-[11px] text-amber-700">
+          <span className="text-[11px] text-amber-300/80">
             人間判断 {humanStepCount}件
           </span>
         )}

@@ -32,6 +32,13 @@ const REVIEW_TONE: Record<
   blocked_by_policy: "danger",
 };
 
+const REVIEW_TYPE_LABEL: Record<ReviewContract["review_type"], string> = {
+  automated: "自動レビュー",
+  pm_review: "PMレビュー",
+  peer_review: "ピアレビュー",
+  human_review: "人間レビュー",
+};
+
 type ReviewQueueProps = {
   assignments: OperationalAssignment[];
   taskContracts: TaskContract[];
@@ -68,21 +75,20 @@ export function ReviewQueue({
     <Card>
       <CardHeader>
         <div>
-          <CardTitle>Review Queue</CardTitle>
-          <p className="mt-1.5 text-[12px] text-fg-muted">
-            Submitted work stays open until its Review Contract accepts it.
+          <CardTitle>レビューキュー</CardTitle>
+          <p className="mt-1.5 text-[12px] text-fg-muted">提出済み作業はレビュー契約が受け入れるまで未完了のままです。
           </p>
         </div>
         <StatusPill tone={rows.length > 0 ? "warn" : "success"} dot={rows.length > 0}>
-          {rows.length} waiting
+          {rows.length}件待ち
         </StatusPill>
       </CardHeader>
       <CardBody className="p-0">
         {rows.length === 0 ? (
           <EmptyState
             icon={ClipboardCheck}
-            title="No review backlog"
-            description="Submitted assignments that still need review will appear here."
+            title="レビュー待ちはありません"
+            description="レビューが必要な提出済み割り当てがここに表示されます。"
             className="py-10"
           />
         ) : (
@@ -90,13 +96,13 @@ export function ReviewQueue({
             <table className="w-full min-w-[900px] text-[12.5px]">
               <thead>
                 <tr className="border-b border-black/[0.08] bg-black/[0.02] text-left text-[10.5px] uppercase tracking-wider text-fg-subtle">
-                  <th className="px-4 py-2.5 font-medium">Deliverable</th>
-                  <th className="px-4 py-2.5 font-medium">Assignment</th>
-                  <th className="px-4 py-2.5 font-medium">Review Contract</th>
-                  <th className="px-4 py-2.5 font-medium">Reviewer</th>
-                  <th className="px-4 py-2.5 font-medium">Age</th>
-                  <th className="px-4 py-2.5 font-medium">Failed criteria</th>
-                  <th className="px-4 py-2.5 font-medium">Next action</th>
+                  <th className="px-4 py-2.5 font-medium">成果物</th>
+                  <th className="px-4 py-2.5 font-medium">割り当て</th>
+                  <th className="px-4 py-2.5 font-medium">レビュー契約</th>
+                  <th className="px-4 py-2.5 font-medium">レビュワー</th>
+                  <th className="px-4 py-2.5 font-medium">経過時間</th>
+                  <th className="px-4 py-2.5 font-medium">未達基準</th>
+                  <th className="px-4 py-2.5 font-medium">次のアクション</th>
                 </tr>
               </thead>
               <tbody>
@@ -134,10 +140,10 @@ export function ReviewQueue({
                         <div className="mt-1 text-fg-muted">{task?.title}</div>
                       </td>
                       <td className="px-4 py-3 align-top text-fg-muted">
-                        {reviewContract?.id ?? "Not created"}
+                        {reviewContract?.id ?? "未作成"}
                         {reviewContract && (
                           <div className="mt-1 text-fg-subtle">
-                            {reviewContract.review_type.replace(/_/g, " ")}
+                            {REVIEW_TYPE_LABEL[reviewContract.review_type]}
                           </div>
                         )}
                       </td>
@@ -146,7 +152,7 @@ export function ReviewQueue({
                       </td>
                       <td className="px-4 py-3 align-top tabular-nums text-fg-muted">
                         <span suppressHydrationWarning>
-                          {assignmentAgeHours(submittedAt)}h
+                          {assignmentAgeHours(submittedAt)}時間
                         </span>
                         <div className="mt-1 text-fg-subtle" suppressHydrationWarning>
                           {formatRelativeTime(submittedAt)}
@@ -155,7 +161,7 @@ export function ReviewQueue({
                       <td className="max-w-[180px] px-4 py-3 align-top text-fg-muted">
                         {reviewResult?.failed_criteria.length
                           ? reviewResult.failed_criteria.join(", ")
-                          : "None yet"}
+                          : "まだありません"}
                       </td>
                       <td className="max-w-[260px] px-4 py-3 align-top leading-relaxed text-fg-muted">
                         {assignment.pm_next_action}

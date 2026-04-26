@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import { isSameDay } from "@/lib/utils";
-import { pickAgentBlocks } from "@/lib/agents";
-import type { FounderInboxItem, Mission } from "@/lib/mock-pm-state";
+import { Button } from "@/components/ui/Button";
+import type {
+  FounderInboxItem,
+  InboxDecisionAction,
+  Mission,
+} from "@/lib/mock-pm-state";
 
 function formatDueClock(iso: string): string {
   const d = new Date(iso);
@@ -20,69 +24,83 @@ function formatDueClock(iso: string): string {
 interface TodayDecisionCardProps {
   item: FounderInboxItem;
   blockedMission?: Mission;
+  pending?: boolean;
+  onDecide?: (selectedOptionId: InboxDecisionAction | null) => void;
+  onLater?: () => void;
 }
 
-export function TodayDecisionCard({ item, blockedMission }: TodayDecisionCardProps) {
-  const headline = blockedMission
-    ? `${blockedMission.title}が${item.title.replace(/(を承認する|する)$/, "")}で停止中`
-    : item.title;
-
+export function TodayDecisionCard({
+  item,
+  blockedMission,
+  pending,
+  onDecide,
+  onLater,
+}: TodayDecisionCardProps) {
   const recommended = item.pm_recommendation;
-  const primaryLabel = recommended
-    ? `${recommended.summary}で進める`
-    : "判断する";
-
-  const agents = pickAgentBlocks(item.blocks);
+  const recommendedOption = item.options.find(
+    (option) => option.id === recommended?.option_id,
+  );
+  const primaryLabel =
+    recommendedOption?.id === "approve_once"
+      ? "承認"
+      : recommendedOption?.label ?? "判断する";
 
   return (
-    <section className="space-y-5">
-      {/* 見出し */}
-      <div className="space-y-1.5">
-        <h2 className="text-[20px] font-semibold text-fg leading-snug">
-          {headline}
-        </h2>
-        {recommended && (
-          <p className="text-[14px] text-fg-muted leading-relaxed">
-            <span className="text-fg-subtle">PM推奨: </span>
-            <span className="text-fg">{recommended.summary}</span>
+    <section className="space-y-4 rounded-lg border border-black/[0.08] bg-white px-4 py-4 sm:px-5 sm:py-5">
+      <div className="flex gap-4">
+        <div className="grid size-12 shrink-0 place-items-center rounded-full bg-amber-50 ring-1 ring-amber-100">
+          <span className="size-3 rounded-full bg-amber-600" aria-hidden />
+        </div>
+        <div className="min-w-0 space-y-2">
+          <p className="text-[12px] font-medium text-fg-subtle">今日</p>
+          <h2 className="text-[22px] font-semibold leading-tight text-fg sm:text-[24px]">
+            {item.title}
+          </h2>
+          <p className="max-w-2xl text-[14px] leading-relaxed text-fg-muted">
+            {item.why_human_needed}
           </p>
-        )}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-fg-muted">
-          {item.due_at && (
-            <span>
-              <span className="text-fg-subtle">期限: </span>
-              <span className="text-amber-700">{formatDueClock(item.due_at)}</span>
-            </span>
-          )}
-          {agents.length > 0 && (
-            <span>
-              <span className="text-fg-subtle">止まっている作業: </span>
-              {agents.join(" / ")}
-            </span>
-          )}
         </div>
       </div>
 
-      {/* CTA */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <Link
-          href={`/inbox?focus=${item.id}`}
-          className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-[var(--color-brand)] px-4 text-[13.5px] font-medium text-white transition-all duration-[180ms] ease-out hover:bg-neutral-700 sm:w-auto"
+      {recommended && (
+        <div className="space-y-1 border-l border-black/[0.12] pl-3">
+          <p className="text-[12px] font-medium text-fg-subtle">PM推奨</p>
+          <p className="text-[14px] leading-relaxed text-fg">{recommended.summary}</p>
+          <p className="text-[12.5px] leading-relaxed text-fg-muted">
+            {recommended.rationale}
+          </p>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2 text-[12px] text-fg-muted">
+        {blockedMission && <span>停止中: {blockedMission.title}</span>}
+        {item.due_at && <span>期限: {formatDueClock(item.due_at)}</span>}
+      </div>
+
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <Button
+          type="button"
+          variant="primary"
+          size="md"
+          loading={pending}
+          onClick={() => onDecide?.(recommended?.option_id ?? null)}
+          className="w-full sm:w-auto"
         >
           {primaryLabel}
-        </Link>
-        <Link
-          href={`/inbox?focus=${item.id}`}
-          className="surface-2 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-[var(--color-border-strong)] px-4 text-[13.5px] font-medium text-fg transition-all duration-[180ms] ease-out hover:bg-black/[0.05] sm:w-auto"
-        >
-          比較する
-        </Link>
+        </Button>
         <Link
           href={`/pm?focus=${item.id}`}
-          className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md px-4 text-[13.5px] font-medium text-fg-muted transition-all duration-[180ms] ease-out hover:bg-black/[0.04] hover:text-fg sm:w-auto"
+          className="inline-flex h-9 w-full items-center justify-center rounded-md border border-[var(--color-border)] bg-white px-3 text-[13px] font-medium text-fg transition-colors hover:bg-black/[0.04] sm:w-auto"
         >
           PMに聞く
         </Link>
+        <button
+          type="button"
+          onClick={onLater}
+          className="inline-flex h-9 w-full items-center justify-center rounded-md px-3 text-[13px] font-medium text-fg-muted transition-colors hover:bg-black/[0.04] hover:text-fg sm:w-auto"
+        >
+          あとで
+        </button>
       </div>
     </section>
   );

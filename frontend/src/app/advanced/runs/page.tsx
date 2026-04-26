@@ -20,16 +20,16 @@ function buildSubtitle(runs: { status: RunStatus }[]): string {
   }
   const parts = (
     [
-      ["running", "running"],
-      ["blocked", "blocked"],
-      ["succeeded", "succeeded"],
-      ["failed", "failed"],
-      ["cancelled", "cancelled"],
+      ["running", "実行中"],
+      ["blocked", "ブロック中"],
+      ["succeeded", "成功"],
+      ["failed", "失敗"],
+      ["cancelled", "キャンセル済み"],
     ] as [RunStatus, string][]
   )
     .filter(([s]) => counts[s])
     .map(([s, label]) => `${counts[s]} ${label}`);
-  return [`${total} run${total !== 1 ? "s" : ""}`, ...parts].join(" · ");
+  return [`${total}件の実行`, ...parts].join(" · ");
 }
 
 export default function RunsPage() {
@@ -46,7 +46,7 @@ export default function RunsPage() {
     <div>
       <PageHeader>
         <div>
-          <PageTitle>Runs</PageTitle>
+          <PageTitle>実行履歴</PageTitle>
           {runs && (
             <PageSubtitle>{buildSubtitle(runs)}</PageSubtitle>
           )}
@@ -74,8 +74,8 @@ export default function RunsPage() {
           {isError && (
             <EmptyState
               icon={Activity}
-              title="Failed to load runs"
-              description="Could not fetch run data from the API."
+              title="実行履歴の読み込みに失敗しました"
+              description="APIから実行データを取得できませんでした。"
             />
           )}
           {!isLoading && !isError && <RunsTable runs={filtered} />}

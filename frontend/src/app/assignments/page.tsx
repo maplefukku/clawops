@@ -35,6 +35,7 @@ import {
 import { pmState, type OperationalAssignment } from "@/lib/mock-pm-state";
 import { formatRelativeTime } from "@/lib/utils";
 import { useFounderHQ } from "@/hooks/useFounderHQ";
+import { RISK_LABEL } from "@/lib/risk";
 
 const STATUS_TONE: Record<OperationalAssignment["status"], StatusTone> = {
   assigned: "info",
@@ -71,9 +72,16 @@ const RISK_TONE = {
 } satisfies Record<string, StatusTone>;
 
 function ownerLabel(id: string) {
-  if (id === "founder" || id === "human_founder_001") return "Founder";
+  if (id === "founder" || id === "human_founder_001") return "人間";
   if (id === "pm") return "PM";
   return id.replace(/^clawops-/, "");
+}
+
+function assigneeTypeLabel(type: OperationalAssignment["assignee"]["type"]) {
+  if (type === "human") return "人間";
+  if (type === "ai_agent") return "AIエージェント";
+  if (type === "system") return "システム";
+  return type;
 }
 
 function sortByDue(a: OperationalAssignment, b: OperationalAssignment) {
@@ -151,20 +159,19 @@ export default function AssignmentsPage() {
     <div className="mx-auto w-full max-w-[1380px] space-y-5">
       <PageHeader>
         <div>
-          <PageTitle>Assignments</PageTitle>
-          <PageSubtitle>
-            Operational flow by Task Contract, owner, review gate, and exception.
+          <PageTitle>割り当て</PageTitle>
+          <PageSubtitle>タスク契約、所有者、レビューゲート、例外ごとの運用フロー。
           </PageSubtitle>
         </div>
         <PageActions>
           <StatusPill tone={sections.blocked.length > 0 ? "danger" : "success"}>
-            {sections.blocked.length} blocked
+            ブロック中 {sections.blocked.length}件
           </StatusPill>
           <StatusPill tone={sections.overdue.length > 0 ? "warn" : "success"}>
-            {sections.overdue.length} overdue
+            期限超過 {sections.overdue.length}件
           </StatusPill>
           <StatusPill tone={sections.submitted.length > 0 ? "warn" : "success"}>
-            {sections.submitted.length} under review
+            {sections.submitted.length}件レビュー中
           </StatusPill>
         </PageActions>
       </PageHeader>
@@ -178,8 +185,8 @@ export default function AssignmentsPage() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <AssignmentSection
-          title="Active assignments"
-          description="Accepted or in-progress work that has not submitted for review yet."
+          title="進行中の割り当て"
+          description="まだレビュー提出されていない承認済みまたは進行中の作業。"
           icon={ListChecks}
           assignments={sections.active}
           taskById={taskById}
@@ -187,8 +194,8 @@ export default function AssignmentsPage() {
           goalById={goalById}
         />
         <AssignmentSection
-          title="Blocked assignments"
-          description="Work stopped by dependencies, policy, evidence gaps, or capacity."
+          title="ブロック中の割り当て"
+          description="依存関係、ポリシー、根拠不足、キャパシティで停止している作業。"
           icon={AlertTriangle}
           assignments={sections.blocked}
           taskById={taskById}
@@ -196,8 +203,8 @@ export default function AssignmentsPage() {
           goalById={goalById}
         />
         <AssignmentSection
-          title="Submitted / under review"
-          description="Submitted work is not complete until its Review Contract accepts it."
+          title="提出済み / レビュー中"
+          description="提出済み作業はレビュー契約が受け入れるまで完了ではありません。"
           icon={FileCheck2}
           assignments={sections.submitted}
           taskById={taskById}
@@ -205,8 +212,8 @@ export default function AssignmentsPage() {
           goalById={goalById}
         />
         <AssignmentSection
-          title="Needs revision"
-          description="Review failed in a fixable way and PM has issued the next revision request."
+          title="修正が必要"
+          description="レビューで修正可能な不備が見つかり、PMが次の修正依頼を出しています。"
           icon={RefreshCw}
           assignments={sections.needsRevision}
           taskById={taskById}
@@ -214,8 +221,8 @@ export default function AssignmentsPage() {
           goalById={goalById}
         />
         <AssignmentSection
-          title="Overdue"
-          description="Past due assignments that still need PM action, review, or human input."
+          title="期限超過"
+          description="PM対応、レビュー、人間入力がまだ必要な期限超過の割り当て。"
           icon={Clock3}
           assignments={sections.overdue}
           taskById={taskById}
@@ -223,8 +230,8 @@ export default function AssignmentsPage() {
           goalById={goalById}
         />
         <AssignmentSection
-          title="Waiting on human"
-          description="Assignments where PM cannot move forward without human judgment."
+          title="人間待ち"
+          description="人間の判断なしではPMが先へ進められない割り当て。"
           icon={UserRound}
           assignments={sections.waitingHuman}
           taskById={taskById}
@@ -233,8 +240,8 @@ export default function AssignmentsPage() {
         />
         <div className="xl:col-span-2">
           <AssignmentSection
-            title="Recently completed"
-            description="Accepted by review, not merely submitted."
+            title="最近完了"
+            description="単なる提出ではなく、レビューで受け入れ済みです。"
             icon={CheckCircle2}
             assignments={sections.completed}
             taskById={taskById}
@@ -282,15 +289,15 @@ function AssignmentSection({
           </p>
         </div>
         <StatusPill tone={assignments.length > 0 ? "info" : "muted"} dot={false}>
-          {assignments.length}
+          {assignments.length}件
         </StatusPill>
       </CardHeader>
       <CardBody className="p-0">
         {assignments.length === 0 ? (
           <EmptyState
             icon={Hourglass}
-            title="Nothing in this section"
-            description="PM will surface matching assignments here when they need attention."
+            title="このセクションに項目はありません"
+            description="注意が必要になると、PMが該当する割り当てをここに表示します。"
             className="py-9"
           />
         ) : (
@@ -298,13 +305,13 @@ function AssignmentSection({
             <table className="w-full min-w-[880px] text-[12.5px]">
               <thead>
                 <tr className="border-b border-black/[0.08] bg-black/[0.02] text-left text-[10.5px] uppercase tracking-wider text-fg-subtle">
-                  <th className="px-4 py-2.5 font-medium">Goal / Mission</th>
-                  <th className="px-4 py-2.5 font-medium">Task Contract</th>
-                  <th className="px-4 py-2.5 font-medium">Assignee</th>
-                  <th className="px-4 py-2.5 font-medium">Status</th>
-                  <th className="px-4 py-2.5 font-medium">Due</th>
-                  <th className="px-4 py-2.5 font-medium">Review</th>
-                  <th className="px-4 py-2.5 font-medium">Blocker / PM next action</th>
+                  <th className="px-4 py-2.5 font-medium">目標 / ミッション</th>
+                  <th className="px-4 py-2.5 font-medium">タスク契約</th>
+                  <th className="px-4 py-2.5 font-medium">担当</th>
+                  <th className="px-4 py-2.5 font-medium">ステータス</th>
+                  <th className="px-4 py-2.5 font-medium">期限</th>
+                  <th className="px-4 py-2.5 font-medium">レビュー</th>
+                  <th className="px-4 py-2.5 font-medium">ブロッカー / PMの次アクション</th>
                 </tr>
               </thead>
               <tbody>
@@ -321,10 +328,10 @@ function AssignmentSection({
                     >
                       <td className="max-w-[230px] px-4 py-3 align-top">
                         <div className="truncate text-[11px] text-fg-subtle">
-                          {goal?.title ?? "Unknown goal"}
+                          {goal?.title ?? "不明な目標"}
                         </div>
                         <div className="mt-1 font-medium leading-snug text-fg">
-                          {mission?.title ?? "Unknown mission"}
+                          {mission?.title ?? "不明なミッション"}
                         </div>
                       </td>
                       <td className="max-w-[240px] px-4 py-3 align-top">
@@ -337,7 +344,7 @@ function AssignmentSection({
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
                           {task && (
                             <StatusPill tone={RISK_TONE[task.risk_tier]} dot={false}>
-                              {task.risk_tier}
+                              {RISK_LABEL[task.risk_tier]}
                             </StatusPill>
                           )}
                           <span className="text-[11px] text-fg-subtle">
@@ -350,7 +357,7 @@ function AssignmentSection({
                           {assignment.assignee.name}
                         </div>
                         <div className="text-[11px] text-fg-subtle">
-                          {assignment.assignee.type.replace(/_/g, " ")}
+                          {assigneeTypeLabel(assignment.assignee.type)}
                         </div>
                       </td>
                       <td className="px-4 py-3 align-top">
@@ -358,8 +365,7 @@ function AssignmentSection({
                           {ASSIGNMENT_STATUS_LABEL[assignment.status]}
                         </StatusPill>
                         {!compact && (
-                          <div className="mt-2 text-[11px] text-fg-subtle">
-                            Progress {assignment.progress_percent}%
+                          <div className="mt-2 text-[11px] text-fg-subtle">進捗 {assignment.progress_percent}%
                           </div>
                         )}
                       </td>
@@ -367,7 +373,7 @@ function AssignmentSection({
                         {formatRelativeTime(assignment.due_at)}
                         {isAssignmentOverdue(assignment) && (
                           <div className="mt-1 text-[11px] text-amber-700">
-                            overdue
+                            期限超過
                           </div>
                         )}
                       </td>

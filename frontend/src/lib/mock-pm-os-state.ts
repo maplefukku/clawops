@@ -320,7 +320,25 @@ function goalScoped<T extends { goal_id: string }>(items: T[], goalId: string): 
 }
 
 function participantName(participant: Participant | null): string {
-  return participant?.display_name ?? "Unassigned";
+  return participant?.display_name ?? "未割り当て";
+}
+
+function assignmentStatusLabel(status: Assignment["status"]): string {
+  const labels: Record<Assignment["status"], string> = {
+    proposed: "提案中",
+    assigned: "割り当て済み",
+    accepted: "受理済み",
+    in_progress: "進行中",
+    submitted: "提出済み",
+    under_review: "レビュー中",
+    needs_revision: "修正依頼中",
+    done: "完了",
+    blocked: "ブロック中",
+    failed: "失敗",
+    cancelled: "キャンセル済み",
+    reassigned: "再割り当て済み",
+  };
+  return labels[status] ?? status;
 }
 
 export function createInitialPMOSState(): PMOSState {
@@ -1176,7 +1194,7 @@ export function listPMOSGoals(state: PMOSState): PMOSGoalSummary[] {
       next_checkpoint_at: nextCheckpoint,
       pm_recommendation:
         pendingDecisions[0]?.pm_recommendation ??
-        "PM is continuing within the autonomy envelope and will escalate only human-required decisions.",
+        "PMは自律実行範囲内で進行し、人間判断が必要な項目だけをエスカレーションします。",
     };
   });
 }
@@ -1366,13 +1384,13 @@ function buildAssignmentDetail(
     progress_percent: progressForAssignments([assignment]),
     last_progress_summary:
       assignment.status === "blocked" && inboxItem
-        ? `${participantName(assignee)} is waiting on ${inboxItem.title}.`
-        : `${participantName(assignee)} is ${assignment.status.replace(/_/g, " ")}.`,
+        ? `${participantName(assignee)} は ${inboxItem.title} を待っています。`
+        : `${participantName(assignee)} は ${assignmentStatusLabel(assignment.status)}です。`,
     blocker:
       assignment.status === "blocked"
         ? {
             type: "human_decision",
-            summary: inboxItem?.why_human_needed ?? "Blocked by a required human decision.",
+            summary: inboxItem?.why_human_needed ?? "必要な人間判断によりブロックされています。",
             inbox_item_id: inboxItem?.inbox_item_id,
           }
         : null,
@@ -1699,14 +1717,14 @@ export function applyRefinePMOSRequirements(
           ?.requirement_id ?? null,
       requirement_type: "quality",
       abstraction_level: 5,
-      title: "Human decisions include PM recommendation, risk, confidence, and downstream impact",
+      title: "人間判断にはPM推奨、リスク、信頼度、下流影響を含める",
       description:
         input.focus ??
-        "Decision packets should replace raw activity streams in primary product views.",
+        "主要画面では生の活動ストリームではなく、判断パケットを表示します。",
       source: "pm",
       status: "ready",
       priority: "p1",
-      acceptance_signal: "Inbox decision can be resolved without inspecting raw logs",
+      acceptance_signal: "生ログを確認せずにInbox判断を解決できる",
       verification_method: "pm_review",
       owner_participant_id:
         nextState.participants.find((participant) => participant.goal_id === goalId && participant.agent_id === "pm-root")
@@ -1733,11 +1751,11 @@ export function applyRefinePMOSRequirements(
     requirements_added: added,
     requirement_tree: goalScoped(nextState.requirements, goalId),
     clarifying_questions: [
-      "Which outcomes are allowed to slip if the deadline becomes unsafe?",
-      "Which human decisions may be batched into the daily brief?",
+      "期限が安全でなくなった場合、どの成果の遅延を許容しますか？",
+      "どの人間判断を日次ブリーフにまとめてもよいですか？",
     ],
     pm_recommendation:
-      "Treat this goal as Level 2 managed autonomy until privileged release actions are reached.",
+      "特権的なリリース操作に到達するまでは、このゴールをLevel 2の管理された自律実行として扱ってください。",
   };
   rememberIdempotency(
     nextState,
@@ -1798,7 +1816,7 @@ export function applyPlanPMOSGoal(
     assignments_preview: goalScoped(nextState.assignments, goalId),
     approval_gates: ["production_deploy", "external_send", "budget_overrun", "major_scope_change"],
     pm_recommendation:
-      "Approve the plan after resolving any founder-owned decision cards; dispatch remains mock-only and does not connect to OpenClaw.",
+      "創業者判断のカードを解決してから計画を承認してください。ディスパッチはモックのみで、OpenClawには接続しません。",
   };
   nextState.autonomy_ledger.push({
     autonomy_ledger_id: `aut-ledger-plan-${Date.now().toString(36)}`,
@@ -1807,9 +1825,9 @@ export function applyPlanPMOSGoal(
     goal_id: goalId,
     mission_id: null,
     action_type: "plan_requested",
-    summary: "Generated a mock PM plan for review",
+    summary: "レビュー用のモックPM計画を生成しました",
     why_pm_did_it:
-      "The user requested planning and the autonomy envelope allows plan drafts without live dispatch.",
+      "ユーザーが計画作成を依頼し、自律実行範囲ではライブディスパッチなしの計画ドラフトが許可されているためです。",
     autonomy_envelope_id:
       nextState.autonomy_envelopes.find((envelope) => envelope.scope_id === goalId)
         ?.autonomy_envelope_id ?? `ae-${goalId}-v1`,
@@ -1817,7 +1835,7 @@ export function applyPlanPMOSGoal(
     risk_tier: "yellow",
     reversible: true,
     human_was_not_asked_because:
-      "This route only creates mock planning state; it does not dispatch OpenClaw work.",
+      "このルートはモック計画状態だけを作成し、OpenClaw作業はディスパッチしないためです。",
     evidence_refs: [],
   });
   rememberIdempotency(nextState, "goal.plan", goalId, input.idempotencyKey, data);
@@ -1848,13 +1866,13 @@ export function applyPatchPMOSAutonomy(
     goal_id: goalId,
     mission_id: null,
     action_type: "autonomy_envelope_updated",
-    summary: "Updated autonomy envelope controls",
-    why_pm_did_it: "A human changed PM boundaries through the autonomy API.",
+    summary: "自律実行範囲の制御を更新しました",
+    why_pm_did_it: "人間が自律実行APIを通じてPMの境界を変更したためです。",
     autonomy_envelope_id: current.autonomy_envelope_id,
     policy_decision_id: null,
     risk_tier: "yellow",
     reversible: true,
-    human_was_not_asked_because: "The request itself came from a human-controlled API call.",
+    human_was_not_asked_because: "リクエスト自体が人間管理のAPI呼び出しから来ているためです。",
     evidence_refs: [],
   });
   return { state: nextState, data: getPMOSGoalAutonomy(nextState, goalId) };

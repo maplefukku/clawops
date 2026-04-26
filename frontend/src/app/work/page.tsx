@@ -1,90 +1,124 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, type ReactNode, useMemo } from "react";
-import { useSearchParams } from "next/navigation";
-import { ArrowUpRight, GitBranch, ShieldAlert, Target } from "lucide-react";
-import { StatusPill, type StatusTone } from "@/components/badges/StatusPill";
+import { Suspense, type ElementType, useMemo } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  PageActions,
-  PageHeader,
-  PageSubtitle,
-  PageTitle,
-  RelativeTime,
-  Skeleton,
-} from "@/components/ui";
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Clock3,
+  ExternalLink,
+  FileCheck2,
+  Map as MapIcon,
+  UserRound,
+} from "lucide-react";
 import {
-  ASSIGNMENT_STATUS_LABEL,
-  REVIEW_STATE_LABEL,
+  useAssignments,
+  useMissions,
+  useTaskContracts,
+} from "@/hooks/useFounderHQ";
+import { PageHeader, PageTitle, PageSubtitle } from "@/components/ui/Heading";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { MissionDetail } from "@/components/founder/MissionDetail";
+import {
   isAssignmentOverdue,
   isReviewWaiting,
   isWaitingOnHuman,
 } from "@/lib/assignment-views";
-import {
-  pmState,
-  type Goal,
-  type Mission,
-  type OperationalAssignment,
-  type TaskContract,
+import type {
+  Mission,
+  OperationalAssignment,
+  TaskContract,
 } from "@/lib/mock-pm-state";
-import { cn } from "@/lib/utils";
-import { useFounderHQ } from "@/hooks/useFounderHQ";
+import { cn, formatRelativeTime } from "@/lib/utils";
 
-const GOAL_TONE: Record<Goal["status"], StatusTone> = {
-  active: "running",
-  at_risk: "warn",
-  blocked: "danger",
-  completed: "success",
-  paused: "muted",
+type WorkIssueKind = "blocked" | "human" | "review" | "overdue";
+
+type WorkIssue = {
+  kind: WorkIssueKind;
+  summary: string;
+  assignmentId?: string;
 };
 
-const MISSION_TONE: Record<Mission["state"], StatusTone> = {
-  running: "running",
-  blocked: "danger",
-  done: "success",
-  paused: "muted",
+type WorkItem = {
+  mission: Mission;
+  issues: WorkIssue[];
 };
 
-const STATUS_TONE: Record<OperationalAssignment["status"], StatusTone> = {
-  assigned: "info",
-  accepted: "info",
-  in_progress: "running",
-  submitted: "info",
-  under_review: "warn",
-  needs_revision: "danger",
-  done: "success",
-  blocked: "danger",
-  waiting_on_human: "warn",
-  failed: "danger",
-  reassigned: "muted",
+const ISSUE_ORDER = ["blocked", "human", "review", "overdue"] as const;
+
+const ISSUE_PRIORITY: Record<WorkIssueKind, number> = {
+  blocked: 0,
+  human: 1,
+  overdue: 2,
+  review: 3,
 };
 
-const REVIEW_TONE: Record<OperationalAssignment["review_state"], StatusTone> = {
-  not_submitted: "muted",
-  submitted: "info",
-  automated_review: "running",
-  pm_review: "running",
-  peer_review: "running",
-  human_review: "warn",
-  needs_revision: "danger",
-  accepted: "success",
-  rejected: "danger",
-  blocked_by_policy: "danger",
+const PRIORITY_WEIGHT: Record<Mission["priority"], number> = {
+  p0: 0,
+  p1: 1,
+  p2: 2,
 };
 
-const RISK_TONE = {
-  green: "success",
-  yellow: "warn",
-  orange: "warn",
-  red: "danger",
-} satisfies Record<string, StatusTone>;
+const ISSUE_STYLE: Record<
+  WorkIssueKind,
+  {
+    label: string;
+    Icon: ElementType;
+    dot: string;
+    soft: string;
+    active: string;
+    muted: string;
+    rail: string;
+  }
+> = {
+  blocked: {
+    label: "停止",
+    Icon: AlertTriangle,
+    dot: "bg-red-500",
+    soft: "bg-red-50 text-red-700 ring-red-200",
+    active: "bg-red-50 text-red-700 ring-red-200",
+    muted: "bg-white text-fg-subtle ring-black/[0.08]",
+    rail: "bg-red-400",
+  },
+  human: {
+    label: "人間待ち",
+    Icon: UserRound,
+    dot: "bg-amber-500",
+    soft: "bg-amber-50 text-amber-700 ring-amber-200",
+    active: "bg-amber-50 text-amber-700 ring-amber-200",
+    muted: "bg-white text-fg-subtle ring-black/[0.08]",
+    rail: "bg-amber-400",
+  },
+  review: {
+    label: "レビュー",
+    Icon: FileCheck2,
+    dot: "bg-sky-500",
+    soft: "bg-sky-50 text-sky-700 ring-sky-200",
+    active: "bg-sky-50 text-sky-700 ring-sky-200",
+    muted: "bg-white text-fg-subtle ring-black/[0.08]",
+    rail: "bg-sky-400",
+  },
+  overdue: {
+    label: "期限超過",
+    Icon: Clock3,
+    dot: "bg-violet-500",
+    soft: "bg-violet-50 text-violet-700 ring-violet-200",
+    active: "bg-violet-50 text-violet-700 ring-violet-200",
+    muted: "bg-white text-fg-subtle ring-black/[0.08]",
+    rail: "bg-violet-400",
+  },
+};
 
-type WorkView = "all" | "blocked" | "review" | "overdue" | "human";
+const STEP_RAIL: Record<Mission["plan"][number]["state"], string> = {
+  done: "bg-emerald-400",
+  running: "bg-sky-400",
+  waiting: "bg-amber-400",
+  pending: "bg-black/[0.16]",
+};
 
 export default function WorkPage() {
   return (
@@ -96,377 +130,541 @@ export default function WorkPage() {
 
 function WorkPageLoading() {
   return (
-    <div className="mx-auto w-full max-w-[1380px] space-y-5">
-      <Skeleton className="h-8 w-52 rounded" />
-      <Skeleton className="h-20 w-full rounded-lg" />
-      <Skeleton className="h-[420px] w-full rounded-lg" />
+    <div className="mx-auto max-w-6xl space-y-4">
+      <Skeleton className="h-8 w-56 rounded" />
+      <Skeleton className="h-28 w-full rounded-xl" />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[330px_1fr]">
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-20 rounded" />
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-20 w-full rounded-lg" />
+          ))}
+        </div>
+        <Skeleton className="h-[420px] rounded-xl" />
+      </div>
     </div>
   );
 }
 
 function WorkPageInner() {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const { data } = useFounderHQ();
-  const goals = data?.goals ?? pmState.goals;
-  const missions = data?.missions ?? pmState.missions;
-  const taskContracts = data?.taskContracts ?? pmState.taskContracts;
-  const assignments = data?.assignments ?? pmState.assignments;
+  const selectedId = searchParams.get("id");
+  const missions = useMissions();
+  const taskContracts = useTaskContracts();
+  const assignments = useAssignments();
 
-  const goalFilter = searchParams.get("goal");
-  const missionFilter = searchParams.get("mission") ?? searchParams.get("id");
-  const view = (searchParams.get("view") as WorkView | null) ?? "all";
-
-  const grouped = useMemo(() => {
-    const missionById = new Map(missions.map((mission) => [mission.id, mission]));
-    const tasksByMission = new Map<string, TaskContract[]>();
-    for (const task of taskContracts) {
-      const current = tasksByMission.get(task.mission_id) ?? [];
-      current.push(task);
-      tasksByMission.set(task.mission_id, current);
-    }
-    const assignmentByTask = new Map(
-      assignments.map((assignment) => [assignment.task_contract_id, assignment]),
-    );
-
-    return goals
-      .filter((goal) => !goalFilter || goal.id === goalFilter)
-      .map((goal) => {
-        const goalMissions = missions
-          .filter((mission) => taskContracts.some((task) => task.goal_id === goal.id && task.mission_id === mission.id))
-          .filter((mission) => !missionFilter || mission.id === missionFilter)
-          .map((mission) => {
-            const rows = (tasksByMission.get(mission.id) ?? [])
-              .filter((task) => task.goal_id === goal.id)
-              .map((task) => ({
-                task,
-                mission: missionById.get(task.mission_id) ?? mission,
-                assignment: assignmentByTask.get(task.id),
-              }))
-              .filter(({ assignment }) => {
-                if (!assignment) return view === "all";
-                if (view === "blocked") return assignment.status === "blocked" || Boolean(assignment.blocker);
-                if (view === "review") return isReviewWaiting(assignment) || assignment.review_state === "needs_revision";
-                if (view === "overdue") return isAssignmentOverdue(assignment);
-                if (view === "human") return isWaitingOnHuman(assignment);
-                return true;
-              });
-            return { mission, rows };
-          })
-          .filter((missionGroup) => missionGroup.rows.length > 0);
-
-        return { goal, missions: goalMissions };
-      })
-      .filter((goalGroup) => goalGroup.missions.length > 0);
-  }, [assignments, goalFilter, goals, missionFilter, missions, taskContracts, view]);
-
-  const counts = useMemo(
-    () => ({
-      blocked: assignments.filter((assignment) => assignment.status === "blocked" || assignment.blocker).length,
-      review: assignments.filter((assignment) => isReviewWaiting(assignment)).length,
-      overdue: assignments.filter(isAssignmentOverdue).length,
-      human: assignments.filter(isWaitingOnHuman).length,
-    }),
-    [assignments],
+  const activeMissions = useMemo(
+    () => missions.filter((m) => m.state !== "done"),
+    [missions],
   );
 
+  const exceptionItems = useMemo(
+    () =>
+      buildWorkItems(activeMissions, taskContracts, assignments).sort(
+        sortWorkItems,
+      ),
+    [activeMissions, assignments, taskContracts],
+  );
+
+  const effectiveSelectedId =
+    selectedId && exceptionItems.some((item) => item.mission.id === selectedId)
+      ? selectedId
+      : exceptionItems[0]?.mission.id ?? null;
+
+  const selectedItem = useMemo(
+    () =>
+      effectiveSelectedId
+        ? exceptionItems.find((item) => item.mission.id === effectiveSelectedId) ??
+          null
+        : null,
+    [effectiveSelectedId, exceptionItems],
+  );
+  const selectedMission = selectedItem?.mission ?? null;
+  const primaryAssignmentId =
+    selectedItem?.issues.find((issue) => issue.assignmentId)?.assignmentId ??
+    null;
+
   return (
-    <div className="mx-auto w-full max-w-[1380px] space-y-5">
+    <div className="mx-auto max-w-6xl space-y-4">
       <PageHeader>
-        <div>
-          <PageTitle>Work</PageTitle>
-          <PageSubtitle>
-            Goal-first progress from Mission to Task Contract to Assignment.
-          </PageSubtitle>
+        <div className="flex items-start gap-3">
+          <span
+            className={cn(
+              "mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset",
+              exceptionItems.length > 0
+                ? "bg-red-50 text-red-700 ring-red-200"
+                : "bg-emerald-50 text-emerald-700 ring-emerald-200",
+            )}
+            aria-hidden
+          >
+            {exceptionItems.length > 0 ? (
+              <AlertTriangle className="size-5" />
+            ) : (
+              <CheckCircle2 className="size-5" />
+            )}
+          </span>
+          <div>
+            <PageTitle>何か止まっている？</PageTitle>
+            <PageSubtitle>
+              {exceptionItems.length > 0
+                ? "止まり・待ち・レビューだけを表示しています。"
+                : "今は例外だけの地図に何も出ていません。"}
+            </PageSubtitle>
+          </div>
         </div>
-        <PageActions>
-          <LinkButton href="/work" active={view === "all"}>
-            All
-          </LinkButton>
-          <LinkButton href="/work?view=blocked" active={view === "blocked"}>
-            Blocked {counts.blocked}
-          </LinkButton>
-          <LinkButton href="/work?view=review" active={view === "review"}>
-            Review {counts.review}
-          </LinkButton>
-          <LinkButton href="/work?view=overdue" active={view === "overdue"}>
-            Overdue {counts.overdue}
-          </LinkButton>
-          <LinkButton href="/work?view=human" active={view === "human"}>
-            Human {counts.human}
-          </LinkButton>
-        </PageActions>
       </PageHeader>
 
-      <Card>
-        <CardBody className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <WorkStat label="Blocked assignments" value={counts.blocked} tone={counts.blocked > 0 ? "danger" : "success"} />
-          <WorkStat label="Submitted / under review" value={counts.review} tone={counts.review > 0 ? "warn" : "success"} />
-          <WorkStat label="Overdue" value={counts.overdue} tone={counts.overdue > 0 ? "warn" : "success"} />
-          <WorkStat label="Waiting on human" value={counts.human} tone={counts.human > 0 ? "warn" : "success"} />
-        </CardBody>
-      </Card>
+      <ExceptionStatusMap items={exceptionItems} />
 
-      {grouped.length === 0 ? (
-        <EmptyState
-          icon={Target}
-          title="No work matches this view"
-          description="Change the filter to see the current PM plan and assignment flow."
-          className="surface py-14"
-        />
-      ) : (
-        <div className="space-y-5">
-          {grouped.map(({ goal, missions: goalMissions }) => (
-            <GoalWorkCard key={goal.id} goal={goal} missions={goalMissions} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function GoalWorkCard({
-  goal,
-  missions,
-}: {
-  goal: Goal;
-  missions: {
-    mission: Mission;
-    rows: {
-      task: TaskContract;
-      mission: Mission;
-      assignment?: OperationalAssignment;
-    }[];
-  }[];
-}) {
-  return (
-    <Card id={goal.id} className="overflow-hidden">
-      <CardHeader>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <GitBranch className="size-4 text-brand-fg" aria-hidden />
-            <CardTitle className="text-fg">{goal.title}</CardTitle>
-            <StatusPill tone={GOAL_TONE[goal.status]}>
-              {goal.status.replace(/_/g, " ")}
-            </StatusPill>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[330px_1fr]">
+        <div className="flex flex-col gap-2">
+          <p className="text-[12px] font-medium text-fg-subtle px-1">
+            例外だけ
+          </p>
+          <div className="flex flex-col gap-1.5">
+            {exceptionItems.length > 0 ? (
+              exceptionItems.map((item) => (
+                <ExceptionMissionButton
+                  key={item.mission.id}
+                  item={item}
+                  isSelected={item.mission.id === effectiveSelectedId}
+                  onSelect={() => router.replace(`/work?id=${item.mission.id}`)}
+                />
+              ))
+            ) : (
+              <div className="surface-2 px-4 py-8">
+                <EmptyState
+                  icon={CheckCircle2}
+                  title="止まっている作業はありません。"
+                  className="py-2"
+                />
+              </div>
+            )}
           </div>
-          <p className="mt-2 max-w-4xl text-[13px] leading-relaxed text-fg-muted">
-            {goal.desired_outcome}
-          </p>
         </div>
-        <div className="shrink-0 text-left sm:text-right">
-          <p className="text-[10.5px] uppercase tracking-wider text-fg-subtle">
-            Deadline
-          </p>
-          <p className="mt-1 text-[13px] tabular-nums text-fg-muted">
-            <RelativeTime iso={goal.target_end_at} fallback="—" />
-          </p>
-        </div>
-      </CardHeader>
 
-      <div className="divide-y divide-black/[0.08]">
-        {missions.map(({ mission, rows }) => (
-          <MissionWorkGroup key={mission.id} mission={mission} rows={rows} />
-        ))}
-      </div>
-    </Card>
-  );
-}
-
-function MissionWorkGroup({
-  mission,
-  rows,
-}: {
-  mission: Mission;
-  rows: {
-    task: TaskContract;
-    mission: Mission;
-    assignment?: OperationalAssignment;
-  }[];
-}) {
-  return (
-    <section id={mission.id} className="px-4 py-4 sm:px-6">
-      <div className="mb-3 flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[14px] font-semibold text-fg">{mission.title}</p>
-            <StatusPill tone={MISSION_TONE[mission.state]}>
-              {mission.state === "done" ? "done" : mission.state}
-            </StatusPill>
-          </div>
-          <p className="mt-1.5 max-w-3xl text-[12.5px] leading-relaxed text-fg-muted">
-            {mission.outcome}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2 text-[11px] text-fg-muted md:justify-end">
-          <span>Owner {mission.owner}</span>
-          <span>
-            Checkpoint{" "}
-            <RelativeTime iso={mission.next_checkpoint_at} fallback="—" />
-          </span>
-          {mission.blocker && (
-            <span className="text-amber-700">Mission blocker: {mission.blocker.summary}</span>
+        <div className="overflow-y-auto lg:sticky lg:top-4 lg:max-h-[calc(100vh-8rem)] lg:self-start">
+          {selectedItem && selectedMission ? (
+            <div className="space-y-3">
+              <SelectedExceptionMap item={selectedItem} />
+              <MissionDetail mission={selectedMission} />
+              <div className="flex flex-wrap items-center gap-2 px-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    router.push(
+                      `/pm?prompt=${encodeURIComponent(
+                        `「${selectedMission.title}」の止まりを解消する最小アクションを1つに絞って。`,
+                      )}`,
+                    )
+                  }
+                >
+                  <ArrowRight className="size-3.5" />
+                  PMに再計画させる
+                </Button>
+                {primaryAssignmentId && (
+                  <Link
+                    href={`/assignments/${primaryAssignmentId}`}
+                    className="inline-flex h-7 max-w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[12px] font-medium text-fg-muted transition-all duration-[180ms] ease-out hover:bg-black/[0.04] hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)]"
+                  >
+                    詳細を見る
+                    <ExternalLink className="size-3.5" />
+                  </Link>
+                )}
+              </div>
+            </div>
+          ) : (
+            <EmptyState
+              icon={MapIcon}
+              title="例外を選ぶと計画が表示されます。"
+              className="py-12"
+            />
           )}
         </div>
       </div>
-
-      <div className="scrollbar-none overflow-x-auto rounded-lg border border-black/[0.08]">
-        <table className="w-full min-w-[1060px] text-[12.5px]">
-          <thead>
-            <tr className="border-b border-black/[0.08] bg-black/[0.02] text-left text-[10.5px] uppercase tracking-wider text-fg-subtle">
-              <th className="px-4 py-2.5 font-medium">Task Contract {"->"} Assignment</th>
-              <th className="px-4 py-2.5 font-medium">Owners</th>
-              <th className="px-4 py-2.5 font-medium">Status</th>
-              <th className="px-4 py-2.5 font-medium">Blocker</th>
-              <th className="px-4 py-2.5 font-medium">Next checkpoint</th>
-              <th className="px-4 py-2.5 font-medium">Review state</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ task, assignment }, index) => {
-              const isLast = index === rows.length - 1;
-              return (
-                <tr
-                  key={task.id}
-                  className={!isLast ? "border-b border-black/[0.05]" : undefined}
-                >
-                  <td className="max-w-[330px] px-4 py-3 align-top">
-                    <div className="text-[11px] text-fg-subtle">Task Contract</div>
-                    <p className="mt-0.5 font-medium leading-snug text-fg">{task.title}</p>
-                    {assignment && (
-                      <Link
-                        href={`/assignments/${assignment.id}`}
-                        className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-medium text-brand-fg hover:text-fg"
-                      >
-                        Assignment {assignment.id}
-                        <ArrowUpRight className="size-3" aria-hidden />
-                      </Link>
-                    )}
-                  </td>
-                  <td className="max-w-[230px] px-4 py-3 align-top text-fg-muted">
-                    <div>Mission: {mission.owner}</div>
-                    <div>Contract: {task.owner}</div>
-                    <div>
-                      Assignment: {assignment ? assignment.assignee.name : "Not assigned"}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 align-top">
-                    <div className="flex flex-wrap gap-1.5">
-                      {assignment ? (
-                        <StatusPill tone={STATUS_TONE[assignment.status]}>
-                          {ASSIGNMENT_STATUS_LABEL[assignment.status]}
-                        </StatusPill>
-                      ) : (
-                        <StatusPill tone="muted">No assignment</StatusPill>
-                      )}
-                      <StatusPill tone={RISK_TONE[task.risk_tier]} dot={false}>
-                        {task.risk_tier}
-                      </StatusPill>
-                    </div>
-                    {assignment && (
-                      <p className="mt-2 text-[11px] text-fg-subtle">
-                        Progress {assignment.progress_percent}%
-                      </p>
-                    )}
-                  </td>
-                  <td className="max-w-[260px] px-4 py-3 align-top">
-                    {assignment?.blocker ? (
-                      <div className="flex gap-2 text-amber-700">
-                        <ShieldAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                        <span className="leading-relaxed">
-                          {assignment.blocker.summary}
-                        </span>
-                      </div>
-                    ) : mission.blocker ? (
-                      <span className="leading-relaxed text-amber-700">
-                        {mission.blocker.summary}
-                      </span>
-                    ) : (
-                      <span className="text-fg-subtle">No blocker</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 align-top tabular-nums text-fg-muted">
-                    {assignment ? (
-                      <RelativeTime
-                        iso={assignment.next_checkpoint_at}
-                        fallback="—"
-                      />
-                    ) : (
-                      "Not set"
-                    )}
-                    {assignment && isAssignmentOverdue(assignment) && (
-                      <div className="mt-1 text-[11px] text-amber-700">
-                        due <RelativeTime iso={assignment.due_at} fallback="—" />
-                      </div>
-                    )}
-                  </td>
-                  <td className="max-w-[260px] px-4 py-3 align-top">
-                    {assignment ? (
-                      <>
-                        <StatusPill tone={REVIEW_TONE[assignment.review_state]}>
-                          {REVIEW_STATE_LABEL[assignment.review_state]}
-                        </StatusPill>
-                        {assignment.review_state !== "accepted" && (
-                          <p className="mt-2 text-[11px] leading-relaxed text-fg-subtle">
-                            Not done until review accepts the result.
-                          </p>
-                        )}
-                      </>
-                    ) : (
-                      <StatusPill tone="muted">No review</StatusPill>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
+    </div>
   );
 }
 
-function WorkStat({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: number;
-  tone: StatusTone;
-}) {
+function buildWorkItems(
+  activeMissions: Mission[],
+  taskContracts: TaskContract[],
+  assignments: OperationalAssignment[],
+): WorkItem[] {
+  const taskById = new Map(taskContracts.map((task) => [task.id, task]));
+  const assignmentsByMission = new Map<string, OperationalAssignment[]>();
+
+  assignments.forEach((assignment) => {
+    const task = taskById.get(assignment.task_contract_id);
+    if (!task) return;
+    const current = assignmentsByMission.get(task.mission_id) ?? [];
+    current.push(assignment);
+    assignmentsByMission.set(task.mission_id, current);
+  });
+
+  return activeMissions
+    .map((mission) => {
+      const missionAssignments = assignmentsByMission.get(mission.id) ?? [];
+      return {
+        mission,
+        issues: buildMissionIssues(mission, missionAssignments),
+      };
+    })
+    .filter((item) => item.issues.length > 0);
+}
+
+function buildMissionIssues(
+  mission: Mission,
+  assignments: OperationalAssignment[],
+): WorkIssue[] {
+  const blockedAssignment = assignments.find(
+    (assignment) => assignment.status === "blocked" || assignment.blocker,
+  );
+  const humanAssignment = assignments.find(isWaitingOnHuman);
+  const reviewAssignment = assignments.find(isReviewException);
+  const overdueAssignment = assignments.find(isAssignmentOverdue);
+  const humanStep = mission.plan.find(
+    (step) => step.state === "waiting" && isHumanOwner(step.owner),
+  );
+  const overdueStep = mission.plan.find(isStepOverdue);
+
+  const issues: WorkIssue[] = [];
+
+  if (mission.state === "blocked" || mission.blocker || blockedAssignment) {
+    issues.push({
+      kind: "blocked",
+      summary:
+        mission.blocker?.summary ??
+        blockedAssignment?.blocker?.summary ??
+        "依存関係で作業が止まっています。",
+      assignmentId: blockedAssignment?.id,
+    });
+  }
+
+  if (humanAssignment || humanStep) {
+    issues.push({
+      kind: "human",
+      summary:
+        humanAssignment?.blocker?.summary ??
+        humanAssignment?.pm_next_action ??
+        (humanStep ? `${humanStep.title}で人間判断待ちです。` : "人間判断待ちです。"),
+      assignmentId: humanAssignment?.id,
+    });
+  }
+
+  if (reviewAssignment) {
+    issues.push({
+      kind: "review",
+      summary: reviewAssignment.pm_next_action,
+      assignmentId: reviewAssignment.id,
+    });
+  }
+
+  if (overdueAssignment || overdueStep) {
+    issues.push({
+      kind: "overdue",
+      summary: overdueAssignment
+        ? `${formatRelativeTime(overdueAssignment.due_at)}から期限超過しています。`
+        : `${overdueStep?.title ?? "ステップ"}が期限超過しています。`,
+      assignmentId: overdueAssignment?.id,
+    });
+  }
+
+  return ISSUE_ORDER.flatMap((kind) =>
+    issues.filter((issue) => issue.kind === kind),
+  );
+}
+
+function isHumanOwner(owner: string) {
+  return owner === "founder" || owner === "human_founder_001";
+}
+
+function isStepOverdue(step: Mission["plan"][number]) {
+  return Boolean(
+    step.due_at && step.state !== "done" && Date.parse(step.due_at) < Date.now(),
+  );
+}
+
+function isReviewException(assignment: OperationalAssignment) {
   return (
-    <div className="rounded-lg bg-black/[0.03] px-3 py-3">
-      <p className="text-[11px] uppercase tracking-wider text-fg-subtle">{label}</p>
-      <div className="mt-2 flex items-center gap-2">
-        <span className="text-[22px] font-semibold tabular-nums text-fg">{value}</span>
-        <StatusPill tone={tone} dot={value > 0}>
-          {value > 0 ? "attention" : "clear"}
-        </StatusPill>
+    isReviewWaiting(assignment) ||
+    assignment.status === "needs_revision" ||
+    assignment.review_state === "needs_revision" ||
+    assignment.review_state === "rejected" ||
+    assignment.review_state === "blocked_by_policy"
+  );
+}
+
+function sortWorkItems(a: WorkItem, b: WorkItem) {
+  const severityA = Math.min(
+    ...a.issues.map((issue) => ISSUE_PRIORITY[issue.kind]),
+  );
+  const severityB = Math.min(
+    ...b.issues.map((issue) => ISSUE_PRIORITY[issue.kind]),
+  );
+
+  if (severityA !== severityB) return severityA - severityB;
+  return PRIORITY_WEIGHT[a.mission.priority] - PRIORITY_WEIGHT[b.mission.priority];
+}
+
+function hasIssue(item: WorkItem, kind: WorkIssueKind) {
+  return item.issues.some((issue) => issue.kind === kind);
+}
+
+function ExceptionStatusMap({ items }: { items: WorkItem[] }) {
+  return (
+    <div className="surface overflow-hidden">
+      <div className="grid grid-cols-1 divide-y divide-black/[0.06] sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+        {ISSUE_ORDER.map((kind) => (
+          <SignalRail
+            key={kind}
+            kind={kind}
+            items={items.filter((item) => hasIssue(item, kind))}
+          />
+        ))}
       </div>
     </div>
   );
 }
 
-function LinkButton({
-  href,
-  active,
-  children,
-}: {
-  href: string;
-  active: boolean;
-  children: ReactNode;
-}) {
+function SignalRail({ kind, items }: { kind: WorkIssueKind; items: WorkItem[] }) {
+  const style = ISSUE_STYLE[kind];
+  const Icon = style.Icon;
+  const active = items.length > 0;
+
   return (
-    <Link
-      href={href}
+    <div
+      className={cn("min-h-[112px] p-4", active ? style.soft : "bg-white")}
+      aria-label={`${style.label}: ${
+        active ? items.map((item) => item.mission.title).join("、") : "なし"
+      }`}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            className={cn(
+              "flex size-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset",
+              active ? style.active : style.muted,
+            )}
+          >
+            <Icon className="size-4" />
+          </span>
+          <span className="truncate text-[12px] font-medium">{style.label}</span>
+        </div>
+        {active ? (
+          <span className={cn("size-2.5 shrink-0 rounded-full", style.dot)} />
+        ) : (
+          <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
+        )}
+      </div>
+      <div className="mt-4 flex h-2 items-center gap-1 rounded-full bg-black/[0.05] p-[2px]">
+        {active ? (
+          items.slice(0, 8).map((item) => (
+            <span
+              key={item.mission.id}
+              className={cn("h-full min-w-4 flex-1 rounded-full", style.rail)}
+              title={item.mission.title}
+            />
+          ))
+        ) : (
+          <span className="h-full flex-1 rounded-full bg-emerald-400/70" />
+        )}
+      </div>
+      <div className="mt-3 flex items-center gap-1.5">
+        {active ? (
+          items.slice(0, 5).map((item) => (
+            <span
+              key={item.mission.id}
+              className={cn("size-2 rounded-full", style.dot)}
+              title={item.mission.title}
+            />
+          ))
+        ) : (
+          <span className="text-[11px] font-medium text-emerald-700">
+            クリア
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ExceptionMissionButton({
+  item,
+  isSelected,
+  onSelect,
+}: {
+  item: WorkItem;
+  isSelected: boolean;
+  onSelect: () => void;
+}) {
+  const primaryIssue = item.issues[0];
+  if (!primaryIssue) return null;
+
+  const style = ISSUE_STYLE[primaryIssue.kind];
+  const Icon = style.Icon;
+
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
       className={cn(
-        "inline-flex h-8 items-center rounded-md px-2.5 text-[12px] font-medium transition-colors",
-        active
-          ? "bg-black/[0.06] text-fg"
-          : "text-fg-muted hover:bg-black/[0.04] hover:text-fg",
+        "w-full rounded-lg surface-2 px-3 py-3 text-left transition-all duration-150",
+        isSelected
+          ? "ring-2 ring-[var(--color-brand)]/45"
+          : "ring-1 ring-transparent hover:ring-black/[0.12]",
       )}
     >
-      {children}
-    </Link>
+      <div className="flex items-start gap-3">
+        <span
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset",
+            style.active,
+          )}
+        >
+          <Icon className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <p className="min-w-0 text-[13px] font-medium leading-snug text-fg">
+              {item.mission.title}
+            </p>
+            <ArrowRight
+              className={cn(
+                "mt-0.5 size-3.5 shrink-0 transition-transform",
+                isSelected ? "translate-x-0.5 text-fg" : "text-fg-subtle",
+              )}
+              aria-hidden
+            />
+          </div>
+          <IssueDots issues={item.issues} className="mt-2" />
+        </div>
+      </div>
+
+      <MissionStepRail mission={item.mission} />
+
+      <p className="mt-2 truncate text-[12px] text-fg-muted" title={primaryIssue.summary}>
+        {primaryIssue.summary}
+      </p>
+    </button>
+  );
+}
+
+function IssueDots({
+  issues,
+  className,
+}: {
+  issues: WorkIssue[];
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex items-center gap-1.5", className)}>
+      {ISSUE_ORDER.map((kind) => {
+        const active = issues.some((issue) => issue.kind === kind);
+        const style = ISSUE_STYLE[kind];
+
+        return (
+          <span
+            key={kind}
+            className={cn(
+              "size-2.5 rounded-full ring-1 ring-inset",
+              active
+                ? `${style.dot} ring-transparent`
+                : "bg-white ring-black/[0.10]",
+            )}
+            title={style.label}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function MissionStepRail({ mission }: { mission: Mission }) {
+  return (
+    <div
+      className="mt-3 grid gap-1"
+      style={{
+        gridTemplateColumns: `repeat(${Math.max(
+          mission.plan.length,
+          1,
+        )}, minmax(0, 1fr))`,
+      }}
+      aria-label={`${mission.title}の状態レール`}
+    >
+      {mission.plan.map((step) => (
+        <span
+          key={step.id}
+          className={cn("h-1.5 rounded-full", STEP_RAIL[step.state])}
+          title={step.title}
+        />
+      ))}
+    </div>
+  );
+}
+
+function SelectedExceptionMap({ item }: { item: WorkItem }) {
+  return (
+    <div className="surface-2 overflow-hidden">
+      <div className="grid grid-cols-2 divide-x divide-y divide-black/[0.06] sm:grid-cols-4 sm:divide-y-0">
+        {ISSUE_ORDER.map((kind) => {
+          const issue = item.issues.find((candidate) => candidate.kind === kind);
+          const style = ISSUE_STYLE[kind];
+          const Icon = style.Icon;
+
+          return (
+            <div
+              key={kind}
+              className={cn(
+                "min-h-[92px] p-3",
+                issue ? style.soft : "bg-white/70 text-fg-subtle",
+              )}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className={cn(
+                    "flex size-8 items-center justify-center rounded-lg ring-1 ring-inset",
+                    issue ? style.active : style.muted,
+                  )}
+                >
+                  <Icon className="size-4" />
+                </span>
+                {issue ? (
+                  <span className={cn("size-2 rounded-full", style.dot)} />
+                ) : (
+                  <CheckCircle2 className="size-4 text-emerald-500" />
+                )}
+              </div>
+              <p className="mt-3 text-[12px] font-medium">{style.label}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="space-y-2 border-t border-black/[0.06] bg-white/60 px-4 py-3">
+        {item.issues.map((issue) => {
+          const style = ISSUE_STYLE[issue.kind];
+          const Icon = style.Icon;
+
+          return (
+            <div key={issue.kind} className="flex items-start gap-2 text-[12px]">
+              <span
+                className={cn(
+                  "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded ring-1 ring-inset",
+                  style.active,
+                )}
+              >
+                <Icon className="size-3" />
+              </span>
+              <p className="min-w-0 leading-relaxed text-fg-muted">
+                {issue.summary}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }

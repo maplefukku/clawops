@@ -175,6 +175,21 @@ function ageSeconds(iso: string | null | undefined): number | null {
   return Math.max(0, Math.round((Date.now() - time) / 1000));
 }
 
+function uniqueStrings(values: Array<string | null | undefined>): string[] {
+  return Array.from(
+    new Set(
+      values
+        .map((value) => value?.trim())
+        .filter((value): value is string => Boolean(value)),
+    ),
+  );
+}
+
+function approvalEvidenceRefs(approval: Approval): string[] {
+  const refs = uniqueStrings(approval.evidence_refs ?? []);
+  return refs.length > 0 ? refs : [`approval:${approval.approval_id}`];
+}
+
 function loadDatabaseSync(): DatabaseSyncCtor {
   if (databaseSyncCtor) return databaseSyncCtor;
   const moduleName = ["node", "sqlite"].join(":");
@@ -782,10 +797,10 @@ function seedFounderData(db: SQLiteDatabase) {
         evidenceRefId: `${event.event_id}:evidence:${i + 1}`,
         subjectType: "event",
         subjectId: event.event_id,
-        title: `${event.action_name} evidence ${i + 1}`,
+        title: `${event.action_name} の証跡 ${i + 1}`,
         sourceKind: "gateway_event",
         redactionStatus: event.redaction_status,
-        redactedPayload: `${event.summary}\n\nPayload preview is redacted by local policy.`,
+        redactedPayload: `${event.summary}\n\nペイロードのプレビューはローカルポリシーにより秘匿されています。`,
         sourceConfidence: event.policy_decision ? "derived" : "exact",
       });
     }
@@ -797,10 +812,10 @@ function seedFounderData(db: SQLiteDatabase) {
         evidenceRefId: `${claim.claim_id}:evidence:${i + 1}`,
         subjectType: "claim",
         subjectId: claim.claim_id,
-        title: `${claim.predicate} support ${i + 1}`,
+        title: `${claim.predicate} の裏付け ${i + 1}`,
         sourceKind: "derived_claim",
         redactionStatus: "redacted",
-        redactedPayload: `${claim.object_text}\n\nDerived by ${claim.derived_by}.`,
+        redactedPayload: `${claim.object_text}\n\n${claim.derived_by} により導出されました。`,
         sourceConfidence: claim.confidence,
       });
     }
@@ -812,9 +827,9 @@ function seedPrecedents(db: SQLiteDatabase) {
   const precedents = [
     {
       precedent_id: "precedent_pricing_founder_decision",
-      title: "Pricing strategy changes stay founder-owned",
+      title: "料金戦略の変更は創業者が判断する",
       summary:
-        "When pricing blocks launch work, PM may recommend an option but the founder decision is persisted as the source of truth.",
+        "料金判断が公開作業をブロックする場合、PMは選択肢を推奨できますが、最終的な創業者判断を正として保存します。",
       decision_ref: "inbox-001",
       applies_to: ["pricing", "launch", "human_decision"],
       risk_tier: "red",
@@ -823,9 +838,9 @@ function seedPrecedents(db: SQLiteDatabase) {
     },
     {
       precedent_id: "precedent_prod_deploy_human_approval",
-      title: "Production deploys require explicit approval",
+      title: "本番デプロイには明示的な承認が必要",
       summary:
-        "Deploy operations with external side effects require a persisted approval decision and audit record.",
+        "外部副作用を伴うデプロイ操作には、保存済みの承認判断と監査記録が必要です。",
       decision_ref: "appr_006",
       applies_to: ["deploy", "production", "approval"],
       risk_tier: "red",
@@ -985,11 +1000,85 @@ function insertApproval(db: SQLiteDatabase, approval: Approval) {
     approval.decided_at,
     json(approval),
     approval.critical_relationship_confidence,
-    json([`approval:${approval.approval_id}`]),
+    json(approvalEvidenceRefs(approval)),
     ts,
     ts,
     SCHEMA_VERSION,
   );
+}
+
+function updateApproval(db: SQLiteDatabase, approval: Approval, updatedAt: string) {
+  db.prepare(`
+    UPDATE approvals
+    SET
+      event_id = ?,
+      run_id = ?,
+      agent_id = ?,
+      status = ?,
+      requested_at = ?,
+      decided_at = ?,
+      payload_json = ?,
+      source_confidence = ?,
+      evidence_refs_json = ?,
+      updated_at = ?,
+      schema_version = ?
+    WHERE approval_id = ?
+  `).run(
+    approval.event_id,
+    approval.run_id,
+    approval.agent_id,
+    approval.status,
+    approval.requested_at,
+    approval.decided_at,
+    json(approval),
+    approval.critical_relationship_confidence,
+    json(approvalEvidenceRefs(approval)),
+    updatedAt,
+    SCHEMA_VERSION,
+    approval.approval_id,
+  );
+}
+
+function upsertApprovalRecord(db: SQLiteDatabase, approval: Approval): Approval {
+  const row = db.prepare(
+    "SELECT payload_json FROM approvals WHERE approval_id = ?",
+  ).get(approval.approval_id);
+  const existing = parseJson<Approval | null>(row?.payload_json, null);
+
+  if (!existing) {
+    insertApproval(db, approval);
+    updatePMHealthSync(db, approval.requested_at);
+    return approval;
+  }
+
+  const illicitPMAgentDecision =
+    existing.requested_by_actor_id === "pm-agent" &&
+    existing.decided_by_actor_id === "pm-agent";
+
+  if (existing.status !== "pending" && !illicitPMAgentDecision) {
+    return existing;
+  }
+
+  const updatedAt = nowIso();
+  const next: Approval = {
+    ...existing,
+    ...approval,
+    status: "pending",
+    requested_at: existing.requested_at,
+    decided_by_actor_id: null,
+    decided_at: null,
+    approver_ref: null,
+    pm_agent_metadata:
+      approval.pm_agent_metadata && existing.pm_agent_metadata
+        ? {
+            ...approval.pm_agent_metadata,
+            created_by_run_id: existing.pm_agent_metadata.created_by_run_id,
+          }
+        : approval.pm_agent_metadata,
+  };
+  updateApproval(db, next, updatedAt);
+  updatePMHealthSync(db, updatedAt);
+  return next;
 }
 
 function insertPolicyDecision(db: SQLiteDatabase, decision: PolicyDecisionRecord) {
@@ -1269,10 +1358,10 @@ function insertPMMessage(db: SQLiteDatabase, message: ChatMessage) {
 function buildEvidencePreviewText(item: FounderInboxItem, ref: string): string {
   const summary = item.pm_recommendation?.summary ?? item.title;
   return [
-    `Evidence ref: ${ref}`,
-    `Subject: ${item.title}`,
-    `Summary: ${summary}`,
-    "Raw payload is not displayed in Inspector Mode.",
+    `証跡参照: ${ref}`,
+    `対象: ${item.title}`,
+    `要約: ${summary}`,
+    "Inspectorモードでは生ペイロードを表示しません。",
   ].join("\n");
 }
 
@@ -1343,7 +1432,7 @@ function insertEvidenceRef(
     redaction_status: input.redactionStatus as EvidenceRecord["redaction_status"],
     redacted_payload: input.redactedPayload,
     raw_payload: input.redactedPayload,
-    raw_access_reason: "Only a local redacted preview is available for this evidence record.",
+    raw_access_reason: "この証跡レコードでは、ローカルの秘匿済みプレビューのみ利用できます。",
     refs: [input.subjectId, input.evidenceRefId],
   });
 }
@@ -1779,6 +1868,9 @@ export const localStore = {
   getApproval: (id: string): Approval | null =>
     getJsonPayload<Approval>(getDatabase(), "approvals", "approval_id", id),
 
+  upsertApproval: (approval: Approval): Approval =>
+    upsertApprovalRecord(getDatabase(), approval),
+
   decideApproval: (
     id: string,
     inputOrDecision: ApprovalDecisionInput | "approve" | "deny",
@@ -2088,7 +2180,7 @@ export const localStore = {
       redaction_status: row.redaction_status as EvidenceRecord["redaction_status"],
       redacted_payload: String(row.redacted_payload),
       raw_payload: String(row.redacted_payload),
-      raw_access_reason: "Only a local redacted preview is available for this evidence record.",
+      raw_access_reason: "この証跡レコードでは、ローカルの秘匿済みプレビューのみ利用できます。",
       refs: [String(row.subject_id), String(row.evidence_ref_id)],
     };
   },
@@ -2102,7 +2194,7 @@ export const localStore = {
       action: "sync.local_store",
       subjectType: "local_store",
       subjectId: getLocalStorePaths().dbPath,
-      summary: "Local state refresh completed",
+      summary: "ローカル状態の更新が完了しました",
     });
     return { synced_at: syncedAt, db_path: getLocalStorePaths().dbPath };
   },

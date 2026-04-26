@@ -14,8 +14,8 @@ export function ArtifactsList({ events }: ArtifactsListProps) {
     return (
       <EmptyState
         icon={File}
-        title="No artifacts"
-        description="No artifacts were created during this run."
+        title="成果物はありません"
+        description="この実行では成果物が作成されていません。"
       />
     );
   }
@@ -32,8 +32,7 @@ export function ArtifactsList({ events }: ArtifactsListProps) {
             {event.action_name}
           </span>
           <span className="text-[11px] text-fg-subtle shrink-0">—</span>
-          <Button variant="ghost" size="sm" onClick={() => {}}>
-            Open
+          <Button variant="ghost" size="sm" onClick={() => {}}>開く
           </Button>
         </div>
       ))}

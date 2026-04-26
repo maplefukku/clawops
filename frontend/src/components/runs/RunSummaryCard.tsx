@@ -14,6 +14,15 @@ function statusTone(s: RunStatus): StatusTone {
   return "muted";
 }
 
+const RUN_STATUS_LABEL: Record<RunStatus, string> = {
+  queued: "待機中",
+  running: "実行中",
+  succeeded: "成功",
+  failed: "失敗",
+  cancelled: "キャンセル済み",
+  blocked: "ブロック中",
+};
+
 function formatCost(v: number | null): string {
   if (v === null) return "—";
   return `$${v.toFixed(2)}`;
@@ -41,12 +50,12 @@ export function RunSummaryCard({ run }: { run: Run }) {
       <CardBody>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-4 pb-4 border-b border-black/[0.08]">
           <KVCell
-            label="Status"
-            value={<StatusPill tone={statusTone(run.status)}>{run.status}</StatusPill>}
+            label="ステータス"
+            value={<StatusPill tone={statusTone(run.status)}>{RUN_STATUS_LABEL[run.status]}</StatusPill>}
           />
-          <KVCell label="Risk" value={<RiskBadge tier={run.risk_tier} />} />
+          <KVCell label="リスク" value={<RiskBadge tier={run.risk_tier} />} />
           <KVCell
-            label="Duration"
+            label="所要時間"
             value={
               <span className="font-mono tabular-nums text-fg-muted">
                 {run.duration_ms !== null ? formatDuration(run.duration_ms) : "—"}
@@ -54,7 +63,7 @@ export function RunSummaryCard({ run }: { run: Run }) {
             }
           />
           <KVCell
-            label="Cost"
+            label="コスト"
             value={
               <span className="font-mono tabular-nums text-fg-muted">
                 {formatCost(run.cost_usd)}
@@ -62,15 +71,15 @@ export function RunSummaryCard({ run }: { run: Run }) {
             }
           />
           <KVCell
-            label="Confidence"
+            label="信頼度"
             value={<ConfidenceBadge level={run.correlation_confidence} />}
           />
         </div>
 
         <div className="mt-4 space-y-1.5">
-          <MonoIdLine label="task_id" value={run.task_id} />
-          <MonoIdLine label="session_id" value={run.session_id} />
-          <MonoIdLine label="trace_id" value={run.trace_id} />
+          <MonoIdLine label="タスクID" value={run.task_id} />
+          <MonoIdLine label="セッションID" value={run.session_id} />
+          <MonoIdLine label="トレースID" value={run.trace_id} />
         </div>
       </CardBody>
     </Card>

@@ -451,7 +451,7 @@ function buildRuns(rows: TaskRow[], agentNames: Map<string, string>): Run[] {
       risk_tier: status === "failed" ? "orange" : "green",
       policy_version: "openclaw-live-readonly",
       summary: summarizeTask(row),
-      why_summary: "Derived from the local OpenClaw task registry and session state.",
+      why_summary: "ローカルOpenClawのタスク登録情報とセッション状態から導出しています。",
       correlation_confidence: "derived",
       evidence_count: 0,
       events_count: 0,
@@ -497,7 +497,7 @@ function buildAgents(params: {
     return {
       agent_id: id,
       display_name: formatDisplayName(id, cfg?.name),
-      role: cfg?.heartbeat ? "scheduled agent" : "agent",
+      role: cfg?.heartbeat ? "定期実行エージェント" : "エージェント",
       owner: null,
       workspace_path: expandHome(workspace),
       model_provider: model.provider || defaultModel.provider,
@@ -522,7 +522,9 @@ function buildAgents(params: {
       evidence_count: 0,
       conflict: {
         has: !configuredById.has(id),
-        reason: !configuredById.has(id) ? "Agent exists on disk but is not configured in openclaw.json." : undefined,
+        reason: !configuredById.has(id)
+          ? "エージェントはディスク上にありますが、openclaw.jsonに設定されていません。"
+          : undefined,
         recommendation: !configuredById.has(id) ? "investigate" : undefined,
       },
     };
@@ -670,40 +672,40 @@ function liveHealth(): Health {
     trust_checklist: [
       {
         id: "gateway_reachable",
-        title: "Gateway reachable",
+        title: "ゲートウェイ到達可能",
         detail: inventory.gatewayReachable
-          ? `OpenClaw Gateway responded from ${inventory.gatewayUrl}.`
-          : `OpenClaw Gateway did not respond from ${inventory.gatewayUrl}.`,
+          ? `OpenClaw Gatewayが ${inventory.gatewayUrl} から応答しました。`
+          : `OpenClaw Gatewayは ${inventory.gatewayUrl} から応答しませんでした。`,
         ok: inventory.gatewayReachable,
       },
       {
         id: "openclaw_state_readable",
-        title: "OpenClaw state readable",
-        detail: `Read-only inventory from ${inventory.stateDir}.`,
+        title: "OpenClaw状態を読み取り可能",
+        detail: `${inventory.stateDir} から読み取り専用インベントリを取得しました。`,
         ok: existsSync(join(inventory.stateDir, "openclaw.json")),
       },
       {
         id: "agents_loaded",
-        title: "Agent registry loaded",
-        detail: `${inventory.agents.length} agents indexed from local OpenClaw.`,
+        title: "エージェント登録情報を読み込み済み",
+        detail: `ローカルOpenClawから${inventory.agents.length}件のエージェントを索引化しました。`,
         ok: inventory.agents.length > 0,
       },
       {
         id: "sessions_indexed",
-        title: "Sessions indexed",
-        detail: `${sessionsIndexed} session entries indexed from local stores.`,
+        title: "セッション索引化済み",
+        detail: `ローカルストアから${sessionsIndexed}件のセッションを索引化しました。`,
         ok: sessionsIndexed > 0,
       },
       {
         id: "task_db_readable",
-        title: "Task DB readable",
-        detail: `${inventory.taskRowsRead} recent task runs read from tasks/runs.sqlite.`,
+        title: "タスクDB読み取り可能",
+        detail: `tasks/runs.sqliteから直近${inventory.taskRowsRead}件のタスク実行を読み取りました。`,
         ok: inventory.taskDbStatus === "ok",
       },
       {
         id: "vercel_mock_guard",
-        title: "Vercel mock guard",
-        detail: "Live OpenClaw reads are disabled automatically when VERCEL is set.",
+        title: "Vercelモックガード",
+        detail: "VERCELが設定されている場合、OpenClawライブ読み取りは自動的に無効化されます。",
         ok: !isVercelRuntime(),
       },
     ],

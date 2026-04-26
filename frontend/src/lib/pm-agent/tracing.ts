@@ -1,8 +1,15 @@
+import { randomUUID } from "node:crypto";
 import type {
   PMAgentLoopStep,
   PMAgentRunStatus,
   PMAgentTrace,
 } from "@/lib/pm-agent/types";
+import {
+  getPMAgentTrace,
+  listPersistedPMAgentTraces,
+  savePMAgentTrace,
+  updatePMAgentTraceStatus,
+} from "@/lib/pm-agent/persistence";
 
 const globalForPMAgentTrace = globalThis as typeof globalThis & {
   __pmAgentTraces?: PMAgentTrace[];
@@ -23,7 +30,8 @@ function nextTraceId(goalId: string): string {
     .toString()
     .padStart(4, "0");
   const safeGoal = goalId.replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 64);
-  return `trace_${safeGoal}_${sequence}`;
+  const unique = randomUUID().slice(0, 8);
+  return `trace_${safeGoal}_${sequence}_${unique}`;
 }
 
 export function startPMAgentTrace(input: {
@@ -44,6 +52,7 @@ export function startPMAgentTrace(input: {
     steps: [],
   };
   traces().unshift(trace);
+  savePMAgentTrace(trace);
   return trace;
 }
 
@@ -51,9 +60,14 @@ export function addPMAgentTraceStep(
   traceId: string,
   step: PMAgentLoopStep,
 ): PMAgentTrace | null {
-  const trace = traces().find((item) => item.trace_id === traceId);
+  let trace = traces().find((item) => item.trace_id === traceId);
+  if (!trace) {
+    trace = getPMAgentTrace(traceId) ?? undefined;
+    if (trace) traces().unshift(trace);
+  }
   if (!trace) return null;
   trace.steps.push(step);
+  savePMAgentTrace(trace);
   return trace;
 }
 
@@ -62,10 +76,13 @@ export function finishPMAgentTrace(
   status: PMAgentRunStatus,
 ): PMAgentTrace | null {
   const trace = traces().find((item) => item.trace_id === traceId);
-  if (!trace) return null;
-  trace.status = status;
-  trace.ended_at = new Date().toISOString();
-  return trace;
+  if (trace) {
+    trace.status = status;
+    trace.ended_at = new Date().toISOString();
+    savePMAgentTrace(trace);
+    return trace;
+  }
+  return updatePMAgentTraceStatus(traceId, status);
 }
 
 export function listPMAgentTraces(input: {
@@ -74,6 +91,8 @@ export function listPMAgentTraces(input: {
   limit?: number;
 } = {}): PMAgentTrace[] {
   const limit = Math.min(Math.max(input.limit ?? 50, 1), 200);
+  const persisted = listPersistedPMAgentTraces(input);
+  if (persisted) return persisted;
   return traces()
     .filter((trace) => !input.runId || trace.run_id === input.runId)
     .filter((trace) => !input.goalId || trace.goal_id === input.goalId)

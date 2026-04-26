@@ -18,9 +18,22 @@ function statusTone(status: ApprovalStatus) {
 }
 
 function statusLabel(status: ApprovalStatus) {
-  if (status === "approved_with_constraints") return "approved*";
-  return status;
+  if (status === "pending") return "保留中";
+  if (status === "approved") return "承認済み";
+  if (status === "approved_with_constraints") return "条件付き承認";
+  if (status === "denied") return "拒否済み";
+  return "期限切れ";
 }
+
+const APPROVAL_SCOPE_LABEL: Record<Approval["approval_scope"], string> = {
+  once: "1回のみ",
+  task: "タスク",
+  session: "セッション",
+  agent: "エージェント",
+  action_type: "アクション種別",
+  resource: "リソース",
+  time_limited: "期限付き",
+};
 
 interface ApprovalCardProps {
   approval: Approval;
@@ -45,7 +58,7 @@ export function ApprovalCard({ approval, onDecide, canDecide = true }: ApprovalC
           {statusLabel(approval.status)}
         </StatusPill>
         <StatusPill tone="neutral" dot={false} className="text-[10.5px]">
-          {approval.approval_scope}
+          {APPROVAL_SCOPE_LABEL[approval.approval_scope]}
         </StatusPill>
       </div>
 
@@ -67,19 +80,19 @@ export function ApprovalCard({ approval, onDecide, canDecide = true }: ApprovalC
       <div className="space-y-1 text-[12px] text-fg-muted">
         {approval.why && (
           <p>
-            <span className="text-fg-subtle">Why:</span>{" "}
+            <span className="text-fg-subtle">理由:</span>{" "}
             {approval.why}
           </p>
         )}
         {approval.policy_reason && (
           <p>
-            <span className="text-fg-subtle">Policy:</span>{" "}
+            <span className="text-fg-subtle">ポリシー:</span>{" "}
             {approval.policy_reason}
           </p>
         )}
         {approval.blast_radius && (
           <p>
-            <span className="text-fg-subtle">Blast radius:</span>{" "}
+            <span className="text-fg-subtle">影響範囲:</span>{" "}
             {approval.blast_radius}
           </p>
         )}
@@ -91,11 +104,11 @@ export function ApprovalCard({ approval, onDecide, canDecide = true }: ApprovalC
           dot={false}
           className="text-[10.5px]"
         >
-          {approval.reversible ? "reversible" : "irreversible"}
+          {approval.reversible ? "可逆" : "不可逆"}
         </StatusPill>
         {approval.external_side_effect && (
           <StatusPill tone="warn" dot={false} className="text-[10.5px]">
-            external send
+            外部副作用
           </StatusPill>
         )}
         <EvidenceCount count={approval.evidence_count} />
@@ -112,19 +125,19 @@ export function ApprovalCard({ approval, onDecide, canDecide = true }: ApprovalC
               onClick={() => onDecide(approval)}
               className="w-full sm:w-auto"
             >
-              Decide
+              判断
             </Button>
             {!canDecide && (
               <span className="text-[11.5px] text-fg-subtle">
-                Operator mode required
+                運用者モードが必要です
               </span>
             )}
           </div>
         ) : (
           <p className="text-[11.5px] text-fg-subtle">
-            Decided by{" "}
+            判断者{" "}
             <span className="font-mono text-[11px]">
-              {approval.approver_ref ? shortId(approval.approver_ref) : "system"}
+              {approval.approver_ref ? shortId(approval.approver_ref) : "システム"}
             </span>
             {approval.decided_at && (
               <>

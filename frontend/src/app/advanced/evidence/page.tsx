@@ -19,17 +19,16 @@ export default function AdvancedEvidencePage() {
     <div className="mx-auto w-full max-w-6xl">
       <PageHeader>
         <div>
-          <PageTitle>Evidence</PageTitle>
-          <PageSubtitle>
-            Advanced recovery index for redacted evidence references linked from goals, inbox, task contracts, and reviews.
+          <PageTitle>根拠</PageTitle>
+          <PageSubtitle>目標、受信箱、タスク契約、レビューに紐づく秘匿済み根拠参照の詳細復旧インデックス。
           </PageSubtitle>
         </div>
       </PageHeader>
 
       <div className="surface-2 overflow-hidden rounded-lg ring-1 ring-black/[0.08]">
         <div className="grid grid-cols-[minmax(0,1fr)_150px] gap-3 border-b border-black/[0.08] px-4 py-2.5 text-[11px] uppercase tracking-wider text-fg-subtle">
-          <span>Evidence ref</span>
-          <span>Access</span>
+          <span>根拠参照</span>
+          <span>アクセス</span>
         </div>
         <div className="divide-y divide-black/[0.07]">
           {evidenceRefs.map((ref) => (
@@ -41,8 +40,7 @@ export default function AdvancedEvidencePage() {
               <Link
                 href={`/api/evidence/${encodeURIComponent(ref)}`}
                 className="inline-flex items-center gap-1 text-[12px] font-medium text-fg-muted hover:text-fg"
-              >
-                redacted API
+              >秘匿済みAPI
                 <ExternalLink size={12} aria-hidden />
               </Link>
             </div>

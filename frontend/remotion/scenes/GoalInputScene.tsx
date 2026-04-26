@@ -10,9 +10,9 @@ import { drawProgress, enterY, fade, typedText } from "../lib/animation";
 import { colors, radii, shadows, typography } from "../lib/tokens";
 
 const signalRows = [
-  { label: "Intent", value: "有料ベータ公開" },
-  { label: "Boundary", value: "外部アクション前に承認" },
-  { label: "Deadline", value: "7日" },
+  { label: "意図", value: "有料ベータ公開" },
+  { label: "境界", value: "外部アクション前に承認" },
+  { label: "期限", value: "7日" },
 ];
 
 const packSources = [
@@ -20,7 +20,7 @@ const packSources = [
   "制約条件",
   "直近の判断",
   "承認ゲート",
-  "Agent能力",
+  "エージェント能力",
 ];
 
 function IntentSignal({
@@ -119,14 +119,14 @@ function PackSource({
 
 export function GoalInputScene() {
   const frame = useCurrentFrame();
-  const typeStart = 44;
-  const typeDuration = 94;
+  const typeStart = 34;
+  const typeDuration = 72;
   const typedGoal = typedText(frame, typeStart, typeDuration, goal.title);
   const typeComplete = frame >= typeStart + typeDuration;
-  const caretOpacity = frame < 178 && Math.floor(frame / 13) % 2 === 0 ? 1 : 0;
-  const buttonFill = drawProgress(frame, 154, 38);
-  const packProgress = drawProgress(frame, 190, 118);
-  const scanY = interpolate(frame, [190, 308], [0, 126], {
+  const caretOpacity = frame < 144 && Math.floor(frame / 12) % 2 === 0 ? 1 : 0;
+  const buttonFill = drawProgress(frame, 122, 30);
+  const packProgress = drawProgress(frame, 154, 90);
+  const scanY = interpolate(frame, [154, 244], [0, 126], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -151,13 +151,13 @@ export function GoalInputScene() {
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
         <CameraFrame
           start={0}
-          duration={360}
+          duration={260}
           scaleFrom={0.985}
           scaleTo={1.01}
           yFrom={12}
           yTo={-6}
         >
-          <ProductWindow active="Goals" title="ClawOps" subtitle="Goal intake">
+          <ProductWindow active="Goals" title="ClawOps" subtitle="ゴール入力">
             <div
               style={{
                 height: "100%",
@@ -186,7 +186,7 @@ export function GoalInputScene() {
                     }}
                   >
                     <Target size={15} color={colors.brand} strokeWidth={1.8} />
-                    New goal
+                    新しいゴール
                   </div>
                   <div
                     style={{
@@ -211,7 +211,7 @@ export function GoalInputScene() {
                   </div>
                 </div>
                 <StatusPill tone="running" style={{ marginTop: 4 }}>
-                  intake running
+                  入力中
                 </StatusPill>
               </header>
 
@@ -249,7 +249,7 @@ export function GoalInputScene() {
                           textTransform: "uppercase",
                         }}
                       >
-                        Founder input
+                        創業者入力
                       </div>
                       <div
                         style={{
@@ -262,7 +262,7 @@ export function GoalInputScene() {
                       </div>
                     </div>
                     <StatusPill tone={typeComplete ? "success" : "neutral"}>
-                      {typeComplete ? "goal captured" : "typing"}
+                      {typeComplete ? "ゴール取得済み" : "入力中"}
                     </StatusPill>
                   </div>
 
@@ -284,7 +284,7 @@ export function GoalInputScene() {
                         marginBottom: 12,
                       }}
                     >
-                      GOAL
+                      ゴール
                     </div>
                     <div
                       style={{
@@ -329,7 +329,7 @@ export function GoalInputScene() {
                         }}
                       >
                         <Sparkles size={16} color={colors.brand} strokeWidth={1.8} />
-                        Context Packを生成
+                        コンテキストパックを生成
                       </div>
                       <div
                         style={{
@@ -345,7 +345,7 @@ export function GoalInputScene() {
                           gap: 8,
                           fontSize: 13,
                           fontWeight: 620,
-                          opacity: fade(frame, 142, 18),
+                          opacity: fade(frame, 112, 14),
                           position: "relative",
                           overflow: "hidden",
                         }}
@@ -375,7 +375,7 @@ export function GoalInputScene() {
                         key={row.label}
                         label={row.label}
                         value={row.value}
-                        start={166 + index * 13}
+                        start={134 + index * 10}
                       />
                     ))}
                   </div>
@@ -390,7 +390,7 @@ export function GoalInputScene() {
                       border: `1px solid ${colors.border}`,
                       background: "rgba(255, 255, 255, 0.84)",
                       padding: 16,
-                      opacity: fade(frame, 214, 24),
+                      opacity: fade(frame, 176, 20),
                     }}
                   >
                     <div
@@ -404,7 +404,7 @@ export function GoalInputScene() {
                       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         <FileStack size={16} color={colors.brand} strokeWidth={1.8} />
                         <span style={{ fontSize: 13, fontWeight: 650 }}>
-                          Context compression
+                          文脈圧縮
                         </span>
                       </div>
                       <span
@@ -442,7 +442,7 @@ export function GoalInputScene() {
                           key={item}
                           item={item}
                           index={index}
-                          start={226}
+                          start={188}
                         />
                       ))}
                     </div>
@@ -467,7 +467,7 @@ export function GoalInputScene() {
                     gap: 14,
                   }}
                 >
-                  <ContextPackPanel start={278} />
+                  <ContextPackPanel start={232} />
                   <div
                     style={{
                       borderRadius: radii.md,
@@ -475,8 +475,8 @@ export function GoalInputScene() {
                       background: colors.surface,
                       padding: 18,
                       boxShadow: shadows.soft,
-                      opacity: fade(frame, 334, 24),
-                      transform: `translateY(${enterY(frame, 334, 28, 16, 0)}px)`,
+                      opacity: fade(frame, 274, 20),
+                      transform: `translateY(${enterY(frame, 274, 24, 16, 0)}px)`,
                     }}
                   >
                     <div
@@ -509,10 +509,10 @@ export function GoalInputScene() {
       <Cursor
         from={{ x: 790, y: 418 }}
         to={{ x: 1056, y: 533 }}
-        start={118}
-        duration={42}
-        clickFrame={160}
-        style={{ opacity: fade(frame, 104, 16) * (1 - fade(frame, 196, 18)) }}
+        start={92}
+        duration={34}
+        clickFrame={126}
+        style={{ opacity: fade(frame, 82, 14) * (1 - fade(frame, 160, 16)) }}
       />
     </AbsoluteFill>
   );

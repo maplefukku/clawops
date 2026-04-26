@@ -12,6 +12,19 @@ import {
   ownerLabel,
 } from "@/lib/product-state";
 
+const LOAD_LABEL: Record<string, string> = {
+  idle: "待機中",
+  low: "低",
+  medium: "中",
+  high: "高",
+  busy: "稼働中",
+  overloaded: "過負荷",
+};
+
+function loadLabel(loadValue: string): string {
+  return LOAD_LABEL[loadValue] ?? loadValue;
+}
+
 export default function OrgPage() {
   const { data } = useFounderHQ();
   const assignments = deriveAssignments(data);
@@ -26,9 +39,8 @@ export default function OrgPage() {
     <div className="mx-auto w-full max-w-6xl">
       <PageHeader>
         <div>
-          <PageTitle>Org</PageTitle>
-          <PageSubtitle>
-            PM/OM watches load, review bottlenecks, delegation readiness, and Sub-PM growth.
+          <PageTitle>組織</PageTitle>
+          <PageSubtitle>PM/OMが負荷、レビューの詰まり、委任準備、サブPMの成長を見守ります。
           </PageSubtitle>
         </div>
       </PageHeader>
@@ -37,29 +49,26 @@ export default function OrgPage() {
         <section className="surface-2 rounded-lg p-4 ring-1 ring-black/[0.08]">
           <div className="flex items-center gap-2">
             <Building2 size={15} className="text-fg-subtle" aria-hidden />
-            <h2 className="text-[15px] font-semibold text-fg">Organization health</h2>
+            <h2 className="text-[15px] font-semibold text-fg">組織ヘルス</h2>
           </div>
           <div className="mt-4 space-y-3 text-[13px]">
-            <HealthRow label="State" value={<StatusPill tone={blocked > 0 ? "warn" : "success"}>{blocked > 0 ? "strained" : "healthy"}</StatusPill>} />
-            <HealthRow label="Blocked work" value={String(blocked)} />
-            <HealthRow label="Review queue" value={String(reviewQueue)} />
-            <HealthRow label="Human interruption load" value={blocked > 0 ? "focused" : "low"} />
+            <HealthRow label="状態" value={<StatusPill tone={blocked > 0 ? "warn" : "success"}>{blocked > 0 ? "負荷高め" : "正常"}</StatusPill>} />
+            <HealthRow label="停止中の作業" value={String(blocked)} />
+            <HealthRow label="レビューキュー" value={String(reviewQueue)} />
+            <HealthRow label="人間への割り込み負荷" value={blocked > 0 ? "集中対応" : "低"} />
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/org/health" className="inline-flex h-8 items-center rounded-md bg-black/[0.04] px-3 text-[12px] font-medium text-fg-muted ring-1 ring-inset ring-black/[0.10] hover:bg-black/[0.06] hover:text-fg">
-              Health detail
+            <Link href="/org/health" className="inline-flex h-8 items-center rounded-md bg-black/[0.04] px-3 text-[12px] font-medium text-fg-muted ring-1 ring-inset ring-black/[0.10] hover:bg-black/[0.06] hover:text-fg">ヘルス詳細
             </Link>
-            <Link href="/org/delegation" className="inline-flex h-8 items-center rounded-md px-3 text-[12px] font-medium text-fg-muted hover:bg-black/[0.04] hover:text-fg">
-              Delegation
+            <Link href="/org/delegation" className="inline-flex h-8 items-center rounded-md px-3 text-[12px] font-medium text-fg-muted hover:bg-black/[0.04] hover:text-fg">委任
             </Link>
           </div>
         </section>
 
         <section className="surface-2 rounded-lg p-4 ring-1 ring-black/[0.08]">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="text-[15px] font-semibold text-fg">Participant load</h2>
-            <Link href="/agents" className="inline-flex items-center gap-1 text-[12px] font-medium text-fg-muted hover:text-fg">
-              Agents
+            <h2 className="text-[15px] font-semibold text-fg">参加者の負荷</h2>
+            <Link href="/agents" className="inline-flex items-center gap-1 text-[12px] font-medium text-fg-muted hover:text-fg">エージェント
               <ArrowRight size={12} aria-hidden />
             </Link>
           </div>
@@ -70,9 +79,9 @@ export default function OrgPage() {
                   <p className="font-medium text-fg">{agent.name}</p>
                   <p className="mt-1 truncate text-[12px] text-fg-subtle">{agent.role}</p>
                 </div>
-                <span className="text-[12.5px] text-fg-muted">{load[agent.id] ?? 0} active</span>
+                <span className="text-[12.5px] text-fg-muted">{load[agent.id] ?? 0}件稼働中</span>
                 <StatusPill tone={agent.load === "high" ? "warn" : agent.load === "idle" ? "muted" : "running"} dot={false}>
-                  {agent.load}
+                  {loadLabel(agent.load)}
                 </StatusPill>
               </div>
             ))}
@@ -81,12 +90,11 @@ export default function OrgPage() {
       </div>
 
       <section className="mt-4 surface-2 rounded-lg p-4 ring-1 ring-black/[0.08]">
-        <h2 className="text-[15px] font-semibold text-fg">OM recommendation</h2>
-        <p className="mt-2 text-[13px] leading-relaxed text-fg-muted">
-          Keep root PM ownership for the paid beta goal. Prepare a narrow QA Sub-PM boundary only after pricing unblocks release QA and review volume rises.
+        <h2 className="text-[15px] font-semibold text-fg">OM推奨</h2>
+        <p className="mt-2 text-[13px] leading-relaxed text-fg-muted">有料ベータ目標の所有権はルートPMに残します。料金判断でリリースQAが解除され、レビュー量が増えた後にだけ、限定的なQAサブPM境界を準備します。
         </p>
         <p className="mt-2 text-[12px] text-fg-subtle">
-          Candidate: {ownerLabel("clawops-qa")} · allowed actions would be QA task creation, QA assignment, revision request, and escalation to root PM.
+          候補: {ownerLabel("clawops-qa")} · 許可操作はQAタスク作成、QA割り当て、修正依頼、ルートPMへのエスカレーションです。
         </p>
       </section>
     </div>

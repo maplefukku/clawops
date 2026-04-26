@@ -185,6 +185,35 @@ export const memoryStore = {
   listApprovals: () => approvalsState.slice(),
   getApproval: (id: string) =>
     approvalsState.find((approval) => approval.approval_id === id) ?? null,
+  upsertApproval: (approval: Approval): Approval => {
+    const idx = approvalsState.findIndex((item) => item.approval_id === approval.approval_id);
+    const existing = idx === -1 ? null : approvalsState[idx]!;
+    const illicitPMAgentDecision =
+      existing?.requested_by_actor_id === "pm-agent" &&
+      existing.decided_by_actor_id === "pm-agent";
+    if (existing && existing.status !== "pending" && !illicitPMAgentDecision) return existing;
+
+    const next: Approval = {
+      ...existing,
+      ...approval,
+      requested_at: existing?.requested_at ?? approval.requested_at,
+      decided_by_actor_id: null,
+      decided_at: null,
+      approver_ref: null,
+      status: "pending",
+      pm_agent_metadata:
+        approval.pm_agent_metadata && existing?.pm_agent_metadata
+          ? {
+              ...approval.pm_agent_metadata,
+              created_by_run_id: existing.pm_agent_metadata.created_by_run_id,
+            }
+          : approval.pm_agent_metadata,
+    };
+
+    if (idx === -1) approvalsState.push(next);
+    else approvalsState[idx] = next;
+    return next;
+  },
   decideApproval: (
     id: string,
     inputOrDecision: ApprovalDecisionInput | "approve" | "deny",

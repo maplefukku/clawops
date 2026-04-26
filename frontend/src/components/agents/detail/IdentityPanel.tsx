@@ -13,6 +13,14 @@ function agentStatusTone(status: Agent["status"]): StatusTone {
   return "neutral";
 }
 
+const AGENT_STATUS_LABEL: Record<Agent["status"], string> = {
+  active: "稼働中",
+  idle: "待機中",
+  stale: "古い",
+  archived: "アーカイブ済み",
+  unknown: "不明",
+};
+
 function BoolChip({ value, label }: { value: boolean; label: string }) {
   return (
     <span
@@ -51,45 +59,45 @@ export function IdentityPanel({ agent }: IdentityPanelProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Identity</CardTitle>
+        <CardTitle>識別情報</CardTitle>
       </CardHeader>
       <CardBody>
-        <KVRow label="agent_id">
+        <KVRow label="エージェントID">
           <span className="font-mono text-fg-muted">{agent.agent_id}</span>
         </KVRow>
-        <KVRow label="display_name">
+        <KVRow label="表示名">
           <span>{agent.display_name}</span>
         </KVRow>
-        <KVRow label="role">
+        <KVRow label="役割">
           <span className="text-fg-muted">{agent.role}</span>
         </KVRow>
-        <KVRow label="owner">
+        <KVRow label="所有者">
           <span className="text-fg-muted">{agent.owner ?? "—"}</span>
         </KVRow>
-        <KVRow label="workspace_path">
+        <KVRow label="ワークスペースパス">
           <span className="font-mono text-[11px] text-fg-subtle break-all">
             {agent.workspace_path}
           </span>
         </KVRow>
-        <KVRow label="model_provider">
+        <KVRow label="モデル提供元">
           <span className="text-fg-muted">{agent.model_provider}</span>
         </KVRow>
-        <KVRow label="model_name">
+        <KVRow label="モデル名">
           <span className="font-mono text-fg-muted">{agent.model_name}</span>
         </KVRow>
-        <KVRow label="status">
+        <KVRow label="ステータス">
           <StatusPill tone={agentStatusTone(agent.status)}>
-            {agent.status}
+            {AGENT_STATUS_LABEL[agent.status]}
           </StatusPill>
         </KVRow>
-        <KVRow label="flags">
+        <KVRow label="フラグ">
           <div className="flex flex-wrap gap-1.5 sm:justify-end">
-            <BoolChip value={agent.is_configured} label="configured" />
-            <BoolChip value={agent.is_on_disk} label="on disk" />
-            <BoolChip value={!agent.is_stale} label="fresh" />
+            <BoolChip value={agent.is_configured} label="設定済み" />
+            <BoolChip value={agent.is_on_disk} label="ディスク上" />
+            <BoolChip value={!agent.is_stale} label="新鮮" />
           </div>
         </KVRow>
-        <KVRow label="last_activity">
+        <KVRow label="最終アクティビティ">
           <span className="text-fg-muted">
             {agent.last_activity_at
               ? formatRelativeTime(agent.last_activity_at)

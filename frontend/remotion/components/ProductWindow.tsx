@@ -1,13 +1,22 @@
 import type { CSSProperties, ReactNode } from "react";
 import { colors, radii, shadows, typography } from "../lib/tokens";
 
-const navItems = ["Goals", "Inbox", "Work", "Agents", "PM", "Evidence"];
+const navItems = [
+  { key: "Goals", label: "ゴール" },
+  { key: "Inbox", label: "インボックス" },
+  { key: "Work", label: "作業" },
+  { key: "Agents", label: "エージェント" },
+  { key: "PM", label: "PM" },
+  { key: "Evidence", label: "証跡" },
+];
+
+const sidebarItems = ["進行中ゴール", "要判断", "進行中", "レビュー", "記憶"];
 
 export function ProductWindow({
   children,
   active = "Goals",
-  title = "Founder HQ",
-  subtitle = "Autonomous PM OS",
+  title = "創業者HQ",
+  subtitle = "自律PM OS",
   style,
 }: {
   children: ReactNode;
@@ -67,10 +76,10 @@ export function ProductWindow({
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
           {navItems.map((item) => {
-            const isActive = active === item;
+            const isActive = active === item.key;
             return (
               <div
-                key={item}
+                key={item.key}
                 style={{
                   height: 30,
                   borderRadius: 6,
@@ -85,7 +94,7 @@ export function ProductWindow({
                     : "1px solid transparent",
                 }}
               >
-                {item}
+                {item.label}
               </div>
             );
           })}
@@ -119,39 +128,37 @@ export function ProductWindow({
           >
             CLAWOPS
           </div>
-          {["Active goal", "Needs you", "Moving", "Review", "Memory"].map(
-            (label, index) => (
-              <div
-                key={label}
+          {sidebarItems.map((label, index) => (
+            <div
+              key={label}
+              style={{
+                height: 36,
+                display: "flex",
+                alignItems: "center",
+                gap: 9,
+                padding: "0 9px",
+                borderRadius: 7,
+                marginBottom: 4,
+                background: index === 0 ? colors.surface : "transparent",
+                border:
+                  index === 0
+                    ? `1px solid ${colors.border}`
+                    : "1px solid transparent",
+                fontSize: 12,
+                color: index === 0 ? colors.fg : colors.muted,
+              }}
+            >
+              <span
                 style={{
-                  height: 36,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 9,
-                  padding: "0 9px",
-                  borderRadius: 7,
-                  marginBottom: 4,
-                  background: index === 0 ? colors.surface : "transparent",
-                  border:
-                    index === 0
-                      ? `1px solid ${colors.border}`
-                      : "1px solid transparent",
-                  fontSize: 12,
-                  color: index === 0 ? colors.fg : colors.muted,
+                  width: 7,
+                  height: 7,
+                  borderRadius: 99,
+                  background: index === 0 ? colors.brand : colors.borderStrong,
                 }}
-              >
-                <span
-                  style={{
-                    width: 7,
-                    height: 7,
-                    borderRadius: 99,
-                    background: index === 0 ? colors.brand : colors.borderStrong,
-                  }}
-                />
-                {label}
-              </div>
-            ),
-          )}
+              />
+              {label}
+            </div>
+          ))}
         </aside>
         <main style={{ flex: 1, padding: 28 }}>{children}</main>
       </div>

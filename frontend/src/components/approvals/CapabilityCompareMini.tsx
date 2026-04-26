@@ -41,11 +41,11 @@ export function CapabilityCompareMini({
 
   return (
     <div className="flex gap-4 p-3 bg-black/[0.03] rounded-lg ring-1 ring-black/[0.08]">
-      <MiniBlock label="Configured" value={configured} />
+      <MiniBlock label="設定済み" value={configured} />
       <div className="w-px bg-black/[0.05] shrink-0" />
-      <MiniBlock label="Effective" value={effective} highlight={effectiveDiffers} />
+      <MiniBlock label="有効" value={effective} highlight={effectiveDiffers} />
       <div className="w-px bg-black/[0.05] shrink-0" />
-      <MiniBlock label="Observed" value={observed} />
+      <MiniBlock label="観測済み" value={observed} />
     </div>
   );
 }

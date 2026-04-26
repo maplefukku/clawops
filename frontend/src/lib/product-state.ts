@@ -4,6 +4,7 @@ import type {
   PMState,
 } from "@/lib/mock-pm-state";
 import { pmState } from "@/lib/mock-pm-state";
+import { agentDisplayName } from "@/lib/agents";
 
 type PMStateLike = Partial<PMState> | null | undefined;
 type ArrayKeys = {
@@ -239,8 +240,8 @@ function fromDomainRequirement(
     abstraction_level: requirement.abstraction_level,
     status: requirement.status,
     owner: ownerFromParticipant(state, requirement.owner_participant_id),
-    acceptance_signal: requirement.acceptance_signal ?? "Acceptance signal pending.",
-    verification_method: requirement.verification_method ?? "PM review pending.",
+    acceptance_signal: requirement.acceptance_signal ?? "受け入れシグナルは未設定です。",
+    verification_method: requirement.verification_method ?? "PMレビュー待ちです。",
   };
 }
 
@@ -394,8 +395,8 @@ function domainMissionBlocker(
     ref: blockedAssignment?.assignment_id ?? mission.mission_id,
     summary:
       owner === "founder"
-        ? "Founder-owned decision is blocking dependent work."
-        : "A PMOS assignment is blocked and needs replanning or unblock work.",
+        ? "創業者が持つ判断が依存作業を止めています。"
+        : "PMOSの割り当てが停止中です。再計画またはブロック解除が必要です。",
   };
 }
 
@@ -479,7 +480,7 @@ function synthesizeDomainMission(
   return {
     id: missionId,
     title: humanizeMissionId(missionId),
-    outcome: "PMOS task contracts are attached to this mission.",
+    outcome: "PMOSタスク契約がこのミッションに紐づいています。",
     priority: "p1",
     state: missionStateFromPlan(plan),
     blocker:
@@ -487,7 +488,7 @@ function synthesizeDomainMission(
         ? {
             type: "assignment",
             ref: firstAssignment.assignment_id,
-            summary: "A PMOS assignment is blocked and needs PM attention.",
+            summary: "PMOSの割り当てが停止中で、PMの対応が必要です。",
           }
         : undefined,
     owner: ownerFromParticipant(state, firstAssignment?.assignee_participant_id),
@@ -663,7 +664,7 @@ function deriveDomainAssignments(
       goalId: assignment?.goal_id ?? contract?.goal_id ?? goalId,
       missionId,
       missionTitle: mission?.title ?? humanizeMissionId(missionId),
-      taskTitle: contract?.title ?? assignment?.assignment_reason ?? "PMOS assignment",
+      taskTitle: contract?.title ?? assignment?.assignment_reason ?? "PMOS割り当て",
       owner,
       status,
       dueAt: assignment?.due_at ?? contract?.deadline_at ?? undefined,
@@ -676,20 +677,20 @@ function deriveDomainAssignments(
       blocker:
         status === "blocked" || status === "waiting_on_human"
           ? owner === "founder"
-            ? "Founder input is required before dependent work can continue."
-            : "Assignment is blocked and needs PM replanning."
+            ? "依存作業を続ける前に創業者の入力が必要です。"
+            : "割り当てが停止中で、PMによる再計画が必要です。"
           : undefined,
       reviewRequired: assignment?.review_required ?? contract?.review_required ?? false,
       pmNextAction:
         status === "waiting_on_human"
-          ? "Prepare the decision packet and keep dependent work parked."
+          ? "判断パケットを準備し、依存作業は待機させてください。"
           : status === "blocked"
-            ? "Replan or unblock dependencies before assigning more work."
+            ? "追加で割り当てる前に、依存関係を再計画またはブロック解除してください。"
             : status === "done"
-              ? "Attach evidence to the goal completion report."
+              ? "目標完了レポートに根拠を添付してください。"
               : status === "under_review"
-                ? "Complete the review gate before marking the work done."
-                : "Monitor checkpoint and request review if quality risk increases.",
+                ? "作業を完了扱いにする前にレビューゲートを完了してください。"
+                : "チェックポイントを監視し、品質リスクが上がる場合はレビューを依頼してください。",
     } satisfies ProductAssignment;
   });
 }
@@ -719,19 +720,19 @@ export function deriveAssignments(state: PMStateLike, goalId?: string | null): P
         nextCheckpointAt: mission.next_checkpoint_at,
         blocker:
           status === "blocked" || status === "waiting_on_human"
-            ? mission.blocker?.summary ?? "Dependent work is not ready."
+            ? mission.blocker?.summary ?? "依存作業の準備ができていません。"
             : undefined,
         reviewRequired:
           /review|QA|テスト|確認|レビュー|公開|リリース/i.test(step.title) ||
           step.owner === "clawops-qa",
         pmNextAction:
           status === "waiting_on_human"
-            ? "Prepare the decision packet and keep dependent work parked."
+            ? "判断パケットを準備し、依存作業は待機させてください。"
             : status === "blocked"
-              ? "Replan or unblock dependencies before assigning more work."
+              ? "追加で割り当てる前に、依存関係を再計画またはブロック解除してください。"
               : status === "done"
-                ? "Attach evidence to the goal completion report."
-                : "Monitor checkpoint and request review if quality risk increases.",
+                ? "目標完了レポートに根拠を添付してください。"
+                : "チェックポイントを監視し、品質リスクが上がる場合はレビューを依頼してください。",
       } satisfies ProductAssignment;
     }),
   );
@@ -829,9 +830,55 @@ export function statusTone(status: string): "success" | "warn" | "danger" | "run
   return "muted";
 }
 
+const PRODUCT_STATUS_LABEL: Record<string, string> = {
+  active: "進行中",
+  at_risk: "リスクあり",
+  blocked: "ブロック中",
+  completed: "完了",
+  paused: "一時停止",
+  running: "実行中",
+  in_progress: "進行中",
+  under_review: "レビュー中",
+  ready: "準備完了",
+  in_review: "レビュー中",
+  assigned: "割り当て済み",
+  submitted: "提出済み",
+  done: "完了",
+  accepted: "受理済み",
+  satisfied: "満たしています",
+  verified: "検証済み",
+  published: "公開済み",
+  pending: "保留中",
+  waiting: "待機中",
+  waiting_on_human: "人間待ち",
+  needs_refinement: "要精査",
+  needs_revision: "要修正",
+  planned: "計画済み",
+  draft: "下書き",
+  failed: "失敗",
+  cancelled: "キャンセル済み",
+  rejected: "却下",
+  revision_requested: "修正依頼",
+  awaiting_plan_approval: "計画承認待ち",
+  planning: "計画中",
+  approval_ready: "承認準備完了",
+  dispatch_preview: "ディスパッチプレビュー",
+  available: "対応可能",
+  offline: "オフライン",
+};
+
+export function statusLabel(status: string): string {
+  return PRODUCT_STATUS_LABEL[status] ?? status.replace(/_/g, " ");
+}
+
 export function ownerLabel(owner: string): string {
   const normalized = normalizeOwner(owner);
-  if (normalized === "founder") return "Human";
+  if (normalized === "founder") return "人間";
   if (normalized === "pm") return "PM";
+  if (normalized.startsWith("clawops-")) return agentDisplayName(normalized);
+  if (normalized === "dev") return "開発";
+  if (normalized === "writer") return "ライター";
+  if (normalized === "research") return "リサーチ";
+  if (normalized === "ops") return "運用";
   return normalized.replace(/^clawops-/, "");
 }

@@ -22,14 +22,64 @@ function boolTone(value: boolean) {
   return value ? "success" : "muted";
 }
 
-function boolLabel(value: boolean, trueLabel = "allowed", falseLabel = "blocked") {
+function boolLabel(value: boolean, trueLabel = "許可", falseLabel = "ブロック") {
   return value ? trueLabel : falseLabel;
+}
+
+const MODE_LABEL: Record<string, string> = {
+  inspector: "インスペクター",
+  operator: "運用者",
+  pm_agent: "PMエージェント",
+  system: "システム",
+};
+
+const RISK_TIER_LABEL: Record<string, string> = {
+  green: "緑",
+  yellow: "黄",
+  orange: "橙",
+  red: "赤",
+  black: "黒",
+};
+
+const CONFIDENCE_LABEL: Record<string, string> = {
+  exact: "正確",
+  derived: "導出",
+  inferred: "推定",
+  conflict: "競合",
+  unknown: "不明",
+};
+
+const POLICY_VALUE_LABEL: Record<string, string> = {
+  deny: "拒否",
+};
+
+function modeLabel(modeValue: string): string {
+  return MODE_LABEL[modeValue] ?? modeValue;
+}
+
+function riskTierLabel(tier: string): string {
+  return RISK_TIER_LABEL[tier] ?? tier;
+}
+
+function confidenceLabel(confidence: string): string {
+  return CONFIDENCE_LABEL[confidence] ?? confidence;
+}
+
+function policyValueLabel(value: string): string {
+  return MODE_LABEL[value] ?? POLICY_VALUE_LABEL[value] ?? value;
 }
 
 function outcomeTone(outcome: AuditLogRecord["outcome"]) {
   if (outcome === "allowed") return "success" as const;
   if (outcome === "redacted") return "warn" as const;
   return "danger" as const;
+}
+
+function outcomeLabel(outcome: AuditLogRecord["outcome"]): string {
+  if (outcome === "allowed") return "許可";
+  if (outcome === "redacted") return "秘匿済み";
+  if (outcome === "denied") return "拒否";
+  return "ブロック";
 }
 
 export default function GovernancePage() {
@@ -50,9 +100,8 @@ export default function GovernancePage() {
     <div>
       <PageHeader>
         <div>
-          <PageTitle>Governance</PageTitle>
-          <PageSubtitle>
-            Confidence gate, approval gate, redaction, audit log, and mode separation
+          <PageTitle>ガバナンス</PageTitle>
+          <PageSubtitle>信頼度ゲート、承認ゲート、秘匿化、監査ログ、モード分離
           </PageSubtitle>
         </div>
         <PageActions>
@@ -67,7 +116,7 @@ export default function GovernancePage() {
                     : "text-fg-muted hover:text-fg"
                 }`}
               >
-                {item}
+                {modeLabel(item)}
               </button>
             ))}
           </div>
@@ -77,8 +126,8 @@ export default function GovernancePage() {
       {isError ? (
         <EmptyState
           icon={AlertTriangle}
-          title="Governance policy unavailable"
-          description="Policy and audit endpoints did not return a valid response."
+          title="ガバナンスポリシーを取得できません"
+          description="ポリシーと監査エンドポイントが有効な応答を返しませんでした。"
         />
       ) : isLoading ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -92,28 +141,28 @@ export default function GovernancePage() {
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Confidence Gate</CardTitle>
-                  <CardDescription>High-risk approvals require strong evidence.</CardDescription>
+                  <CardTitle>信頼度ゲート</CardTitle>
+                  <CardDescription>高リスク承認には強い根拠が必要です。</CardDescription>
                 </div>
                 <Shield className="size-4 text-fg-subtle" />
               </CardHeader>
               <CardBody className="space-y-3 text-[12.5px] text-fg-muted">
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                  <span>High-risk tiers</span>
+                  <span>高リスク段階</span>
                   <span className="break-all font-mono text-fg sm:text-right">
-                    {policy.data.high_risk_tiers.join(", ")}
+                    {policy.data.high_risk_tiers.map(riskTierLabel).join(", ")}
                   </span>
                 </div>
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                  <span>Required confidence</span>
+                  <span>必要な信頼度</span>
                   <span className="break-all font-mono text-fg sm:text-right">
-                    {policy.data.confidence_gate.high_risk_requires.join(", ")}
+                    {policy.data.confidence_gate.high_risk_requires.map(confidenceLabel).join(", ")}
                   </span>
                 </div>
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                  <span>Blocks</span>
+                  <span>ブロック</span>
                   <span className="break-all font-mono text-fg sm:text-right">
-                    {policy.data.confidence_gate.blocks.join(", ")}
+                    {policy.data.confidence_gate.blocks.map(confidenceLabel).join(", ")}
                   </span>
                 </div>
               </CardBody>
@@ -122,26 +171,26 @@ export default function GovernancePage() {
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Approval Gate</CardTitle>
-                  <CardDescription>Only Operator mode can mutate approval state.</CardDescription>
+                  <CardTitle>承認ゲート</CardTitle>
+                  <CardDescription>承認状態を変更できるのは運用者モードだけです。</CardDescription>
                 </div>
                 <LockKeyhole className="size-4 text-fg-subtle" />
               </CardHeader>
               <CardBody className="space-y-3 text-[12.5px] text-fg-muted">
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                  <span>Operator required</span>
+                  <span>運用者が必要</span>
                   <StatusPill tone={boolTone(policy.data.approval_gate.operator_required)} dot={false}>
-                    {boolLabel(policy.data.approval_gate.operator_required, "required", "missing")}
+                    {boolLabel(policy.data.approval_gate.operator_required, "必須", "未設定")}
                   </StatusPill>
                 </div>
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                  <span>PM high-risk approval</span>
+                  <span>PMの高リスク承認</span>
                   <StatusPill tone={boolTone(policy.data.approval_gate.pm_agent_may_approve_high_risk)} dot={false}>
                     {boolLabel(policy.data.approval_gate.pm_agent_may_approve_high_risk)}
                   </StatusPill>
                 </div>
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                  <span>Policy changes in app</span>
+                  <span>アプリ内ポリシー変更</span>
                   <StatusPill tone={boolTone(policy.data.approval_gate.policy_changes_allowed_in_app)} dot={false}>
                     {boolLabel(policy.data.approval_gate.policy_changes_allowed_in_app)}
                   </StatusPill>
@@ -152,26 +201,26 @@ export default function GovernancePage() {
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Raw Evidence</CardTitle>
-                  <CardDescription>Raw payload access is default-deny.</CardDescription>
+                  <CardTitle>生の根拠</CardTitle>
+                  <CardDescription>生ペイロードへのアクセスは既定で拒否されます。</CardDescription>
                 </div>
                 <FileKey className="size-4 text-fg-subtle" />
               </CardHeader>
               <CardBody className="space-y-3 text-[12.5px] text-fg-muted">
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                  <span>Redaction</span>
+                  <span>秘匿化</span>
                   <StatusPill tone={boolTone(policy.data.redaction.enforced)} dot={false}>
-                    enforced
+                    {boolLabel(policy.data.redaction.enforced, "適用中", "未適用")}
                   </StatusPill>
                 </div>
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                  <span>Raw default</span>
-                  <span className="break-all font-mono text-fg sm:text-right">{policy.data.redaction.raw_default}</span>
+                  <span>生データの既定</span>
+                  <span className="break-all font-mono text-fg sm:text-right">{policyValueLabel(policy.data.redaction.raw_default)}</span>
                 </div>
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                  <span>Raw modes</span>
+                  <span>生データモード</span>
                   <span className="break-all font-mono text-fg sm:text-right">
-                    {policy.data.redaction.raw_allowed_modes.join(", ")}
+                    {policy.data.redaction.raw_allowed_modes.map(modeLabel).join(", ")}
                   </span>
                 </div>
               </CardBody>
@@ -181,9 +230,8 @@ export default function GovernancePage() {
           <Card className="mb-6">
             <CardHeader>
               <div>
-                <CardTitle>Mode Capabilities</CardTitle>
-                <CardDescription>
-                  PM may recommend, draft, and delegate low-risk work. It cannot approve high-risk actions, change policy, or expose raw evidence.
+                <CardTitle>モード別権限</CardTitle>
+                <CardDescription>PMは低リスク作業の推奨、ドラフト、委任ができます。高リスク操作の承認、ポリシー変更、生の根拠公開はできません。
                 </CardDescription>
               </div>
               <ListChecks className="size-4 text-fg-subtle" />
@@ -192,20 +240,20 @@ export default function GovernancePage() {
               <table className="w-full min-w-[760px] text-[12px]">
                 <thead>
                   <tr className="border-b border-black/[0.08] text-left text-[10.5px] uppercase tracking-wider text-fg-subtle">
-                    <th className="py-2 pr-3 font-medium">Mode</th>
-                    <th className="py-2 pr-3 font-medium">Recommend</th>
-                    <th className="py-2 pr-3 font-medium">Draft</th>
-                    <th className="py-2 pr-3 font-medium">Delegate low risk</th>
-                    <th className="py-2 pr-3 font-medium">Decide approvals</th>
-                    <th className="py-2 pr-3 font-medium">Approve high risk</th>
-                    <th className="py-2 pr-3 font-medium">Change policy</th>
-                    <th className="py-2 pr-3 font-medium">Raw evidence</th>
+                    <th className="py-2 pr-3 font-medium">モード</th>
+                    <th className="py-2 pr-3 font-medium">推奨</th>
+                    <th className="py-2 pr-3 font-medium">ドラフト</th>
+                    <th className="py-2 pr-3 font-medium">低リスクを委任</th>
+                    <th className="py-2 pr-3 font-medium">承認を判断</th>
+                    <th className="py-2 pr-3 font-medium">高リスクを承認</th>
+                    <th className="py-2 pr-3 font-medium">ポリシー変更</th>
+                    <th className="py-2 pr-3 font-medium">生の根拠</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-black/[0.06]">
                   {policy.data.mode_capabilities.map((row) => (
                     <tr key={row.mode}>
-                      <td className="py-2.5 pr-3 font-mono text-fg">{row.mode}</td>
+                      <td className="py-2.5 pr-3 font-mono text-fg">{modeLabel(row.mode)}</td>
                       <td className="py-2.5 pr-3"><StatusPill tone={boolTone(row.can_recommend)} dot={false}>{boolLabel(row.can_recommend)}</StatusPill></td>
                       <td className="py-2.5 pr-3"><StatusPill tone={boolTone(row.can_draft)} dot={false}>{boolLabel(row.can_draft)}</StatusPill></td>
                       <td className="py-2.5 pr-3"><StatusPill tone={boolTone(row.can_delegate_low_risk)} dot={false}>{boolLabel(row.can_delegate_low_risk)}</StatusPill></td>
@@ -223,9 +271,8 @@ export default function GovernancePage() {
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>Audit Log</CardTitle>
-                <CardDescription>
-                  Append-only audit trail. {policy.data.audit.records_count} records, {policy.data.audit.denied_count} denied or blocked.
+                <CardTitle>監査ログ</CardTitle>
+                <CardDescription>追記専用の監査証跡。 {policy.data.audit.records_count}件、 {policy.data.audit.denied_count}拒否またはブロック。
                 </CardDescription>
               </div>
             </CardHeader>
@@ -236,7 +283,7 @@ export default function GovernancePage() {
                   className="surface-2 hairline flex flex-col gap-2.5 rounded-md px-3 py-2.5 sm:flex-row sm:items-start sm:gap-3"
                 >
                   <StatusPill tone={outcomeTone(entry.outcome)} dot={false}>
-                    {entry.outcome}
+                    {outcomeLabel(entry.outcome)}
                   </StatusPill>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -251,7 +298,7 @@ export default function GovernancePage() {
                   </div>
                   <div className="shrink-0 sm:text-right">
                     <p className="font-mono text-[11px] text-fg-subtle">
-                      {entry.actor_mode}
+                      {modeLabel(entry.actor_mode)}
                     </p>
                     <p className="text-[11px] text-fg-subtle">
                       {formatRelativeTime(entry.occurred_at)}

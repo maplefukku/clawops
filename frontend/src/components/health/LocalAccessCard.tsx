@@ -32,9 +32,28 @@ import type {
 type DataMode = "mock" | "live" | "fallback";
 
 const DATA_MODE_DETAILS: Record<DataMode, string> = {
-  mock: "Vercel/public demo data. No OpenClaw runtime required.",
-  live: "Local OpenClaw read-only data for Agents, Runs, Health, and Sync.",
-  fallback: "Mock PM OS state while the live source is unavailable.",
+  mock: "Vercel / 公開デモデータ。OpenClawランタイムは不要です。",
+  live: "エージェント、実行、ヘルス、同期はローカルOpenClawの読み取り専用データです。",
+  fallback: "ライブソースを利用できないため、モックのPM OS状態を表示しています。",
+};
+
+const DATA_MODE_LABEL: Record<DataMode, string> = {
+  mock: "モック",
+  live: "ライブ",
+  fallback: "フォールバック",
+};
+
+const RUNTIME_MODE_LABEL: Record<LocalAccessRuntimeMode, string> = {
+  local: "ローカル",
+  tailnet: "Tailnet",
+  lan: "LAN",
+  unknown: "不明",
+};
+
+const CHECK_STATUS_LABEL: Record<LocalAccessCheckStatus, string> = {
+  ok: "正常",
+  warn: "注意",
+  error: "エラー",
 };
 
 function normalizeDataMode(
@@ -90,7 +109,7 @@ function UrlRows({
   if (urls.length === 0) {
     return (
       <p className="text-[12px] text-fg-muted">
-        No remote URL yet. Run <code className="font-mono">pnpm dev:tailnet</code>.
+        リモートURLはまだありません。<code className="font-mono">pnpm dev:tailnet</code> を実行してください。
       </p>
     );
   }
@@ -110,11 +129,11 @@ function UrlRows({
             variant="ghost"
             size="sm"
             onClick={() => onCopy(item.url)}
-            title={`Copy ${item.label}`}
+            title={`${item.label}をコピー`}
             className="justify-self-start sm:justify-self-end"
           >
             <Copy size={13} />
-            {copiedUrl === item.url ? "Copied" : "Copy"}
+            {copiedUrl === item.url ? "コピー済み" : "コピー"}
           </Button>
         </div>
       ))}
@@ -145,24 +164,22 @@ function DataModePanel({
   return (
     <div className="rounded-md border border-black/[0.08] bg-black/[0.02] px-3 py-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] uppercase text-fg-subtle">Data mode</span>
+        <span className="text-[11px] uppercase text-fg-subtle">データモード</span>
         {modes.map((item) => (
           <StatusPill
             key={item}
             tone={!isLoading && item === mode ? dataModeTone(item) : "muted"}
             dot={!isLoading && item === mode}
-            className="capitalize"
           >
-            {item}
+            {DATA_MODE_LABEL[item]}
           </StatusPill>
         ))}
       </div>
-      <p className="mt-2 text-[12px] leading-5 text-fg-muted">
-        Current: {isLoading ? "checking data source..." : DATA_MODE_DETAILS[mode]}
+      <p className="mt-2 text-[12px] leading-5 text-fg-muted">現在: {isLoading ? "データソースを確認中..." : DATA_MODE_DETAILS[mode]}
       </p>
       <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-fg-subtle">
-        <span>Live scope: Agents, Runs, Health, Sync</span>
-        <span>PM planning / Goal / Inbox: mock PM OS state</span>
+        <span>ライブ対象: エージェント、実行、ヘルス、同期</span>
+        <span>PM計画 / 目標 / 受信箱: モックPM OS状態</span>
       </div>
     </div>
   );
@@ -193,19 +210,18 @@ export function LocalAccessCard() {
     <Card className="mb-6">
       <CardHeader>
         <div>
-          <CardTitle>Local Access</CardTitle>
-          <CardDescription>
-            Tailnet setup for opening this local UI from another device.
+          <CardTitle>ローカルアクセス</CardTitle>
+          <CardDescription>このローカルUIを別デバイスから開くためのTailnet設定。
           </CardDescription>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {data ? (
             <>
               <StatusPill tone={modeTone(data.mode)} dot>
-                {data.mode}
+	                {RUNTIME_MODE_LABEL[data.mode]}
               </StatusPill>
               <StatusPill tone={data.tailscale.running ? "success" : "warn"} dot>
-                Tailscale {data.tailscale.running ? "running" : "offline"}
+                Tailscale {data.tailscale.running ? "実行中" : "オフライン"}
               </StatusPill>
             </>
           ) : null}
@@ -214,10 +230,9 @@ export function LocalAccessCard() {
             size="sm"
             onClick={() => refetch()}
             loading={isFetching}
-            title="Refresh local access status"
+            title="ローカルアクセス状態を更新"
           >
-            <RefreshCw size={13} />
-            Refresh
+            <RefreshCw size={13} />更新
           </Button>
         </div>
       </CardHeader>
@@ -248,9 +263,9 @@ export function LocalAccessCard() {
               <div className="min-w-0 space-y-4">
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
-                    <p className="text-[11px] uppercase text-fg-subtle">Bind</p>
+                    <p className="text-[11px] uppercase text-fg-subtle">バインド</p>
                     <p className="mt-1 min-w-0 break-all font-mono text-[13px] text-fg">
-                      {data.bindHost ?? "unknown"}:{data.port}
+	                      {data.bindHost ?? "不明"}:{data.port}
                     </p>
                   </div>
                   <div>
@@ -273,8 +288,8 @@ export function LocalAccessCard() {
                   <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-800">
                     <Clipboard size={14} className="mt-0.5 shrink-0" />
                     <span>
-                      Tailnet config was written. Restart with{" "}
-                      <code className="font-mono">pnpm dev:tailnet</code>.
+                      Tailnet設定を書き込みました。次で再起動してください{" "}
+                      <code className="font-mono">pnpm dev:tailnet</code>。
                     </span>
                   </div>
                 ) : null}
@@ -304,7 +319,7 @@ export function LocalAccessCard() {
                             {check.title}
                           </span>
                           <StatusPill tone={checkTone(check.status)} dot={false}>
-                            {check.status}
+	                            {CHECK_STATUS_LABEL[check.status]}
                           </StatusPill>
                         </div>
                         <p className="mt-1 text-[11px] leading-4 text-fg-muted">
@@ -317,11 +332,10 @@ export function LocalAccessCard() {
 
                 <div className="space-y-2 rounded-md border border-black/[0.08] px-3 py-3">
                   <div className="flex items-center gap-2 text-[12px] font-medium text-fg">
-                    <Terminal size={14} />
-                    Terminal
+                    <Terminal size={14} />ターミナル
                   </div>
                   <CommandRow label="Tailnet" command={data.commands.tailnet} />
-                  <CommandRow label="Doctor" command={data.commands.doctor} />
+                  <CommandRow label="診断" command={data.commands.doctor} />
                 </div>
 
                 {data.canConfigure ? (
@@ -332,12 +346,10 @@ export function LocalAccessCard() {
                     loading={configure.isPending}
                     className="w-full"
                   >
-                    <Wifi size={13} />
-                    Prepare tailnet
+                    <Wifi size={13} />Tailnetを準備
                   </Button>
                 ) : (
-                  <p className="text-[11px] leading-4 text-fg-subtle">
-                    Configuration writes are only available from localhost in development.
+                  <p className="text-[11px] leading-4 text-fg-subtle">設定の書き込みは開発中のlocalhostからのみ利用できます。
                   </p>
                 )}
               </div>

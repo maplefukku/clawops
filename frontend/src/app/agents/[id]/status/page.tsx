@@ -11,6 +11,7 @@ import {
   deriveAssignments,
   getAgents,
   ownerLabel,
+  statusLabel,
   statusTone,
 } from "@/lib/product-state";
 
@@ -21,6 +22,19 @@ const AVAILABILITY_TONE = {
   waiting: "warn",
   offline: "danger",
 } as const;
+
+const LOAD_LABEL: Record<string, string> = {
+  idle: "待機中",
+  low: "低",
+  medium: "中",
+  high: "高",
+  busy: "稼働中",
+  overloaded: "過負荷",
+};
+
+function loadLabel(loadValue: string): string {
+  return LOAD_LABEL[loadValue] ?? loadValue;
+}
 
 export default function AgentStatusPage() {
   const params = useParams<{ id: string }>();
@@ -33,9 +47,8 @@ export default function AgentStatusPage() {
     return (
       <div className="mx-auto w-full max-w-2xl">
         <div className="surface-2 rounded-lg p-5 ring-1 ring-black/[0.08]">
-          <h1 className="text-[18px] font-semibold text-fg">Agent not found</h1>
-          <Link href="/agents" className="mt-4 inline-flex text-[13px] text-fg-muted hover:text-fg">
-            Back to agents
+          <h1 className="text-[18px] font-semibold text-fg">エージェントが見つかりません</h1>
+          <Link href="/agents" className="mt-4 inline-flex text-[13px] text-fg-muted hover:text-fg">エージェント一覧へ戻る
           </Link>
         </div>
       </div>
@@ -53,35 +66,33 @@ export default function AgentStatusPage() {
           href="/agents"
           className="inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium text-fg-muted hover:bg-black/[0.04] hover:text-fg"
         >
-          <ArrowLeft size={14} aria-hidden />
-          Agents
+          <ArrowLeft size={14} aria-hidden />エージェント
         </Link>
       </PageHeader>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
         <section className="surface-2 rounded-lg p-4 ring-1 ring-black/[0.08]">
-          <h2 className="mb-3 text-[15px] font-semibold text-fg">Operating status</h2>
+          <h2 className="mb-3 text-[15px] font-semibold text-fg">稼働ステータス</h2>
           <div className="space-y-3 text-[13px]">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-fg-subtle">Availability</span>
-              <StatusPill tone={AVAILABILITY_TONE[agent.availability]}>{agent.availability}</StatusPill>
+              <span className="text-fg-subtle">稼働可否</span>
+              <StatusPill tone={AVAILABILITY_TONE[agent.availability]}>{statusLabel(agent.availability)}</StatusPill>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-fg-subtle">Current load</span>
-              <span className="font-medium text-fg">{agent.load}</span>
+              <span className="text-fg-subtle">現在の負荷</span>
+              <span className="font-medium text-fg">{loadLabel(agent.load)}</span>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-fg-subtle">Active assignments</span>
+              <span className="text-fg-subtle">進行中の割り当て</span>
               <span className="font-medium text-fg">{load[agent.id] ?? 0}</span>
             </div>
           </div>
         </section>
 
         <section className="surface-2 rounded-lg p-4 ring-1 ring-black/[0.08]">
-          <h2 className="text-[15px] font-semibold text-fg">Assigned work</h2>
+          <h2 className="text-[15px] font-semibold text-fg">割り当て済み作業</h2>
           {assignments.length === 0 ? (
-            <p className="mt-2 text-[13px] text-fg-muted">
-              PM has no active task contracts assigned to {agent.name}.
+            <p className="mt-2 text-[13px] text-fg-muted">PMは{agent.name}に進行中のタスク契約を割り当てていません。
             </p>
           ) : (
             <div className="mt-3 divide-y divide-black/[0.07]">
@@ -98,7 +109,7 @@ export default function AgentStatusPage() {
                     </p>
                   </div>
                   <StatusPill tone={statusTone(assignment.status)} dot={false}>
-                    {assignment.status.replace(/_/g, " ")}
+                    {statusLabel(assignment.status)}
                   </StatusPill>
                 </Link>
               ))}

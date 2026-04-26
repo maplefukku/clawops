@@ -14,7 +14,7 @@ export function PlaceholderPanel({ title, description }: PlaceholderPanelProps) 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <CardTitle>{title}</CardTitle>
-            <StatusPill tone="muted" dot={false}>Soon</StatusPill>
+            <StatusPill tone="muted" dot={false}>近日対応</StatusPill>
           </div>
           {description && (
             <CardDescription>{description}</CardDescription>
@@ -23,8 +23,8 @@ export function PlaceholderPanel({ title, description }: PlaceholderPanelProps) 
       </CardHeader>
       <CardBody>
         <EmptyState
-          title="Coming soon"
-          description={`${title} panel is not yet implemented.`}
+          title="近日対応"
+          description={`${title}パネルはまだ実装されていません。`}
         />
       </CardBody>
     </Card>

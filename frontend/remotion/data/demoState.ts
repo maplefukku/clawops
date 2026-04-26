@@ -13,8 +13,8 @@ export const contextPack = [
   "制約条件",
   "承認ゲート",
   "直近の判断",
-  "関連Evidence",
-  "Agent能力",
+  "関連証跡",
+  "エージェント能力",
 ];
 
 export const runtimeSteps = [
@@ -28,35 +28,71 @@ export const runtimeSteps = [
   "再計画",
 ];
 
+export const agentDisplayNames: Record<string, string> = {
+  Research: "調査",
+  Writer: "ライター",
+  Dev: "開発",
+  QA: "QA",
+  Ops: "運用",
+};
+
+export const statusLabels: Record<string, string> = {
+  accepted: "受理済み",
+  waiting: "待機中",
+  blocked: "停止中",
+  ready: "準備済み",
+  running: "進行中",
+  review: "レビュー中",
+};
+
+export const permissionLabels: Record<string, string> = {
+  "Research task": "調査タスク",
+  "Local draft": "ローカル下書き",
+  "Production deploy": "本番デプロイ",
+  "QA check": "QAチェック",
+  "External send": "外部送信",
+};
+
+export const gateLabels: Record<string, string> = {
+  allowed: "通過",
+  "approval required": "承認が必要",
+};
+
+export const agentLabel = (name: string) => agentDisplayNames[name] ?? name;
+export const statusLabel = (status: string) => statusLabels[status] ?? status;
+export const permissionLabel = (permission: string) =>
+  permissionLabels[permission] ?? permission;
+export const gateLabel = (gate: string) => gateLabels[gate] ?? gate;
+
 export const planningNodes = [
   {
-    type: "Requirement",
+    type: "要件",
     title: "有料ベータ公開の品質条件",
     meta: "料金、請求、QA、ロールアウト",
     tone: "info" as StatusTone,
   },
   {
-    type: "Mission",
+    type: "ミッション",
     title: "有料ベータを公開する",
-    meta: "Owner: PM agent",
+    meta: "担当: PMエージェント",
     tone: "running" as StatusTone,
   },
   {
-    type: "Task Contract",
+    type: "タスク契約",
     title: "料金案を比較する",
-    meta: "Evidence required",
+    meta: "証跡が必要",
     tone: "success" as StatusTone,
   },
   {
-    type: "Assignment",
+    type: "担当作業",
     title: "Stripe Checkoutを接続",
-    meta: "Dev agent + tool boundary",
+    meta: "開発エージェント + ツール境界",
     tone: "running" as StatusTone,
   },
   {
-    type: "Review Contract",
+    type: "レビュー契約",
     title: "公開前QA承認",
-    meta: "Human gate preserved",
+    meta: "人間承認を保持",
     tone: "warn" as StatusTone,
   },
 ];
@@ -82,7 +118,7 @@ export const agents = [
   },
   {
     name: "Dev",
-    role: "Stripe checkout",
+    role: "Stripe Checkout",
     task: "Stripe Checkoutを接続",
     status: "blocked",
     tone: "danger" as StatusTone,
@@ -118,28 +154,28 @@ export const workItems = [
     tone: "success" as StatusTone,
   },
   {
-    title: "Writerは料金判断待ち",
+    title: "ライターは料金判断待ち",
     detail: "方向性が決まると文案作成へ",
     before: "blocked",
     after: "running",
     tone: "running" as StatusTone,
   },
   {
-    title: "DevはStripe準備中",
-    detail: "Checkout経路は準備済み、公開は承認待ち",
+    title: "開発はStripe準備中",
+    detail: "チェックアウト経路は準備済み、公開は承認待ち",
     before: "blocked",
     after: "running",
     tone: "running" as StatusTone,
   },
   {
-    title: "QAはCheckout待ち",
+    title: "QAはチェックアウト待ち",
     detail: "スモークテストを待機",
     before: "waiting",
     after: "running",
     tone: "running" as StatusTone,
   },
   {
-    title: "Opsは公開準備済み",
+    title: "運用は公開準備済み",
     detail: "ロールバック手順を作成済み",
     before: "ready",
     after: "review",
@@ -149,36 +185,36 @@ export const workItems = [
 
 export const approval = {
   title: "料金方針を承認",
-  blocks: "Writer, Dev, QA",
+  blocks: "ライター、開発、QA",
   risk: "medium",
   confidence: "derived",
-  recommendation: "$0 trial / $49 starter / $149 team",
+  recommendation: "$0トライアル / $49スターター / $149チーム",
   gate: "pricing_direction",
 };
 
 export const guardrailTrace = [
-  { label: "Policy checked", value: "公開料金に影響", tone: "info" as StatusTone },
-  { label: "Blast radius", value: "medium", tone: "warn" as StatusTone },
-  { label: "Decision owner", value: "founder", tone: "neutral" as StatusTone },
-  { label: "Result", value: "human approval required", tone: "danger" as StatusTone },
+  { label: "ポリシー確認", value: "公開料金に影響", tone: "info" as StatusTone },
+  { label: "影響範囲", value: "中", tone: "warn" as StatusTone },
+  { label: "判断者", value: "創業者", tone: "neutral" as StatusTone },
+  { label: "結果", value: "人間承認が必要", tone: "danger" as StatusTone },
 ];
 
 export const evidence = [
   "競合料金調査",
   "QA料金監査",
-  "Founder成功条件",
-  "confidence: derived",
-  "approval gate: pricing_direction",
+  "創業者の成功条件",
+  "信頼度: 根拠あり",
+  "承認ゲート: pricing_direction",
 ];
 
 export const memoryNodes = [
-  { id: "goal", label: "Goal", x: 28, y: 28 },
-  { id: "req", label: "Requirement", x: 178, y: 64 },
-  { id: "mission", label: "Mission", x: 328, y: 36 },
+  { id: "goal", label: "ゴール", x: 28, y: 28 },
+  { id: "req", label: "要件", x: 178, y: 64 },
+  { id: "mission", label: "ミッション", x: 328, y: 36 },
   { id: "decision", label: "料金判断", x: 84, y: 174 },
-  { id: "evidence", label: "Evidence", x: 272, y: 196 },
-  { id: "writer", label: "Writer解除", x: 430, y: 146 },
-  { id: "qa", label: "QAはCheckout待ち", x: 454, y: 264 },
+  { id: "evidence", label: "証跡", x: 272, y: 196 },
+  { id: "writer", label: "ライター解除", x: 430, y: 146 },
+  { id: "qa", label: "QAはチェックアウト待ち", x: 454, y: 264 },
 ];
 
 export const memoryEdges: Array<[string, string]> = [
@@ -191,9 +227,9 @@ export const memoryEdges: Array<[string, string]> = [
 ];
 
 export const qualityMetrics = [
-  { label: "Escalation coverage", value: 100 },
-  { label: "Task contract completeness", value: 94 },
-  { label: "Human attention saved", value: 72 },
-  { label: "Review gate coverage", value: 91 },
-  { label: "Missed approval", value: 0, invert: true },
+  { label: "エスカレーション網羅率", value: 100 },
+  { label: "タスク契約の完全性", value: 94 },
+  { label: "人間の注意削減", value: 72 },
+  { label: "レビューゲート網羅率", value: 91 },
+  { label: "承認漏れ", value: 0, invert: true },
 ];

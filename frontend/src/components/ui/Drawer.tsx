@@ -104,7 +104,7 @@ export function DrawerHeader({
             "transition-colors duration-[180ms] ease-out",
             "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)]",
           )}
-          aria-label="Close"
+          aria-label="閉じる"
         >
           <X size={15} />
         </button>

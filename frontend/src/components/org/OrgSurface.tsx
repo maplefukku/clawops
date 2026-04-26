@@ -33,12 +33,12 @@ import type { RiskTier } from "@/types/enums";
 type OrgView = "overview" | "health" | "delegation";
 
 const HEALTH_LABEL: Record<OrgHealthState, string> = {
-  healthy: "Healthy",
-  strained: "Strained",
-  overloaded: "Overloaded",
-  fragmented: "Fragmented",
-  unsafe: "Unsafe",
-  stalled: "Stalled",
+  healthy: "正常",
+  strained: "負荷高め",
+  overloaded: "過負荷",
+  fragmented: "分断",
+  unsafe: "安全でない",
+  stalled: "停滞",
 };
 
 const HEALTH_TONE: Record<OrgHealthState, StatusTone> = {
@@ -101,7 +101,7 @@ const APPROVAL_TONE: Record<SubPMProposal["approval_state"], StatusTone> = {
 const APPROVAL_LABEL: Record<SubPMProposal["approval_state"], string> = {
   requires_human_approval: "人間承認が必要",
   approved: "承認済み",
-  within_envelope: "Envelope内",
+  within_envelope: "承認範囲内",
 };
 
 const AUTHORITY_LABEL: Record<OMDecision["authority_change"], string> = {
@@ -142,8 +142,7 @@ function EvidenceRefs({ refs }: { refs: string[] }) {
       <Link
         href="/advanced/runs"
         className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--color-brand-fg)] hover:bg-black/[0.04]"
-      >
-        Advanced <ArrowRight size={11} aria-hidden />
+      >詳細 <ArrowRight size={11} aria-hidden />
       </Link>
     </div>
   );
@@ -183,10 +182,10 @@ function SectionHeader({
 function OrgTabs({ view }: { view: OrgView }) {
   const items = [
     { href: "/org", label: "判断", value: "overview", icon: Network },
-    { href: "/org/health", label: "Health", value: "health", icon: BarChart3 },
+    { href: "/org/health", label: "ヘルス", value: "health", icon: BarChart3 },
     {
       href: "/org/delegation",
-      label: "Delegation",
+      label: "委任",
       value: "delegation",
       icon: GitBranch,
     },
@@ -228,11 +227,10 @@ function Hero({ view }: { view: OrgView }) {
               {HEALTH_LABEL[org.health_state]}
             </StatusPill>
             <span className="text-[11px] text-fg-subtle">
-              OM snapshot · <RelativeTime iso={org.generated_at} fallback="今" />
+              OMスナップショット · <RelativeTime iso={org.generated_at} fallback="今" />
             </span>
           </div>
-          <h1 className="text-[21px] font-semibold leading-tight text-fg sm:text-[23px]">
-            Organization Intelligence
+          <h1 className="text-[21px] font-semibold leading-tight text-fg sm:text-[23px]">組織インテリジェンス
           </h1>
           <p className="mt-2 text-[13px] leading-relaxed text-fg-muted">
             {org.summary}
@@ -285,8 +283,7 @@ function SignalCard({ signal }: { signal: OrgHealthSignal }) {
         {signal.summary}
       </p>
       <div className="mt-3 rounded-md border border-black/[0.08] bg-black/[0.025] px-3 py-2">
-        <p className="text-[11px] font-medium uppercase tracking-wider text-fg-subtle">
-          OM recommendation
+        <p className="text-[11px] font-medium uppercase tracking-wider text-fg-subtle">OM推奨
         </p>
         <p className="mt-1 text-[12.5px] leading-relaxed text-fg-muted">
           {signal.om_recommendation}
@@ -306,8 +303,8 @@ function HealthSignals({ compact = false }: { compact?: boolean }) {
   return (
     <section>
       <SectionHeader
-        title="Organization health"
-        subtitle="Assignment flow、review bottleneck、human interruption、agent load、ownership clarityをまとめて見ます。"
+        title="組織ヘルス"
+        subtitle="割り当ての流れ、レビューの詰まり、人間への割り込み、エージェント負荷、責任範囲の明確さをまとめて見ます。"
         href={compact ? "/org/health" : undefined}
       />
       <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
@@ -325,7 +322,7 @@ function LoadDistribution() {
   return (
     <section>
       <SectionHeader
-        title="Agent load distribution"
+        title="エージェント負荷分布"
         subtitle="空いている/詰まっている人を競わせず、PMが再配分すべき流れと責任の曖昧さだけを見ます。"
       />
       <div className="overflow-hidden rounded-lg border border-black/[0.08]">
@@ -345,9 +342,9 @@ function LoadDistribution() {
               </div>
               <div className="min-w-0">
                 <div className="mb-2 flex flex-wrap items-center gap-2 text-[12px] text-fg-muted">
-                  <span>{agent.active_assignments} active</span>
-                  <span>{agent.review_queue} review</span>
-                  <span>limit {agent.max_parallel_assignments}</span>
+                  <span>稼働中 {agent.active_assignments}件</span>
+                  <span>レビュー {agent.review_queue}件</span>
+                  <span>上限 {agent.max_parallel_assignments}件</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-black/[0.05]">
                   <div
@@ -418,10 +415,10 @@ function CandidateCard({ candidate }: { candidate: PromotionCandidate }) {
         {candidate.scope}
       </p>
       <div className="space-y-2.5">
-        <MetricBar label="First-pass review" value={candidate.first_pass_review_rate} />
-        <MetricBar label="Deadline hit" value={candidate.deadline_hit_rate} />
-        <MetricBar label="Evidence quality" value={candidate.evidence_quality} />
-        <MetricBar label="Human override" value={candidate.human_override_rate} inverse />
+        <MetricBar label="初回レビュー" value={candidate.first_pass_review_rate} />
+        <MetricBar label="期限達成" value={candidate.deadline_hit_rate} />
+        <MetricBar label="根拠品質" value={candidate.evidence_quality} />
+        <MetricBar label="人間による上書き" value={candidate.human_override_rate} inverse />
       </div>
       <p className="mt-3 text-[12.5px] leading-relaxed text-fg-muted">
         {candidate.pm_recommendation}
@@ -442,7 +439,7 @@ function PromotionCandidates({ compact = false }: { compact?: boolean }) {
   return (
     <section>
       <SectionHeader
-        title="Delegation readiness"
+        title="委任準備"
         subtitle="候補は順位ではありません。限定委譲に耐える証跡がある領域だけを表示します。"
         href={compact ? "/org/delegation" : undefined}
       />
@@ -474,8 +471,7 @@ function ProposalCard({ proposal, compact = false }: { proposal: SubPMProposal; 
           <h3 className="text-[15px] font-semibold leading-snug text-fg">
             {proposal.title}
           </h3>
-          <p className="mt-1 text-[12px] text-fg-subtle">
-            Candidate: {proposal.candidate_name}
+          <p className="mt-1 text-[12px] text-fg-subtle">候補: {proposal.candidate_name}
           </p>
         </div>
         {gated ? (
@@ -485,7 +481,7 @@ function ProposalCard({ proposal, compact = false }: { proposal: SubPMProposal; 
             className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md border border-amber-400/20 bg-amber-400/10 px-3 text-[12px] font-medium text-amber-700 disabled:cursor-not-allowed"
           >
             <LockKeyhole size={13} aria-hidden />
-            Inbox承認が必要
+            受信箱での承認が必要
           </button>
         ) : (
           <span className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md border border-blue-400/20 bg-blue-400/10 px-3 text-[12px] font-medium text-blue-200">
@@ -498,8 +494,7 @@ function ProposalCard({ proposal, compact = false }: { proposal: SubPMProposal; 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,320px)]">
         <div className="space-y-4">
           <div>
-            <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-fg-subtle">
-              Why now
+            <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-fg-subtle">今やる理由
             </p>
             <ul className="space-y-1.5">
               {proposal.why_now.map((reason) => (
@@ -514,8 +509,7 @@ function ProposalCard({ proposal, compact = false }: { proposal: SubPMProposal; 
             </ul>
           </div>
           <div>
-            <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-fg-subtle">
-              Scope
+            <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-fg-subtle">範囲
             </p>
             <p className="text-[12.5px] leading-relaxed text-fg-muted">
               {proposal.scope}
@@ -523,8 +517,7 @@ function ProposalCard({ proposal, compact = false }: { proposal: SubPMProposal; 
           </div>
           {!compact ? (
             <div>
-              <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-fg-subtle">
-                Responsibility boundary
+              <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-fg-subtle">責任境界
               </p>
               <ul className="space-y-1.5">
                 {proposal.responsibility_boundary.map((boundary) => (
@@ -543,8 +536,7 @@ function ProposalCard({ proposal, compact = false }: { proposal: SubPMProposal; 
 
         <div className="space-y-3 rounded-lg border border-black/[0.08] bg-black/[0.025] p-3">
           <div>
-            <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-fg-subtle">
-              Allowed actions
+            <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-fg-subtle">許可された操作
             </p>
             <div className="flex flex-wrap gap-1.5">
               {proposal.allowed_actions.map((action) => (
@@ -558,8 +550,7 @@ function ProposalCard({ proposal, compact = false }: { proposal: SubPMProposal; 
             </div>
           </div>
           <div>
-            <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-fg-subtle">
-              Approval-required
+            <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-fg-subtle">承認必須
             </p>
             <div className="flex flex-wrap gap-1.5">
               {proposal.approval_required_actions.map((action) => (
@@ -574,20 +565,19 @@ function ProposalCard({ proposal, compact = false }: { proposal: SubPMProposal; 
           </div>
           <div className="grid grid-cols-2 gap-2 text-[12px]">
             <div className="rounded-md bg-black/[0.04] p-2">
-              <p className="text-fg-subtle">Budget</p>
+              <p className="text-fg-subtle">予算</p>
               <p className="mt-1 font-semibold text-fg">
                 ${proposal.budget_limit.max_cost_usd}
               </p>
             </div>
             <div className="rounded-md bg-black/[0.04] p-2">
-              <p className="text-fg-subtle">Parallel</p>
+              <p className="text-fg-subtle">並列</p>
               <p className="mt-1 font-semibold text-fg">
                 {proposal.budget_limit.max_parallel_assignments}
               </p>
             </div>
           </div>
-          <p className="text-[11.5px] leading-relaxed text-fg-subtle">
-            Limit expires: {proposal.budget_limit.expires_after}
+          <p className="text-[11.5px] leading-relaxed text-fg-subtle">期限: {proposal.budget_limit.expires_after}
           </p>
           <EvidenceRefs refs={proposal.evidence_refs} />
         </div>
@@ -605,7 +595,7 @@ function SubPMProposals({ compact = false }: { compact?: boolean }) {
   return (
     <section>
       <SectionHeader
-        title="Sub-PM proposals"
+        title="サブPM提案"
         subtitle="PM/OMは組織を育てます。ただし権限拡大は境界と承認ゲートを明示してからです。"
         href={compact ? "/org/delegation" : undefined}
       />
@@ -631,7 +621,7 @@ function RecentDecisions({ compact = false }: { compact?: boolean }) {
   return (
     <section>
       <SectionHeader
-        title="Recent OM decisions"
+        title="最近のOM判断"
         subtitle="権限を広げたか、縮めたか、変更なしで再配分したかを分けて表示します。"
         href={compact ? "/org/delegation" : undefined}
       />
@@ -675,11 +665,9 @@ function OverviewActions() {
         <span className="flex min-w-0 items-center gap-3">
           <BarChart3 className="size-5 shrink-0 text-[var(--color-brand-fg)]" aria-hidden />
           <span>
-            <span className="block text-[13px] font-medium text-fg">
-              Health signals
+            <span className="block text-[13px] font-medium text-fg">ヘルスシグナル
             </span>
-            <span className="mt-1 block text-[12px] text-fg-muted">
-              Flow, review, interruption, load
+            <span className="mt-1 block text-[12px] text-fg-muted">フロー、レビュー、割り込み、負荷
             </span>
           </span>
         </span>
@@ -692,11 +680,9 @@ function OverviewActions() {
         <span className="flex min-w-0 items-center gap-3">
           <UsersRound className="size-5 shrink-0 text-emerald-700" aria-hidden />
           <span>
-            <span className="block text-[13px] font-medium text-fg">
-              Delegation plan
+            <span className="block text-[13px] font-medium text-fg">委任計画
             </span>
-            <span className="mt-1 block text-[12px] text-fg-muted">
-              Candidates, Sub-PMs, boundaries
+            <span className="mt-1 block text-[12px] text-fg-muted">候補、サブPM、境界
             </span>
           </span>
         </span>
@@ -709,11 +695,9 @@ function OverviewActions() {
         <span className="flex min-w-0 items-center gap-3">
           <BadgeCheck className="size-5 shrink-0 text-amber-700" aria-hidden />
           <span>
-            <span className="block text-[13px] font-medium text-fg">
-              Approval gates
+            <span className="block text-[13px] font-medium text-fg">承認ゲート
             </span>
-            <span className="mt-1 block text-[12px] text-fg-muted">
-              Authority expansion stays human-gated
+            <span className="mt-1 block text-[12px] text-fg-muted">権限拡張は人間ゲートに残します
             </span>
           </span>
         </span>
@@ -757,10 +741,7 @@ export function OrgSurface({ view }: { view: OrgView }) {
       <div className="rounded-lg border border-black/[0.08] bg-black/[0.02] p-4">
         <div className="flex gap-2 text-[12.5px] leading-relaxed text-fg-muted">
           <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-700" aria-hidden />
-          <p>
-            PM/OM may propose organization growth and low-risk trials, but deploy,
-            external send, budget increase, permission changes, and goal scope
-            changes remain human approval gates.
+          <p>PM/OMは組織成長と低リスクの試行を提案できますが、デプロイ、外部送信、予算増額、権限変更、目標スコープ変更は人間承認ゲートに残ります。
           </p>
         </div>
       </div>

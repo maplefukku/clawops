@@ -60,27 +60,26 @@ export function ApprovalFilters({
 }: ApprovalFiltersProps) {
   return (
     <div className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] px-3 py-3 sm:gap-4 sm:px-4">
-      <FilterGroup label="Status">
-        <Chip active={status === "all"} onClick={() => onStatusChange("all")}>All</Chip>
-        <Chip active={status === "pending"} onClick={() => onStatusChange("pending")}>Pending</Chip>
-        <Chip active={status === "approved"} onClick={() => onStatusChange("approved")}>Approved</Chip>
-        <Chip active={status === "denied"} onClick={() => onStatusChange("denied")}>Denied</Chip>
+      <FilterGroup label="ステータス">
+        <Chip active={status === "all"} onClick={() => onStatusChange("all")}>すべて</Chip>
+        <Chip active={status === "pending"} onClick={() => onStatusChange("pending")}>保留中</Chip>
+        <Chip active={status === "approved"} onClick={() => onStatusChange("approved")}>承認済み</Chip>
+        <Chip active={status === "denied"} onClick={() => onStatusChange("denied")}>拒否済み</Chip>
       </FilterGroup>
 
       <div className="hidden h-4 w-px bg-[var(--color-border)] sm:block" />
 
-      <FilterGroup label="Risk">
-        <Chip active={risk === "all"} onClick={() => onRiskChange("all")}>All</Chip>
-        <Chip active={risk === "red_plus"} onClick={() => onRiskChange("red_plus")}>Red+</Chip>
-        <Chip active={risk === "green_plus"} onClick={() => onRiskChange("green_plus")}>Green+</Chip>
+      <FilterGroup label="リスク">
+        <Chip active={risk === "all"} onClick={() => onRiskChange("all")}>すべて</Chip>
+        <Chip active={risk === "red_plus"} onClick={() => onRiskChange("red_plus")}>赤以上</Chip>
+        <Chip active={risk === "green_plus"} onClick={() => onRiskChange("green_plus")}>緑以上</Chip>
       </FilterGroup>
 
       <div className="hidden h-4 w-px bg-[var(--color-border)] sm:block" />
 
-      <FilterGroup label="Reversibility">
-        <Chip active={reversibility === "all"} onClick={() => onReversibilityChange("all")}>All</Chip>
-        <Chip active={reversibility === "reversible"} onClick={() => onReversibilityChange("reversible")}>
-          Reversible only
+      <FilterGroup label="可逆性">
+        <Chip active={reversibility === "all"} onClick={() => onReversibilityChange("all")}>すべて</Chip>
+        <Chip active={reversibility === "reversible"} onClick={() => onReversibilityChange("reversible")}>可逆のみ
         </Chip>
       </FilterGroup>
     </div>

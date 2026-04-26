@@ -19,7 +19,7 @@ import { Cursor } from "../components/Cursor";
 import { GuardrailTrace } from "../components/GuardrailTrace";
 import { ProductWindow } from "../components/ProductWindow";
 import { StatusPill } from "../components/StatusPill";
-import { agents, approval } from "../data/demoState";
+import { agentLabel, agents, approval, statusLabel } from "../data/demoState";
 import { drawProgress, enterX, enterY, fade, scaleIn } from "../lib/animation";
 import { colors, radii, shadows, typography, type StatusTone } from "../lib/tokens";
 
@@ -29,6 +29,11 @@ const blockers = agents.filter((agent) => blockerNames.includes(agent.name));
 const metricTone: Record<string, StatusTone> = {
   medium: "warn",
   derived: "info",
+};
+
+const metricValueLabel: Record<string, string> = {
+  medium: "中",
+  derived: "根拠あり",
 };
 
 function ApprovalMetric({
@@ -118,7 +123,7 @@ function ApprovalButton({ progress }: { progress: number }) {
         ) : (
           <UserCheck size={17} strokeWidth={2} />
         )}
-        {progress > 0.72 ? "Approved" : "Approve"}
+        {progress > 0.72 ? "承認済み" : "承認"}
       </div>
     </div>
   );
@@ -175,7 +180,7 @@ function DecisionCard({ frame }: { frame: number }) {
               maxWidth: 520,
             }}
           >
-            この判断は公開料金、コピー、Checkout、受け入れ条件に影響するため、
+            この判断は公開料金、コピー、チェックアウト、受け入れ条件に影響するため、
             PMは下流タスクを一時停止する。
           </div>
         </div>
@@ -206,7 +211,7 @@ function DecisionCard({ frame }: { frame: number }) {
               textTransform: "uppercase",
             }}
           >
-            Blocks
+            停止対象
           </div>
           <div
             style={{
@@ -221,13 +226,13 @@ function DecisionCard({ frame }: { frame: number }) {
           </div>
         </div>
         <ApprovalMetric
-          label="Risk"
-          value={approval.risk}
+          label="リスク"
+          value={metricValueLabel[approval.risk] ?? approval.risk}
           tone={metricTone[approval.risk] ?? "neutral"}
         />
         <ApprovalMetric
-          label="Confidence"
-          value={approval.confidence}
+          label="信頼度"
+          value={metricValueLabel[approval.confidence] ?? approval.confidence}
           tone={metricTone[approval.confidence] ?? "neutral"}
         />
       </div>
@@ -323,7 +328,7 @@ function BlockerCard({
             )}
           </div>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 650 }}>{agent.name}</div>
+            <div style={{ fontSize: 13, fontWeight: 650 }}>{agentLabel(agent.name)}</div>
             <div
               style={{
                 marginTop: 2,
@@ -337,7 +342,7 @@ function BlockerCard({
           </div>
         </div>
         <StatusPill tone={tone} dot={false}>
-          {status}
+          {statusLabel(status)}
         </StatusPill>
       </div>
       <div
@@ -395,10 +400,10 @@ function InboxHeader({ frame }: { frame: number }) {
           }}
         >
           <ShieldAlert size={18} color={colors.danger} strokeWidth={1.8} />
-          <StatusPill tone="danger">inbox gate</StatusPill>
+          <StatusPill tone="danger">承認ゲート</StatusPill>
         </div>
         <div style={{ fontSize: 26, fontWeight: 680, lineHeight: 1.08 }}>
-          人間が必要な判断だけをInboxへ。
+          人間が必要な判断だけをインボックスへ。
         </div>
       </div>
       <div
@@ -413,7 +418,7 @@ function InboxHeader({ frame }: { frame: number }) {
           lineHeight: 1.4,
         }}
       >
-        PMはAgentを進めながら、方針・リスク・影響範囲が大きい判断だけをFounderへ渡す。
+        PMはエージェントを進めながら、方針・リスク・影響範囲が大きい判断だけを創業者へ渡す。
       </div>
     </div>
   );
@@ -433,7 +438,7 @@ export function InboxApprovalScene() {
       }}
     >
       <CameraFrame scaleFrom={0.985} scaleTo={1} yFrom={10} yTo={0} duration={160}>
-        <ProductWindow active="Inbox" title="Founder HQ">
+        <ProductWindow active="Inbox" title="創業者HQ">
           <div style={{ position: "relative", height: "100%" }}>
             <InboxHeader frame={frame} />
             <div
@@ -524,9 +529,9 @@ export function InboxApprovalScene() {
                       marginBottom: 12,
                     }}
                   >
-                    DOWNSTREAM STATE
+                    下流の状態
                   </div>
-                  {["Writerが文案を開始", "Devの公開経路が開く", "QAテストがキューに入る"].map(
+                  {["ライターが文案を開始", "開発の公開経路が開く", "QAテストがキューに入る"].map(
                     (item, index) => {
                       const rowProgress = drawProgress(frame, 340 + index * 13, 28);
                       return (

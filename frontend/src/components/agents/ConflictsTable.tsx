@@ -11,16 +11,16 @@ import { StatusPill } from "@/components/badges/StatusPill";
 type ConflictRecommendation = NonNullable<Agent["conflict"]["recommendation"]>;
 
 function recommendationLabel(r: ConflictRecommendation): string {
-  if (r === "re_register") return "Re-register";
-  if (r === "archive") return "Archive";
-  if (r === "ignore") return "Ignore";
-  return "Investigate";
+  if (r === "re_register") return "再登録";
+  if (r === "archive") return "アーカイブ";
+  if (r === "ignore") return "無視";
+  return "調査";
 }
 
 const columns: ColumnDef<Agent>[] = [
   {
     id: "agent",
-    header: "Agent",
+    header: "エージェント",
     cell: ({ row }) => (
       <div className="min-w-0">
         <p className="text-fg font-medium text-[13px] leading-none">
@@ -34,7 +34,7 @@ const columns: ColumnDef<Agent>[] = [
   },
   {
     id: "reason",
-    header: "Reason",
+    header: "理由",
     cell: ({ row }) => (
       <span className="text-fg-muted text-[12px]">
         {row.original.conflict.reason ?? "—"}
@@ -43,7 +43,7 @@ const columns: ColumnDef<Agent>[] = [
   },
   {
     id: "recommendation",
-    header: "Recommendation",
+    header: "推奨",
     cell: ({ row }) =>
       row.original.conflict.recommendation ? (
         <StatusPill tone="warn">
@@ -55,7 +55,7 @@ const columns: ColumnDef<Agent>[] = [
   },
   {
     id: "last_activity",
-    header: "Last activity",
+    header: "最終アクティビティ",
     cell: ({ row }) =>
       row.original.last_activity_at ? (
         <span className="text-fg-muted text-[12px]">
@@ -84,8 +84,8 @@ export function ConflictsTable({ agents, isLoading }: ConflictsTableProps) {
       onRowClick={(agent) => router.push(`/advanced/agents/${agent.agent_id}`)}
       emptyState={
         <EmptyState
-          title="No conflicts detected"
-          description="All agents passed conflict checks."
+          title="競合は検出されていません"
+          description="すべてのエージェントが競合チェックを通過しました。"
         />
       }
     />

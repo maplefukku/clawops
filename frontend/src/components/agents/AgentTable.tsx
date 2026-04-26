@@ -13,6 +13,21 @@ import { StatusPill } from "@/components/badges/StatusPill";
 import { RiskBadge } from "@/components/badges/RiskBadge";
 import type { StatusTone } from "@/components/badges/StatusPill";
 
+const AGENT_STATUS_LABEL: Record<Agent["status"], string> = {
+  active: "稼働中",
+  idle: "待機中",
+  stale: "古い",
+  archived: "アーカイブ済み",
+  unknown: "不明",
+};
+
+const SANDBOX_LABEL: Record<Agent["sandbox"], string> = {
+  enforced: "強制",
+  best_effort: "ベストエフォート",
+  off: "無効",
+  unknown: "不明",
+};
+
 function agentStatusTone(status: Agent["status"]): StatusTone {
   if (status === "active") return "success";
   if (status === "idle") return "info";
@@ -31,7 +46,7 @@ function sandboxTone(sandbox: Agent["sandbox"]): StatusTone {
 const columns: ColumnDef<Agent>[] = [
   {
     id: "agent",
-    header: "Agent",
+    header: "エージェント",
     cell: ({ row }) => (
       <div className="min-w-0">
         <p className="text-fg font-medium text-[13px] leading-none">
@@ -45,30 +60,30 @@ const columns: ColumnDef<Agent>[] = [
   },
   {
     id: "status",
-    header: "Status",
+    header: "ステータス",
     cell: ({ row }) => (
       <StatusPill tone={agentStatusTone(row.original.status)}>
-        {row.original.status}
+        {AGENT_STATUS_LABEL[row.original.status]}
       </StatusPill>
     ),
   },
   {
     id: "risk",
-    header: "Risk",
+    header: "リスク",
     cell: ({ row }) => <RiskBadge tier={row.original.risk_tier} />,
   },
   {
     id: "sandbox",
-    header: "Sandbox",
+    header: "サンドボックス",
     cell: ({ row }) => (
       <StatusPill tone={sandboxTone(row.original.sandbox)}>
-        {row.original.sandbox}
+        {SANDBOX_LABEL[row.original.sandbox]}
       </StatusPill>
     ),
   },
   {
     id: "tools",
-    header: "Tools (cfg / eff / obs)",
+    header: "ツール (設定 / 有効 / 観測)",
     cell: ({ row }) => {
       const { configured_tools, effective_tools, observed_tools } = row.original;
       const cfg = configured_tools.length;
@@ -79,7 +94,7 @@ const columns: ColumnDef<Agent>[] = [
         <div className="flex items-center gap-2 tabular-nums text-[12px]">
           <span className="text-fg-muted">{cfg}</span>
           <span className="text-fg-subtle">/</span>
-          <Tooltip content={escalated ? "Effective > configured — possible escalation" : undefined}>
+          <Tooltip content={escalated ? "有効ツールが設定数を超えています。権限昇格の可能性があります。" : undefined}>
             <span className={escalated ? "text-amber-700" : "text-fg-muted"}>
               {eff}
             </span>
@@ -92,7 +107,7 @@ const columns: ColumnDef<Agent>[] = [
   },
   {
     id: "last_activity",
-    header: "Last activity",
+    header: "最終アクティビティ",
     cell: ({ row }) =>
       row.original.last_activity_at ? (
         <span className="text-fg-muted text-[12px]">
@@ -104,7 +119,7 @@ const columns: ColumnDef<Agent>[] = [
   },
   {
     id: "owner",
-    header: "Owner",
+    header: "所有者",
     cell: ({ row }) => (
       <span className="text-fg-muted text-[12px]">
         {row.original.owner ?? "—"}
@@ -143,11 +158,11 @@ export function AgentTable({ agents, view, isLoading }: AgentTableProps) {
       onRowClick={(agent) => router.push(`/advanced/agents/${agent.agent_id}`)}
       emptyState={
         <EmptyState
-          title={view === "risk" ? "No elevated-risk agents" : "No agents found"}
+          title={view === "risk" ? "高リスクのエージェントはいません" : "エージェントが見つかりません"}
           description={
             view === "risk"
-              ? "All agents are currently at green or yellow risk."
-              : "No agents have been registered yet."
+              ? "現在、すべてのエージェントは低または中リスクです。"
+              : "エージェントがまだ登録されていません"
           }
         />
       }

@@ -19,18 +19,18 @@ import { colors, radii, shadows, typography } from "../lib/tokens";
 const briefItems = [
   {
     icon: FileSearch,
-    label: "Decision",
+    label: "判断",
     value: "料金方針を承認",
   },
   {
     icon: GitCommitHorizontal,
-    label: "Evidence path",
-    value: "調査 -> 監査 -> founder条件",
+    label: "証跡経路",
+    value: "調査 -> 監査 -> 創業者条件",
   },
   {
     icon: CheckCircle2,
-    label: "Next PM move",
-    value: "Writer / Dev / QAを再開",
+    label: "次のPMアクション",
+    value: "ライター / 開発 / QAを再開",
   },
 ];
 
@@ -50,7 +50,7 @@ function PMBrief({ frame, start = 0 }: { frame: number; start?: number }) {
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <BookOpenCheck size={17} color={colors.brand} strokeWidth={1.8} />
         <div>
-          <div style={{ fontSize: 13, fontWeight: 650 }}>PM Brief</div>
+          <div style={{ fontSize: 13, fontWeight: 650 }}>PMブリーフ</div>
           <div
             style={{
               marginTop: 2,
@@ -59,7 +59,7 @@ function PMBrief({ frame, start = 0 }: { frame: number; start?: number }) {
               color: colors.subtle,
             }}
           >
-            generated from evidence
+            証跡から生成
           </div>
         </div>
       </div>
@@ -80,7 +80,7 @@ function PMBrief({ frame, start = 0 }: { frame: number; start?: number }) {
             marginBottom: 7,
           }}
         >
-          REMEMBERED DECISION
+          記憶した判断
         </div>
         <div style={{ fontSize: 13, fontWeight: 650, lineHeight: 1.32 }}>
           {approval.title}
@@ -172,10 +172,10 @@ function EvidenceHeader({ frame }: { frame: number }) {
           }}
         >
           <Sparkles size={18} color={colors.brand} strokeWidth={1.8} />
-          <StatusPill tone="success">memory updated</StatusPill>
+          <StatusPill tone="success">記憶を更新</StatusPill>
         </div>
         <div style={{ fontSize: 31, fontWeight: 690, lineHeight: 1.06 }}>
-          すべての判断にEvidenceが残る。
+          すべての判断に証跡が残る。
         </div>
         <div
           style={{
@@ -200,7 +200,7 @@ function EvidenceHeader({ frame }: { frame: number }) {
           lineHeight: 1.4,
         }}
       >
-        Briefはログではない。判断、根拠、下流影響、品質シグナルを再利用できる形にする。
+        ブリーフはログではない。判断、根拠、下流影響、品質シグナルを再利用できる形にする。
       </div>
     </header>
   );
@@ -221,7 +221,7 @@ export function EvidenceBriefScene() {
       }}
     >
       <CameraFrame scaleFrom={0.99} scaleTo={1} xFrom={16} xTo={0} start={0} duration={180}>
-        <ProductWindow active="Evidence" title="Founder HQ">
+        <ProductWindow active="Evidence" title="創業者HQ">
           <div style={{ position: "relative", height: "100%" }}>
             <EvidenceHeader frame={frame} />
             <div
@@ -280,7 +280,7 @@ export function EvidenceBriefScene() {
                   }}
                 />
               </div>
-              <EvidenceRail start={42} title="Decision Evidence" />
+              <EvidenceRail start={42} title="判断の証跡" />
               <div
                 style={{
                   opacity: fade(frame, 78, 24),
@@ -312,9 +312,9 @@ export function EvidenceBriefScene() {
               }}
             >
               {[
-                ["Remember", "判断とEvidenceを保存"],
-                ["Retrieve", "関係グラフで次の質問に答える"],
-                ["Improve", "品質指標で次のPM runを改善"],
+                ["記憶", "判断と証跡を保存"],
+                ["検索", "関係グラフで次の質問に答える"],
+                ["改善", "品質指標で次のPM実行を改善"],
               ].map(([label, value], index) => {
                 const itemProgress = Math.min(1, footerProgress + index * 0.08);
                 return (

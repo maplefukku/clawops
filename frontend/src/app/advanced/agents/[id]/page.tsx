@@ -54,8 +54,7 @@ export default function AgentDetailPage() {
             size="sm"
             onClick={() => router.push("/advanced/agents")}
           >
-            <ArrowLeft className="size-3.5" />
-            Back
+            <ArrowLeft className="size-3.5" />戻る
           </Button>
           <Button
             variant="secondary"
@@ -63,19 +62,17 @@ export default function AgentDetailPage() {
             disabled={!latestRunId}
             onClick={() => latestRunId && router.push(`/advanced/runs/${latestRunId}`)}
           >
-            <ExternalLink className="size-3.5" />
-            Open latest run
+            <ExternalLink className="size-3.5" />最新の実行を開く
           </Button>
         </PageActions>
       </PageHeader>
 
       {isError && (
         <EmptyState
-          title="Agent not found"
-          description="This agent ID does not exist or could not be loaded."
+          title="エージェントが見つかりません"
+          description="このエージェントIDは存在しないか、読み込めませんでした。"
           action={
-            <Button variant="secondary" onClick={() => router.push("/advanced/agents")}>
-              Back to agents
+            <Button variant="secondary" onClick={() => router.push("/advanced/agents")}>エージェント一覧へ戻る
             </Button>
           }
         />
@@ -116,24 +113,24 @@ export default function AgentDetailPage() {
 
           <div className="grid gap-4 lg:grid-cols-2">
             <PlaceholderPanel
-              title="Knowledge"
-              description="Claims, facts, and derived knowledge attributed to this agent."
+              title="知識"
+              description="このエージェントに紐づく主張、事実、導出知識。"
             />
             <PlaceholderPanel
-              title="Skills"
-              description="Declared and inferred skills from run evidence."
+              title="スキル"
+              description="実行根拠から宣言または推定されたスキル。"
             />
             <PlaceholderPanel
-              title="Workspace"
-              description="File system artifacts, paths accessed, and workspace isolation details."
+              title="ワークスペース"
+              description="ファイルシステム成果物、アクセスされたパス、ワークスペース分離の詳細。"
             />
             <PlaceholderPanel
-              title="Governance"
-              description="Policy decisions, approval history, and compliance posture."
+              title="ガバナンス"
+              description="ポリシー判定、承認履歴、コンプライアンス状態。"
             />
             <PlaceholderPanel
-              title="Evidence"
-              description="Raw evidence records supporting risk and capability assessments."
+              title="根拠"
+              description="リスクと能力評価を支える生の根拠レコード。"
             />
           </div>
         </>

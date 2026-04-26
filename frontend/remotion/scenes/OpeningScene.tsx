@@ -12,7 +12,7 @@ import { ContextPackPanel } from "../components/ContextPackPanel";
 import { PMQualityMetrics } from "../components/PMQualityMetrics";
 import { ProductWindow } from "../components/ProductWindow";
 import { StatusPill } from "../components/StatusPill";
-import { agents, goal, workItems } from "../data/demoState";
+import { agentLabel, agents, goal, statusLabel, workItems } from "../data/demoState";
 import { drawProgress, enterY, fade, fadeOut } from "../lib/animation";
 import { colors, radii, shadows, typography, type StatusTone } from "../lib/tokens";
 
@@ -21,17 +21,17 @@ const missionSignals: Array<{
   value: string;
   tone: StatusTone;
 }> = [
-  { label: "Goal", value: "明確", tone: "success" },
-  { label: "Context", value: "圧縮済み", tone: "info" },
-  { label: "Review gates", value: "保持", tone: "warn" },
-  { label: "Next move", value: "選択済み", tone: "running" },
+  { label: "ゴール", value: "明確", tone: "success" },
+  { label: "文脈", value: "圧縮済み", tone: "info" },
+  { label: "レビューゲート", value: "保持", tone: "warn" },
+  { label: "次の動き", value: "選択済み", tone: "running" },
 ];
 
 const openingWork = workItems.slice(0, 3);
 
 export function OpeningScene() {
   const frame = useCurrentFrame();
-  const sceneOut = fadeOut(frame, 184, 22);
+  const sceneOut = fadeOut(frame, 154, 20);
   const brandOpacity = Math.min(fade(frame, 8, 34), sceneOut);
   const brandY = enterY(frame, 8, 48, 18, 0);
   const windowOpacity = Math.min(fade(frame, 48, 46), sceneOut);
@@ -42,7 +42,7 @@ export function OpeningScene() {
   });
   const windowY =
     enterY(frame, 42, 72, 44, 0) +
-    interpolate(frame, [138, 210], [0, -10], {
+    interpolate(frame, [118, 180], [0, -10], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
       easing: Easing.inOut(Easing.cubic),
@@ -99,7 +99,7 @@ export function OpeningScene() {
               color: colors.muted,
             }}
           >
-            AGENTIC TEAMを動かすPM OS
+            エージェントチームを動かすPM OS
           </div>
         </div>
         <div
@@ -123,7 +123,7 @@ export function OpeningScene() {
             letterSpacing: 0,
           }}
         >
-          OpenClaw agentsのAutonomous PM OS
+          OpenClawエージェントの自律PM OS
         </div>
         <div
           style={{
@@ -160,7 +160,7 @@ export function OpeningScene() {
         <ProductWindow
           active="PM"
           title="ClawOps"
-          subtitle="Autonomous PM OS"
+          subtitle="自律PM OS"
           style={{
             boxShadow: "0 34px 86px rgba(24, 24, 22, 0.16)",
           }}
@@ -206,7 +206,7 @@ function OpeningDashboard({ frame }: { frame: number }) {
             }}
           >
             <CircleDot size={13} color={colors.running} strokeWidth={2} />
-            ACTIVE GOAL
+            進行中ゴール
           </div>
           <div
             style={{
@@ -237,7 +237,7 @@ function OpeningDashboard({ frame }: { frame: number }) {
             gap: 8,
           }}
         >
-          <StatusPill tone="running">PM OS coordinating</StatusPill>
+          <StatusPill tone="running">PM OSが調整中</StatusPill>
           <StatusPill tone="warn">{goal.deadline}</StatusPill>
         </div>
       </div>
@@ -287,7 +287,7 @@ function OpeningDashboard({ frame }: { frame: number }) {
                     lineHeight: 1.35,
                   }}
                 >
-                  計画、担当、Evidence、承認を1つの流れで保つ。
+                  計画、担当、証跡、承認を1つの流れで保つ。
                 </div>
               </div>
             </div>
@@ -365,8 +365,8 @@ function OpeningDashboard({ frame }: { frame: number }) {
                 <WorkCard
                   title={item.title}
                   meta={item.detail}
-                  assignee={agents[index]?.name ?? "PM"}
-                  status={item.after}
+                  assignee={agentLabel(agents[index]?.name ?? "PM")}
+                  status={statusLabel(item.after)}
                   tone={item.tone}
                   style={{
                     width: 216,
@@ -396,12 +396,12 @@ function OpeningDashboard({ frame }: { frame: number }) {
           >
             <QuietStat
               icon={<CheckCircle2 size={16} color={colors.success} strokeWidth={1.9} />}
-              label="Agent work"
+              label="エージェント作業"
               value="文脈つきで進行"
             />
             <QuietStat
               icon={<ArrowRight size={16} color={colors.brand} strokeWidth={1.9} />}
-              label="Human attention"
+              label="人間の注意"
               value="判断だけに集中"
             />
           </div>

@@ -1,7 +1,12 @@
+import { randomUUID } from "node:crypto";
 import type {
   PMAgentGoalContext,
   PMAgentSnapshot,
 } from "@/lib/pm-agent/types";
+import {
+  listPersistedPMAgentSnapshots,
+  savePMAgentSnapshot,
+} from "@/lib/pm-agent/persistence";
 
 const globalForPMAgentSnapshot = globalThis as typeof globalThis & {
   __pmAgentSnapshots?: PMAgentSnapshot[];
@@ -22,7 +27,8 @@ function nextSnapshotId(goalId: string): string {
     .toString()
     .padStart(4, "0");
   const safeGoal = goalId.replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 64);
-  return `snapshot_${safeGoal}_${sequence}`;
+  const unique = randomUUID().slice(0, 8);
+  return `snapshot_${safeGoal}_${sequence}_${unique}`;
 }
 
 export function createPMAgentSnapshot(input: {
@@ -35,7 +41,7 @@ export function createPMAgentSnapshot(input: {
     goal_id: input.context.goal_id,
     snapshot_type: "pm_agent_goal_context",
     captured_at: new Date().toISOString(),
-    summary: input.context.pm_brief.summary,
+    summary: "PMエージェントが目標コンテキスト、関連レコード、根拠を保存しました。",
     linked_records: input.context.linked_records,
     counts: {
       missions: input.context.linked_records.mission_ids.length,
@@ -46,6 +52,7 @@ export function createPMAgentSnapshot(input: {
     },
   };
   snapshots().unshift(snapshot);
+  savePMAgentSnapshot(snapshot);
   return snapshot;
 }
 
@@ -55,6 +62,8 @@ export function listPMAgentSnapshots(input: {
   limit?: number;
 } = {}): PMAgentSnapshot[] {
   const limit = Math.min(Math.max(input.limit ?? 50, 1), 200);
+  const persisted = listPersistedPMAgentSnapshots(input);
+  if (persisted) return persisted;
   return snapshots()
     .filter((snapshot) => !input.runId || snapshot.run_id === input.runId)
     .filter((snapshot) => !input.goalId || snapshot.goal_id === input.goalId)

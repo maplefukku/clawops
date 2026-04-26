@@ -9,13 +9,13 @@ export interface NavSection {
 }
 
 const SECTIONS: NavSection[] = [
-  { id: "timeline", label: "Timeline" },
-  { id: "policy", label: "Policy decisions" },
-  { id: "calls", label: "Tool / Model calls" },
-  { id: "side-effects", label: "Side effects" },
-  { id: "artifacts", label: "Artifacts" },
-  { id: "correlation", label: "Correlation" },
-  { id: "evidence", label: "Evidence" },
+  { id: "timeline", label: "タイムライン" },
+  { id: "policy", label: "ポリシー判定" },
+  { id: "calls", label: "ツール / モデル呼び出し" },
+  { id: "side-effects", label: "副作用" },
+  { id: "artifacts", label: "成果物" },
+  { id: "correlation", label: "相関" },
+  { id: "evidence", label: "根拠" },
 ];
 
 export function SectionNav() {
@@ -47,7 +47,7 @@ export function SectionNav() {
   return (
     <div className="surface rounded-lg p-3 sticky top-6">
       <p className="text-[10.5px] font-medium text-fg-subtle uppercase tracking-wider px-2 mb-2">
-        Sections
+        セクション
       </p>
       <nav className="flex flex-col gap-0.5">
         {SECTIONS.map((s) => (

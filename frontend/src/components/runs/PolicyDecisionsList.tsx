@@ -12,8 +12,8 @@ export function PolicyDecisionsList({ records }: PolicyDecisionsListProps) {
     return (
       <EmptyState
         icon={Shield}
-        title="No policy decisions"
-        description="No policy decisions recorded for this run."
+        title="ポリシー判定はありません"
+        description="この実行にはポリシー判定が記録されていません。"
       />
     );
   }

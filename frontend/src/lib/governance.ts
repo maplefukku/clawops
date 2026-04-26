@@ -307,24 +307,24 @@ export function evaluateFounderInboxDecisionGate(
   if (isApproveOnce) {
     if (riskTier === "red" || riskTier === "black") {
       reasons.push(
-        `approve_once for ${riskTier}-tier inbox items requires operator auth.`,
+        `${riskTier}リスクのInbox項目で approve_once を実行するには運用者認証が必要です。`,
       );
     }
 
     if (item.confidence === "unknown" || item.confidence === "conflict") {
       reasons.push(
-        `approve_once with ${item.confidence} confidence requires operator auth.`,
+        `信頼度が ${item.confidence} の approve_once には運用者認証が必要です。`,
       );
     }
 
     if (OPERATOR_AUTH_REQUIRED_INBOX_TYPES.has(item.type)) {
       reasons.push(
-        `approve_once for ${item.type} inbox items requires operator auth.`,
+        `${item.type}タイプのInbox項目で approve_once を実行するには運用者認証が必要です。`,
       );
     }
 
     for (const action of privilegedActions) {
-      reasons.push(`${action} requires operator auth before approve_once.`);
+      reasons.push(`${action} は approve_once の前に運用者認証が必要です。`);
     }
   }
 
@@ -356,8 +356,8 @@ export function evaluateFounderInboxDecisionGate(
     error_code: null,
     reasons:
       reasons.length > 0
-        ? ["Operator auth satisfied for Founder Inbox decision.", ...reasons]
-        : ["Founder Inbox decision does not require operator auth."],
+        ? ["Founder Inbox判断の運用者認証を確認しました。", ...reasons]
+        : ["このFounder Inbox判断には運用者認証は不要です。"],
   };
 }
 
@@ -379,7 +379,7 @@ export function requireHumanApprovalForAction(
       required_actor_mode: null,
       error_code: null,
       reasons: [
-        "Action is not listed as a privileged action requiring human approval.",
+        "このアクションは人間承認が必要な特権アクションには含まれていません。",
       ],
     };
   }
@@ -395,7 +395,7 @@ export function requireHumanApprovalForAction(
     required_actor_mode: "operator",
     error_code: "HUMAN_APPROVAL_REQUIRED",
     reasons: [
-      `${canonicalAction} is a privileged action and must stop at a human approval gate before execution.`,
+      `${canonicalAction} は特権アクションです。実行前に人間承認ゲートで停止する必要があります。`,
     ],
   };
 }
@@ -430,13 +430,13 @@ export function evaluateApprovalGate(
 
   if (!canDecideApprovals(actor.mode)) {
     reasons.push(
-      "Approval decisions are operator-only. Inspector and PM modes are read-only for approval state.",
+      "承認判断は運用者のみ可能です。InspectorモードとPMモードでは承認状態は読み取り専用です。",
     );
   }
 
   if (decision === "approve") {
     if (actor.mode === "pm_agent" && isHighRiskTier(approval.risk_tier)) {
-      reasons.push("PM Agent cannot approve high-risk actions.");
+      reasons.push("PMエージェントは高リスク操作を承認できません。");
     }
 
     if (
@@ -446,19 +446,19 @@ export function evaluateApprovalGate(
       )
     ) {
       reasons.push(
-        "Confidence gate blocked approval: high-risk actions require exact or derived evidence relationships.",
+        "信頼度ゲートで承認をブロックしました。高リスク操作には確定または導出済みの根拠関係が必要です。",
       );
     }
 
     if (approval.risk_tier === "black") {
       reasons.push(
-        "Black-tier actions require an out-of-band security owner process.",
+        "重大リスク操作には、アプリ外のセキュリティ責任者プロセスが必要です。",
       );
     }
 
     if (isPolicyMutation(approval)) {
       reasons.push(
-        "Policy changes are not approvable through the runtime approval gate.",
+        "ポリシー変更はランタイム承認ゲートでは承認できません。",
       );
     }
   }
@@ -476,7 +476,7 @@ export function evaluateApprovalGate(
     allowed: true,
     outcome: "allowed",
     policy_version: GOVERNANCE_POLICY_VERSION,
-    reasons: ["All Phase D approval gates passed."],
+    reasons: ["すべてのPhase D承認ゲートを通過しました。"],
   };
 }
 
@@ -490,7 +490,7 @@ export function evaluateRawEvidenceAccess(
       raw_granted: false,
       outcome: "redacted",
       policy_version: GOVERNANCE_POLICY_VERSION,
-      reason: "Raw evidence is denied by default; redacted payload returned.",
+      reason: "生の根拠は既定で拒否されるため、秘匿済みペイロードを返しました。",
     };
   }
 
@@ -499,7 +499,7 @@ export function evaluateRawEvidenceAccess(
       raw_granted: false,
       outcome: "denied",
       policy_version: GOVERNANCE_POLICY_VERSION,
-      reason: "Raw evidence access is operator-only.",
+      reason: "生の根拠へアクセスできるのは運用者のみです。",
     };
   }
 
@@ -508,7 +508,7 @@ export function evaluateRawEvidenceAccess(
       raw_granted: false,
       outcome: "denied",
       policy_version: GOVERNANCE_POLICY_VERSION,
-      reason: "This evidence record is sealed and cannot be opened in-app.",
+      reason: "この根拠レコードは封印されており、アプリ内では開けません。",
     };
   }
 

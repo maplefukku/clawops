@@ -5,7 +5,13 @@ import { CameraFrame } from "../components/CameraFrame";
 import { Caption } from "../components/Caption";
 import { ProductWindow } from "../components/ProductWindow";
 import { StatusPill } from "../components/StatusPill";
-import { agents, approval, workItems } from "../data/demoState";
+import {
+  agentLabel,
+  agents,
+  approval,
+  statusLabel,
+  workItems,
+} from "../data/demoState";
 import { drawProgress, eased, fade, fadeOut } from "../lib/animation";
 import { colors, radii, shadows, typography, type StatusTone } from "../lib/tokens";
 
@@ -41,10 +47,10 @@ const findWorkItem = (title: string) => {
 };
 
 const columns = [
-  { key: "accepted", title: "Accepted", meta: "evidenceつき完了", x: 22 },
-  { key: "unblocking", title: "Unblocking", meta: "依存を解除", x: 316 },
-  { key: "running", title: "Running", meta: "agentが実行中", x: 610 },
-  { key: "review", title: "Review", meta: "リスク前に確認", x: 904 },
+  { key: "accepted", title: "受理済み", meta: "証跡つき完了", x: 22 },
+  { key: "unblocking", title: "解除中", meta: "依存を解除", x: 316 },
+  { key: "running", title: "実行中", meta: "エージェントが実行中", x: 610 },
+  { key: "review", title: "レビュー", meta: "リスク前に確認", x: 904 },
 ] as const;
 
 const boardCards: BoardCard[] = [
@@ -56,55 +62,55 @@ const boardCards: BoardCard[] = [
     start: 54,
     beforeTone: "success",
     afterTone: "success",
-    title: "Research accepted",
+    title: "調査受理済み",
     beforeStatus: "accepted",
     afterStatus: "accepted",
   },
   {
     agent: findAgent("Writer"),
-    item: findWorkItem("Writerは料金判断待ち"),
+    item: findWorkItem("ライターは料金判断待ち"),
     from: { x: 338, y: 170 },
     to: { x: 632, y: 170 },
     start: 146,
     beforeTone: "warn",
     afterTone: "running",
-    title: "Writer unblocking",
+    title: "ライター解除中",
     beforeStatus: "waiting",
     afterStatus: "running",
   },
   {
     agent: findAgent("Dev"),
-    item: findWorkItem("DevはStripe準備中"),
+    item: findWorkItem("開発はStripe準備中"),
     from: { x: 338, y: 318 },
     to: { x: 632, y: 306 },
     start: 196,
     beforeTone: "danger",
     afterTone: "running",
-    title: "Dev unblocking",
+    title: "開発解除中",
     beforeStatus: "blocked",
     afterStatus: "running",
   },
   {
     agent: findAgent("QA"),
-    item: findWorkItem("QAはCheckout待ち"),
+    item: findWorkItem("QAはチェックアウト待ち"),
     from: { x: 338, y: 466 },
     to: { x: 632, y: 442 },
     start: 246,
     beforeTone: "warn",
     afterTone: "running",
-    title: "QA unblocking",
+    title: "QA解除中",
     beforeStatus: "waiting",
     afterStatus: "running",
   },
   {
     agent: findAgent("Ops"),
-    item: findWorkItem("Opsは公開準備済み"),
+    item: findWorkItem("運用は公開準備済み"),
     from: { x: 632, y: 574 },
     to: { x: 926, y: 244 },
     start: 304,
     beforeTone: "info",
     afterTone: "warn",
-    title: "Ops review",
+    title: "運用レビュー",
     beforeStatus: "ready",
     afterStatus: "review",
   },
@@ -136,7 +142,7 @@ function SceneHeader({ frame }: { frame: number }) {
             marginBottom: 8,
           }}
         >
-          WORK IN MOTION
+          進行中の作業
         </div>
         <div style={{ fontSize: 28, fontWeight: 680, lineHeight: 1.06 }}>
           危機になる前に、進捗が見える。
@@ -167,7 +173,7 @@ function SceneHeader({ frame }: { frame: number }) {
         <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
           <Activity size={17} color={colors.brand} strokeWidth={1.8} />
           <div>
-            <div style={{ fontSize: 13, fontWeight: 650 }}>Monitor loop</div>
+            <div style={{ fontSize: 13, fontWeight: 650 }}>監視ループ</div>
             <div
               style={{
                 marginTop: 2,
@@ -176,11 +182,11 @@ function SceneHeader({ frame }: { frame: number }) {
                 color: colors.subtle,
               }}
             >
-              detect / unblock / review
+              検知 / 解除 / レビュー
             </div>
           </div>
           <StatusPill tone="running" style={{ marginLeft: "auto" }}>
-            live
+            稼働中
           </StatusPill>
         </div>
       </div>
@@ -342,8 +348,8 @@ function MotionWorkCard({ card, frame }: { card: BoardCard; frame: number }) {
         <WorkCard
           title={card.title}
           meta={card.item.detail}
-          assignee={card.agent.name}
-          status={card.afterStatus}
+          assignee={agentLabel(card.agent.name)}
+          status={statusLabel(card.afterStatus)}
           tone={card.afterTone}
           style={baseStyle}
         />
@@ -352,16 +358,16 @@ function MotionWorkCard({ card, frame }: { card: BoardCard; frame: number }) {
           <WorkCard
             title={card.title}
             meta={card.item.detail}
-            assignee={card.agent.name}
-            status={card.beforeStatus}
+            assignee={agentLabel(card.agent.name)}
+            status={statusLabel(card.beforeStatus)}
             tone={card.beforeTone}
             style={{ ...baseStyle, opacity: beforeOpacity }}
           />
           <WorkCard
             title={card.title}
             meta={card.item.detail}
-            assignee={card.agent.name}
-            status={card.afterStatus}
+            assignee={agentLabel(card.agent.name)}
+            status={statusLabel(card.afterStatus)}
             tone={card.afterTone}
             style={{
               ...baseStyle,
@@ -399,7 +405,7 @@ function ReviewPacket({ frame }: { frame: number }) {
       }}
     >
       <div style={{ fontFamily: typography.mono, fontSize: 10, color: colors.warn }}>
-        OPS REVIEW PACKET
+        運用レビューパケット
       </div>
       <div style={{ marginTop: 8, fontSize: 13, fontWeight: 650 }}>
         {approval.recommendation}
@@ -420,11 +426,11 @@ function ReviewPacket({ frame }: { frame: number }) {
 
 function MonitorStrip({ frame }: { frame: number }) {
   const steps = [
-    { label: "Research accepted", tone: "success" as StatusTone, start: 76 },
-    { label: "Writer unblocking", tone: "running" as StatusTone, start: 172 },
-    { label: "Dev unblocking", tone: "running" as StatusTone, start: 222 },
-    { label: "QA unblocking", tone: "running" as StatusTone, start: 272 },
-    { label: "Ops review", tone: "warn" as StatusTone, start: 344 },
+    { label: "調査受理済み", tone: "success" as StatusTone, start: 76 },
+    { label: "ライター解除中", tone: "running" as StatusTone, start: 172 },
+    { label: "開発解除中", tone: "running" as StatusTone, start: 222 },
+    { label: "QA解除中", tone: "running" as StatusTone, start: 272 },
+    { label: "運用レビュー", tone: "warn" as StatusTone, start: 344 },
   ];
 
   return (
@@ -453,7 +459,7 @@ function MonitorStrip({ frame }: { frame: number }) {
           marginRight: 4,
         }}
       >
-        PM SIGNALS
+        PMシグナル
       </div>
       {steps.map((step) => (
         <StatusPill
@@ -493,7 +499,7 @@ export function WorkMotionScene() {
           top: 86,
         }}
       >
-        <ProductWindow active="Work" title="Founder HQ" subtitle="Monitoring loop">
+        <ProductWindow active="Work" title="創業者HQ" subtitle="監視ループ">
           <div style={{ position: "relative", height: "100%", overflow: "hidden" }}>
             <SceneHeader frame={frame} />
             <BoardColumns frame={frame} />
@@ -509,7 +515,7 @@ export function WorkMotionScene() {
 
       <Caption
         title="危機になる前に、進捗が見える。"
-        subtitle="Researchは受理済み。Writer/Dev/QAは解除され、OpsはReviewへ。"
+        subtitle="調査は受理済み。ライター、開発、QAは解除され、運用はレビューへ。"
         start={14}
         end={400}
       />

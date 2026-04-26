@@ -32,6 +32,7 @@ import {
 import { pmState, type OperationalAssignment } from "@/lib/mock-pm-state";
 import { formatRelativeTime } from "@/lib/utils";
 import { useFounderHQ } from "@/hooks/useFounderHQ";
+import { RISK_LABEL } from "@/lib/risk";
 
 const STATUS_TONE: Record<OperationalAssignment["status"], StatusTone> = {
   assigned: "info",
@@ -66,6 +67,60 @@ const RISK_TONE = {
   orange: "warn",
   red: "danger",
 } satisfies Record<string, StatusTone>;
+
+const REVIEW_TYPE_LABEL: Record<string, string> = {
+  pm_review: "PMレビュー",
+  peer_agent_review: "ピアエージェントレビュー",
+  human_review: "人間レビュー",
+  automated_quality_gate: "自動品質ゲート",
+  security_review: "セキュリティレビュー",
+  legal_review: "法務レビュー",
+  final_acceptance: "最終受け入れ",
+};
+
+const REVIEW_RESULT_LABEL: Record<string, string> = {
+  accepted: "受け入れ済み",
+  needs_revision: "要修正",
+  rejected: "却下",
+  escalated: "エスカレーション",
+  blocked_by_policy: "ポリシーでブロック",
+  requires_human_decision: "人間判断が必要",
+};
+
+const VERIFICATION_METHOD_LABEL: Record<string, string> = {
+  human_acceptance: "人間の受け入れ確認",
+  pm_review: "PMレビュー",
+  automated_test: "自動テスト",
+  quality_gate: "品質ゲート",
+  scenario_eval: "シナリオ評価",
+  evidence_review: "根拠レビュー",
+  production_observation: "本番観察",
+};
+
+function reviewTypeLabel(type: string): string {
+  return REVIEW_TYPE_LABEL[type] ?? type;
+}
+
+function reviewResultLabel(result: string): string {
+  return REVIEW_RESULT_LABEL[result] ?? result;
+}
+
+function verificationMethodLabel(method: string): string {
+  return VERIFICATION_METHOD_LABEL[method] ?? method;
+}
+
+function assigneeTypeLabel(type: string) {
+  if (type === "human") return "人間";
+  if (type === "ai_agent") return "AIエージェント";
+  if (type === "system") return "システム";
+  return type;
+}
+
+function ownerLabel(id: string) {
+  if (id === "founder" || id === "human_founder_001") return "人間";
+  if (id === "pm") return "PM";
+  return id.replace(/^clawops-/, "");
+}
 
 export default function AssignmentDetailPage() {
   const params = useParams<{ id: string }>();
@@ -127,13 +182,12 @@ export default function AssignmentDetailPage() {
           href="/assignments"
           className="inline-flex items-center gap-1.5 text-[13px] text-fg-muted hover:text-fg"
         >
-          <ArrowLeft className="size-3.5" aria-hidden />
-          Back to assignments
+          <ArrowLeft className="size-3.5" aria-hidden />割り当て一覧へ戻る
         </Link>
         <EmptyState
           icon={ClipboardCheck}
-          title="Assignment not found"
-          description="The assignment may have been reassigned or removed from the current PM snapshot."
+          title="割り当てが見つかりません"
+          description="この割り当ては再割り当て済み、または現在のPMスナップショットから削除された可能性があります。"
           className="surface py-14"
         />
       </div>
@@ -148,12 +202,11 @@ export default function AssignmentDetailPage() {
             href="/assignments"
             className="mb-3 inline-flex items-center gap-1.5 text-[13px] text-fg-muted hover:text-fg"
           >
-            <ArrowLeft className="size-3.5" aria-hidden />
-            Back to assignments
+            <ArrowLeft className="size-3.5" aria-hidden />割り当て一覧へ戻る
           </Link>
           <PageTitle>{task.title}</PageTitle>
           <PageSubtitle>
-            Assignment {assignment.id} · Submitted work becomes done only after review accepts it.
+            割り当て {assignment.id} · 提出済み作業はレビューで受け入れられてから完了になります。
           </PageSubtitle>
         </div>
         <PageActions>
@@ -164,7 +217,7 @@ export default function AssignmentDetailPage() {
             {REVIEW_STATE_LABEL[assignment.review_state]}
           </StatusPill>
           <StatusPill tone={RISK_TONE[task.risk_tier]} dot={false}>
-            {task.risk_tier} risk
+            リスク: {RISK_LABEL[task.risk_tier]}
           </StatusPill>
         </PageActions>
       </PageHeader>
@@ -172,17 +225,17 @@ export default function AssignmentDetailPage() {
       <Card>
         <CardBody className="grid gap-3 md:grid-cols-3">
           <ContextLink
-            label="Goal"
+            label="目標"
             title={goal?.title ?? task.goal_id}
             href={`/work?goal=${task.goal_id}#${task.goal_id}`}
           />
           <ContextLink
-            label="Mission"
+            label="ミッション"
             title={mission?.title ?? task.mission_id}
             href={`/work?mission=${task.mission_id}#${task.mission_id}`}
           />
           <ContextLink
-            label="Requirement"
+            label="要件"
             title={requirement?.title ?? task.requirement_id}
             href="#requirement-context"
           />
@@ -195,30 +248,30 @@ export default function AssignmentDetailPage() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <FileText className="size-4 text-brand-fg" aria-hidden />
-                <CardTitle>Task Contract</CardTitle>
+                <CardTitle>タスク契約</CardTitle>
               </div>
             </CardHeader>
             <CardBody className="space-y-5">
               <div>
-                <SectionLabel>Objective</SectionLabel>
+                <SectionLabel>目的</SectionLabel>
                 <p className="mt-1.5 text-[13px] leading-relaxed text-fg-muted">
                   {task.objective}
                 </p>
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <DetailList title="Included scope" items={task.scope.included} />
-                <DetailList title="Excluded scope" items={task.scope.excluded} muted />
+                <DetailList title="含める範囲" items={task.scope.included} />
+                <DetailList title="除外する範囲" items={task.scope.excluded} muted />
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <DetailList title="Acceptance criteria" items={task.acceptance_criteria} />
-                <DetailList title="Stop conditions" items={task.stop_conditions} muted />
+                <DetailList title="受け入れ基準" items={task.acceptance_criteria} />
+                <DetailList title="停止条件" items={task.stop_conditions} muted />
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <DetailList title="Allowed tools" items={task.allowed_tools} />
-                <DetailList title="Forbidden tools" items={task.forbidden_tools} muted />
+                <DetailList title="許可ツール" items={task.allowed_tools} />
+                <DetailList title="禁止ツール" items={task.forbidden_tools} muted />
               </div>
             </CardBody>
           </Card>
@@ -227,15 +280,15 @@ export default function AssignmentDetailPage() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <GitBranch className="size-4 text-brand-fg" aria-hidden />
-                <CardTitle>Requirement Context</CardTitle>
+                <CardTitle>要件コンテキスト</CardTitle>
               </div>
             </CardHeader>
             <CardBody className="grid gap-4 md:grid-cols-3">
-              <ContextBlock label="Goal outcome" value={goal?.desired_outcome ?? "Unknown"} />
-              <ContextBlock label="Requirement" value={requirement?.title ?? task.requirement_id} />
+              <ContextBlock label="目標の成果" value={goal?.desired_outcome ?? "不明"} />
+              <ContextBlock label="要件" value={requirement?.title ?? task.requirement_id} />
               <ContextBlock
-                label="Verification"
-                value={requirement?.verification_method ?? "Review Contract evidence"}
+                label="検証"
+                value={requirement ? verificationMethodLabel(requirement.verification_method) : "レビュー契約の根拠"}
               />
             </CardBody>
           </Card>
@@ -244,17 +297,16 @@ export default function AssignmentDetailPage() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <ClipboardCheck className="size-4 text-brand-fg" aria-hidden />
-                <CardTitle>Progress</CardTitle>
+                <CardTitle>進捗</CardTitle>
               </div>
-              <StatusPill tone={isAssignmentOverdue(assignment) ? "warn" : "info"} dot={false}>
-                Due {formatRelativeTime(assignment.due_at)}
+              <StatusPill tone={isAssignmentOverdue(assignment) ? "warn" : "info"} dot={false}>期限 {formatRelativeTime(assignment.due_at)}
               </StatusPill>
             </CardHeader>
             <CardBody className="space-y-4">
               <div>
                 <div className="mb-2 flex items-center justify-between gap-3 text-[12px] text-fg-muted">
-                  <span>{assignment.progress_percent}% estimated progress</span>
-                  <span>Checkpoint {formatRelativeTime(assignment.next_checkpoint_at)}</span>
+                  <span>{assignment.progress_percent}% 推定進捗</span>
+                  <span>チェックポイント {formatRelativeTime(assignment.next_checkpoint_at)}</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-black/[0.05]">
                   <div
@@ -278,8 +330,7 @@ export default function AssignmentDetailPage() {
                         {update.summary}
                       </p>
                       {update.blocked && update.blocker_reason && (
-                        <p className="mt-1 text-[12px] text-amber-700">
-                          Blocker: {update.blocker_reason}
+                        <p className="mt-1 text-[12px] text-amber-700">ブロッカー: {update.blocker_reason}
                         </p>
                       )}
                     </div>
@@ -295,16 +346,16 @@ export default function AssignmentDetailPage() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <UserRound className="size-4 text-brand-fg" aria-hidden />
-                <CardTitle>Assignee</CardTitle>
+                <CardTitle>担当</CardTitle>
               </div>
             </CardHeader>
             <CardBody className="space-y-3 text-[13px]">
-              <KeyValue label="Name" value={assignment.assignee.name} />
-              <KeyValue label="Type" value={assignment.assignee.type.replace(/_/g, " ")} />
-              <KeyValue label="Role" value={assignment.assignee.role} />
-              <KeyValue label="Assigned by" value={assignment.assigned_by} />
+              <KeyValue label="名前" value={assignment.assignee.name} />
+              <KeyValue label="種別" value={assigneeTypeLabel(assignment.assignee.type)} />
+              <KeyValue label="役割" value={assignment.assignee.role} />
+              <KeyValue label="割り当て元" value={ownerLabel(assignment.assigned_by)} />
               <div>
-                <SectionLabel>Assignment reason</SectionLabel>
+                <SectionLabel>割り当て理由</SectionLabel>
                 <p className="mt-1.5 leading-relaxed text-fg-muted">
                   {assignment.assignment_reason}
                 </p>
@@ -316,27 +367,26 @@ export default function AssignmentDetailPage() {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <ShieldCheck className="size-4 text-brand-fg" aria-hidden />
-                <CardTitle>Review Contract</CardTitle>
+                <CardTitle>レビュー契約</CardTitle>
               </div>
             </CardHeader>
             <CardBody className="space-y-4">
               {reviewContract ? (
                 <>
-                  <KeyValue label="Reviewer" value={reviewContract.reviewer.name} />
-                  <KeyValue label="Type" value={reviewContract.review_type.replace(/_/g, " ")} />
+                  <KeyValue label="レビュワー" value={reviewContract.reviewer.name} />
+                  <KeyValue label="種別" value={reviewTypeLabel(reviewContract.review_type)} />
                   <DetailList
-                    title="Required evidence"
+                    title="必要な根拠"
                     items={reviewContract.evidence_required}
                     muted
                   />
                   <DetailList
-                    title="Criteria"
+                    title="基準"
                     items={reviewContract.criteria.map((criterion) => criterion.description)}
                   />
                 </>
               ) : (
-                <p className="text-[13px] text-fg-muted">
-                  No Review Contract is attached to this Task Contract.
+                <p className="text-[13px] text-fg-muted">このタスク契約にはレビュー契約が紐づいていません。
                 </p>
               )}
             </CardBody>
@@ -344,20 +394,20 @@ export default function AssignmentDetailPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Review Result</CardTitle>
+              <CardTitle>レビュー結果</CardTitle>
             </CardHeader>
             <CardBody className="space-y-4">
               {reviewResult ? (
                 <>
-                  <StatusPill tone={reviewResult.result === "accepted" ? "success" : "danger"}>
-                    {reviewResult.result.replace(/_/g, " ")}
-                  </StatusPill>
+	                  <StatusPill tone={reviewResult.result === "accepted" ? "success" : "danger"}>
+	                    {reviewResultLabel(reviewResult.result)}
+	                  </StatusPill>
                   <p className="text-[13px] leading-relaxed text-fg-muted">
                     {reviewResult.summary}
                   </p>
                   {reviewResult.failed_criteria.length > 0 && (
                     <DetailList
-                      title="Failed criteria"
+                      title="未達基準"
                       items={reviewResult.failed_criteria}
                       muted
                     />
@@ -369,8 +419,7 @@ export default function AssignmentDetailPage() {
                   )}
                 </>
               ) : (
-                <p className="text-[13px] leading-relaxed text-fg-muted">
-                  Review is still open. This assignment must remain out of completed work until a Review Result is accepted.
+                <p className="text-[13px] leading-relaxed text-fg-muted">レビューはまだ未完了です。レビュー結果が受け入れられるまで、この割り当ては完了扱いにできません。
                 </p>
               )}
             </CardBody>
@@ -378,7 +427,7 @@ export default function AssignmentDetailPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Evidence Summary</CardTitle>
+              <CardTitle>根拠サマリー</CardTitle>
             </CardHeader>
             <CardBody className="space-y-3">
               {assignment.evidence_summary.map((summary) => (
@@ -387,16 +436,14 @@ export default function AssignmentDetailPage() {
                   <p className="mt-1.5 text-[12px] leading-relaxed text-fg-muted">
                     {summary.summary}
                   </p>
-                  <p className="mt-2 text-[11px] text-fg-subtle">
-                    Evidence: {summary.evidence_refs.join(", ")}
+                  <p className="mt-2 text-[11px] text-fg-subtle">根拠: {summary.evidence_refs.join(", ")}
                   </p>
                 </div>
               ))}
               <Link
                 href="/advanced/runs"
                 className="inline-flex items-center gap-1.5 text-[12px] font-medium text-fg-muted hover:text-fg"
-              >
-                Open Advanced evidence trail
+              >詳細な根拠履歴を開く
                 <ArrowUpRight className="size-3" aria-hidden />
               </Link>
             </CardBody>
@@ -404,17 +451,16 @@ export default function AssignmentDetailPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>PM Next Action</CardTitle>
+              <CardTitle>PMの次アクション</CardTitle>
             </CardHeader>
             <CardBody>
               <p className="text-[13px] leading-relaxed text-fg-muted">
                 {assignment.pm_next_action}
               </p>
-              {assignment.blocker && (
-                <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-[12px] leading-relaxed text-amber-700">
-                  Blocked by {assignment.blocker.owner}: {assignment.blocker.summary}
-                </div>
-              )}
+	              {assignment.blocker && (
+	                <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-[12px] leading-relaxed text-amber-700">ブロック元 {ownerLabel(assignment.blocker.owner)}: {assignment.blocker.summary}
+	                </div>
+	              )}
             </CardBody>
           </Card>
         </aside>

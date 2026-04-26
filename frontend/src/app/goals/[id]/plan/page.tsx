@@ -6,7 +6,7 @@ import { ArrowLeft, Route } from "lucide-react";
 import { StatusPill } from "@/components/badges/StatusPill";
 import { EmptyState, PageHeader, PageSubtitle, PageTitle } from "@/components/ui";
 import { useFounderHQ } from "@/hooks/useFounderHQ";
-import { getGoals, getMissions, ownerLabel, statusTone } from "@/lib/product-state";
+import { getGoals, getMissions, ownerLabel, statusLabel, statusTone } from "@/lib/product-state";
 
 export default function GoalPlanPage() {
   const params = useParams<{ id: string }>();
@@ -18,29 +18,27 @@ export default function GoalPlanPage() {
     <div className="mx-auto w-full max-w-6xl">
       <PageHeader>
         <div>
-          <PageTitle>PM plan</PageTitle>
+          <PageTitle>PM計画</PageTitle>
           <PageSubtitle>
-            {goal?.title ?? params.id} · Goal to mission to task contract depth.
+            {goal?.title ?? params.id}· 目標からミッション、タスク契約までの深度。
           </PageSubtitle>
         </div>
         <Link
           href={`/goals/${params.id}`}
           className="inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium text-fg-muted hover:bg-black/[0.04] hover:text-fg"
         >
-          <ArrowLeft size={14} aria-hidden />
-          Goal
+          <ArrowLeft size={14} aria-hidden />目標
         </Link>
       </PageHeader>
 
-      <p className="mb-4 text-[11px] text-fg-subtle">
-        mock plan only / OpenClaw dispatch not connected
+      <p className="mb-4 text-[11px] text-fg-subtle">モック計画のみ / OpenClaw割り当ては未接続
       </p>
 
       {missions.length === 0 ? (
         <EmptyState
           icon={Route}
-          title="No PM plan yet"
-          description="This goal does not have missions or task contracts yet."
+          title="PM計画はまだありません"
+          description="この目標にはミッションやタスク契約がまだありません。"
           className="surface rounded-lg"
         />
       ) : null}
@@ -59,7 +57,7 @@ export default function GoalPlanPage() {
                 </p>
               </div>
               <StatusPill tone={statusTone(mission.state)} dot>
-                {mission.state}
+                {statusLabel(mission.state)}
               </StatusPill>
             </div>
 
@@ -75,14 +73,13 @@ export default function GoalPlanPage() {
                   <div>
                     <p className="text-[13px] font-medium text-fg">{step.title}</p>
                     {step.depends_on && step.depends_on.length > 0 && (
-                      <p className="mt-1 text-[11.5px] text-fg-subtle">
-                        After {step.depends_on.join(", ")}
+                      <p className="mt-1 text-[11.5px] text-fg-subtle">前提: {step.depends_on.join(", ")}
                       </p>
                     )}
                   </div>
                   <span className="text-[12.5px] text-fg-muted">{ownerLabel(step.owner)}</span>
                   <StatusPill tone={statusTone(step.state)} dot={step.state === "running"}>
-                    {step.state}
+                    {statusLabel(step.state)}
                   </StatusPill>
                 </div>
               ))}

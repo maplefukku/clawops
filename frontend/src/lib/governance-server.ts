@@ -107,7 +107,7 @@ export function requireOperatorRequest(req: Request): OperatorRequestGuardResult
   }
 
   const reason =
-    "Operator mutation requires a localhost dev request or a valid demo operator token.";
+    "運用者権限の変更には、localhostの開発リクエストまたは有効なデモ運用者トークンが必要です。";
 
   return {
     ok: false,

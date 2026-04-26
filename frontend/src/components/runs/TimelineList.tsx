@@ -24,6 +24,25 @@ function eventTone(status: Event["status"]): StatusTone {
   return "info";
 }
 
+const EVENT_TYPE_LABEL: Record<Event["event_type"], string> = {
+  info: "情報",
+  model_call: "モデル呼び出し",
+  tool_call: "ツール呼び出し",
+  policy_check: "ポリシー確認",
+  approval_request: "承認リクエスト",
+  approval_decided: "承認判断",
+  side_effect: "副作用",
+  artifact_created: "成果物作成",
+  snapshot_taken: "スナップショット作成",
+  error: "エラー",
+};
+
+const REDACTION_LABEL: Record<string, string> = {
+  clean: "秘匿なし",
+  redacted: "秘匿済み",
+  denied: "拒否",
+};
+
 interface TimelineListProps {
   events: Event[];
 }
@@ -33,8 +52,8 @@ export function TimelineList({ events }: TimelineListProps) {
     return (
       <EmptyState
         icon={Clock}
-        title="No events"
-        description="No timeline events recorded for this run."
+        title="イベントはありません"
+        description="この実行にはタイムラインイベントが記録されていません。"
       />
     );
   }
@@ -60,7 +79,7 @@ export function TimelineList({ events }: TimelineListProps) {
               <div className="surface-2 rounded-md p-3 hairline">
                 <div className="flex flex-wrap items-center gap-2 mb-1.5">
                   <StatusPill tone={eventTone(event.status)} dot={false}>
-                    {event.event_type.replace("_", " ")}
+                    {EVENT_TYPE_LABEL[event.event_type] ?? event.event_type}
                   </StatusPill>
                   <span className="font-mono text-[11.5px] text-fg tracking-tight">
                     {event.action_name}
@@ -80,7 +99,7 @@ export function TimelineList({ events }: TimelineListProps) {
                   <EvidenceCount count={event.evidence_count} />
                   {event.redaction_status !== "clean" && (
                     <StatusPill tone="warn" dot={false}>
-                      {event.redaction_status}
+                      {REDACTION_LABEL[event.redaction_status] ?? event.redaction_status}
                     </StatusPill>
                   )}
                 </div>

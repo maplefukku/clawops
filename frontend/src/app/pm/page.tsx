@@ -2,16 +2,13 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { SendHorizonal, FileEdit } from "lucide-react";
+import { FileEdit, SendHorizonal } from "lucide-react";
 import { Button, Card, CardBody, CardHeader, CardTitle } from "@/components/ui";
-import { PMConversation } from "@/components/founder/PMConversation";
-import { PMContextUsed } from "@/components/founder/PMContextUsed";
 import { FocusedInboxCard } from "@/components/founder/FocusedInboxCard";
 import { NextConfirmable } from "@/components/founder/NextConfirmable";
-import {
-  useChatReply,
-  useFounderHQ,
-} from "@/hooks/useFounderHQ";
+import { PMContextUsed } from "@/components/founder/PMContextUsed";
+import { PMConversation } from "@/components/founder/PMConversation";
+import { useChatReply, useFounderHQ } from "@/hooks/useFounderHQ";
 import { cn } from "@/lib/utils";
 import {
   DRAFT_ACTION_DESCRIPTION,
@@ -19,6 +16,14 @@ import {
   type DraftAction,
 } from "@/lib/draft-action";
 import type { ChatMessage } from "@/lib/mock-pm-state";
+
+const SUGGESTED_PM_COMMANDS = [
+  "何が止まっている？",
+  "今週の計画を組み直して",
+  "リスクを下げて",
+  "優先度を変えたい",
+  "目標を一時停止して",
+] as const;
 
 export default function PMPage() {
   return (
@@ -43,11 +48,11 @@ function PMPageInner() {
   const focusId = searchParams.get("focus");
   const focusedItem = useMemo(() => {
     if (!focusId || !data) return null;
-    return data.inbox.find((i) => i.id === focusId) ?? null;
+    return data.inbox.find((item) => item.id === focusId) ?? null;
   }, [focusId, data]);
   const focusedMission = useMemo(() => {
     if (!focusedItem?.mission_id || !data) return undefined;
-    return data.missions.find((m) => m.id === focusedItem.mission_id);
+    return data.missions.find((mission) => mission.id === focusedItem.mission_id);
   }, [focusedItem, data]);
 
   const latestPMMessage = useMemo(() => {
@@ -89,13 +94,12 @@ function PMPageInner() {
     if (!initialPrompt || consumedPromptRef.current === initialPrompt) return;
     consumedPromptRef.current = initialPrompt;
     void sendPrompt(initialPrompt);
-    // Preserve focus param when stripping prompt
     const next = focusId ? `/pm?focus=${focusId}` : "/pm";
     router.replace(next, { scroll: false });
   }, [router, searchParams, sendPrompt, focusId]);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     void sendPrompt(prompt);
   }
 
@@ -110,83 +114,97 @@ function PMPageInner() {
   }
 
   return (
-    <div className="grid min-h-[calc(100dvh-9rem)] grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(320px,360px)]">
-      {/* ── 中央：チャットエリア ── */}
-      <Card className="flex min-h-[520px] flex-col overflow-hidden sm:min-h-[620px]">
-        <CardHeader className="items-start">
-          <div>
-            <CardTitle>PMとの会話</CardTitle>
-            <p className="mt-1.5 text-[12px] leading-relaxed text-fg-muted">
-              確定した約束はInboxカードまたはミッション計画に残ります。
-            </p>
-          </div>
-        </CardHeader>
+    <div className="grid min-h-[calc(100dvh-9rem)] grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(300px,340px)]">
+      <main className="flex min-w-0 flex-col gap-4">
+        <Card className="overflow-hidden">
+          <CardBody className="space-y-4 p-4 sm:p-5">
+            <h1 className="text-[24px] font-semibold leading-tight text-fg sm:text-[28px]">
+              相談
+            </h1>
 
-        <CardBody className="flex min-h-0 flex-1 flex-col gap-4 p-4">
-          {focusedItem && (
-            <div className="mx-auto w-full max-w-2xl">
-              <FocusedInboxCard
-                item={focusedItem}
-                blockedMission={focusedMission}
-                onClear={handleClearFocus}
-              />
-            </div>
-          )}
-
-          <PMConversation
-            messages={messages}
-            pending={reply.isPending}
-            onDraftAction={(action) => setPendingAction(action)}
-          />
-
-          <form
-            onSubmit={handleSubmit}
-            className="mx-auto flex w-full max-w-2xl shrink-0 flex-col gap-2 sm:flex-row"
-          >
-            <textarea
-              rows={2}
-              value={prompt}
-              onChange={(event) => setPrompt(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-                  event.preventDefault();
-                  void sendPrompt(prompt);
-                }
-              }}
-              placeholder="今料金を承認したら、今日中に公開できる？"
-              className={cn(
-                "min-h-[52px] flex-1 resize-none rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] px-3 py-2",
-                "text-[13px] leading-relaxed text-fg placeholder:text-fg-subtle outline-none transition-colors",
-                "focus:border-[var(--color-border-strong)]",
-              )}
-            />
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              loading={reply.isPending}
-              disabled={!prompt.trim()}
-              className="w-full self-end sm:w-auto"
+            <form
+              onSubmit={handleSubmit}
+              className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3 transition-colors focus-within:border-[var(--color-border-strong)] sm:p-4"
             >
-              <SendHorizonal size={14} />
-              送信
-            </Button>
-          </form>
-        </CardBody>
-      </Card>
+              <textarea
+                rows={4}
+                value={prompt}
+                onChange={(event) => setPrompt(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+                    event.preventDefault();
+                    void sendPrompt(prompt);
+                  }
+                }}
+                placeholder="止まっていること、リスク、優先度、今週の計画についてPMに聞く..."
+                className={cn(
+                  "min-h-[116px] w-full resize-none border-0 bg-transparent p-0",
+                  "text-[15px] leading-relaxed text-fg placeholder:text-fg-subtle outline-none",
+                )}
+              />
+              <div className="mt-3 flex flex-col gap-3 border-t border-black/[0.08] pt-3 sm:flex-row sm:items-end sm:justify-between">
+                <div
+                  className="flex min-w-0 flex-wrap gap-2"
+                  aria-label="PMへの候補コマンド"
+                >
+                  {SUGGESTED_PM_COMMANDS.map((command) => (
+                    <Button
+                      key={command}
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={reply.isPending}
+                      onClick={() => void sendPrompt(command)}
+                      className="border border-black/[0.08] bg-white/60 px-3 text-[12px] text-fg-muted hover:border-black/[0.14]"
+                    >
+                      {command}
+                    </Button>
+                  ))}
+                </div>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="md"
+                  loading={reply.isPending}
+                  disabled={!prompt.trim()}
+                  className="w-full shrink-0 sm:w-auto"
+                >
+                  <SendHorizonal size={14} />
+                  送信
+                </Button>
+              </div>
+            </form>
+          </CardBody>
+        </Card>
 
-      {/* ── 右サイド：次の一手 + 文脈 ── */}
-      <aside className="min-w-0 space-y-4">
+        {focusedItem && (
+          <FocusedInboxCard
+            item={focusedItem}
+            blockedMission={focusedMission}
+            onClear={handleClearFocus}
+          />
+        )}
+
+        <Card className="flex min-h-[440px] flex-1 flex-col overflow-hidden sm:min-h-[520px]">
+          <CardHeader className="items-start">
+            <CardTitle>スレッド</CardTitle>
+          </CardHeader>
+          <CardBody className="flex min-h-0 flex-1 p-3 sm:p-4">
+            <PMConversation
+              messages={messages}
+              pending={reply.isPending}
+              onDraftAction={(action) => setPendingAction(action)}
+            />
+          </CardBody>
+        </Card>
+      </main>
+
+      <aside className="min-w-0 space-y-3 xl:sticky xl:top-4 xl:self-start">
         <Card>
           <CardHeader className="items-start">
-            <div>
-              <CardTitle>次に確定できること</CardTitle>
-              <p className="mt-1 text-[11.5px] text-fg-muted leading-relaxed">
-                クリックで送信前確認を開きます。
-              </p>
-            </div>
+            <CardTitle>下書きアクション</CardTitle>
           </CardHeader>
-          <CardBody className="py-3">
+          <CardBody className="py-3 sm:px-4 sm:py-4">
             <NextConfirmable
               actions={latestPMMessage?.draft_actions}
               selectedId={pendingAction?.id ?? null}
@@ -232,27 +250,27 @@ function DraftActionConfirm({
       <div
         role="dialog"
         aria-modal="true"
-        onClick={(e) => e.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         className="surface w-full max-w-md rounded-lg shadow-sm"
       >
-        <div className="px-5 py-4 border-b border-black/[0.08]">
-          <div className="flex items-center gap-2 mb-1">
+        <div className="border-b border-black/[0.08] px-5 py-4">
+          <div className="mb-1 flex items-center gap-2">
             <FileEdit size={13} className="text-fg-muted" />
             <span className="text-[12px] font-medium text-fg-subtle">
               下書きアクション · {kindLabel}
             </span>
           </div>
-          <p className="text-[14px] font-medium text-fg leading-snug">
+          <p className="text-[14px] font-medium leading-snug text-fg">
             {action.label}
           </p>
         </div>
 
-        <div className="px-5 py-4 space-y-2">
-          <p className="text-[12.5px] text-fg-muted leading-relaxed">
+        <div className="space-y-2 px-5 py-4">
+          <p className="text-[12.5px] leading-relaxed text-fg-muted">
             {description}
           </p>
-          <p className="text-[11.5px] text-fg-subtle leading-relaxed">
-            送信するとPMが下書きを作成します。高リスク承認、ポリシー変更、制限付き証跡の公開はOperatorゲートで拒否されます。
+          <p className="text-[11.5px] leading-relaxed text-fg-subtle">
+            送信するとPMが下書きを作成します。高リスク承認、ポリシー変更、制限付き証跡の公開は運用者ゲートで拒否されます。
           </p>
         </div>
 
@@ -271,9 +289,12 @@ function DraftActionConfirm({
 
 function PMLoading() {
   return (
-    <div className="grid min-h-[520px] grid-cols-1 gap-4 sm:min-h-[620px] xl:grid-cols-[minmax(0,1fr)_minmax(320px,360px)]">
-      <div className="surface animate-pulse" />
-      <div className="surface animate-pulse" />
+    <div className="grid min-h-[520px] grid-cols-1 gap-4 sm:min-h-[620px] xl:grid-cols-[minmax(0,1fr)_minmax(300px,340px)]">
+      <div className="space-y-4">
+        <div className="surface h-[220px] animate-pulse" />
+        <div className="surface h-[420px] animate-pulse" />
+      </div>
+      <div className="surface h-[240px] animate-pulse" />
     </div>
   );
 }

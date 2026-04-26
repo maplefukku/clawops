@@ -16,7 +16,7 @@ function tokenize(value: string): string[] {
       value
         .toLowerCase()
         .replace(/[_-]+/g, " ")
-        .replace(/[^a-z0-9_ -]+/g, " ")
+        .replace(/[^\p{L}\p{N}_ -]+/gu, " ")
         .split(/\s+/)
         .map((token) => token.trim())
         .filter((token) => token.length >= 2),
@@ -33,6 +33,20 @@ function evidenceRefsForNode(node: PMMemoryGraphNode): string[] {
     return Array.from(new Set([node.id, ...fromMetadata]));
   }
   return Array.from(new Set(fromMetadata));
+}
+
+function formatNodeType(type: string): string {
+  const labels: Record<string, string> = {
+    goal: "目標",
+    mission: "ミッション",
+    requirement: "要件",
+    task: "タスク",
+    assignment: "割り当て",
+    decision: "判断",
+    deliverable: "成果物",
+    evidence: "根拠",
+  };
+  return labels[type] ?? type;
 }
 
 function nodeText(node: PMMemoryGraphNode): string {
@@ -59,17 +73,17 @@ function scoreNode(input: {
   let score = matchedTokens.length;
 
   if (matchedTokens.length > 0) {
-    reasons.push(`Matched query tokens: ${matchedTokens.join(", ")}`);
+    reasons.push(`一致したクエリトークン: ${matchedTokens.join(", ")}`);
   }
 
   if (input.subjectId && input.node.id === input.subjectId) {
     score += 5;
-    reasons.push("Exact subject match.");
+    reasons.push("対象IDと完全一致。");
   }
 
   if (input.node.type === "decision" || input.node.type === "evidence") {
     score += 1;
-    reasons.push(`Relevant ${input.node.type} node.`);
+    reasons.push(`関連する${formatNodeType(input.node.type)}ノード。`);
   }
 
   return {
@@ -83,13 +97,15 @@ function scoreNode(input: {
 function answerFromHits(goalId: string, query: string, hits: PMAgentGraphRAGHit[]) {
   const top = hits.slice(0, 3);
   if (top.length === 0) {
-    return `No deterministic GraphRAG match was found for "${query}" on ${goalId}.`;
+    return `${goalId} に対して「${query}」に一致する決定論的GraphRAG結果は見つかりませんでした。`;
   }
 
-  const summaries = top.map((hit) => `${hit.node.type}:${hit.node.id} (${hit.node.label})`);
-  return `Deterministic GraphRAG answer for ${goalId}: ${summaries.join(
-    "; ",
-  )}. Use the returned hits and evidence_refs for the supporting records.`;
+  const summaries = top.map(
+    (hit) => `${formatNodeType(hit.node.type)}:${hit.node.id}（${hit.node.label}）`,
+  );
+  return `${goalId} の決定論的GraphRAG回答: ${summaries.join(
+    "、",
+  )}。根拠レコードは返却されたヒットと根拠参照を確認してください。`;
 }
 
 export function queryPMAgentGraphRAG(input: {

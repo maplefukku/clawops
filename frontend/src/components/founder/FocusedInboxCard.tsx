@@ -6,17 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { StatusPill } from "@/components/badges/StatusPill";
 import { RiskBadge } from "@/components/badges/RiskBadge";
 import { INBOX_RISK_TIER } from "@/lib/risk";
-import type { FounderInboxItem, FounderInboxItemType, Mission } from "@/lib/mock-pm-state";
-
-const TYPE_LABEL: Record<FounderInboxItemType, string> = {
-  approval: "承認",
-  decision: "判断",
-  review: "レビュー",
-  blocked: "ブロック",
-  escalation: "エスカレーション",
-  human_task: "人間タスク",
-  fyi: "FYI",
-};
+import type { FounderInboxItem, Mission } from "@/lib/mock-pm-state";
 
 interface FocusedInboxCardProps {
   item: FounderInboxItem;
@@ -34,12 +24,12 @@ export function FocusedInboxCard({
       <div className="px-4 py-3 space-y-2">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <Pin size={12} className="text-amber-700 shrink-0" />
-            <span className="text-[11px] font-medium text-amber-700">
+            <Pin size={12} className="text-amber-300 shrink-0" />
+            <span className="text-[11px] font-medium text-amber-300">
               この会話の対象
             </span>
             <StatusPill tone="warn" dot={false} className="shrink-0">
-              {TYPE_LABEL[item.type]}
+              判断
             </StatusPill>
           </div>
           {onClear && (
@@ -76,7 +66,7 @@ export function FocusedInboxCard({
             href={`/inbox?focus=${item.id}`}
             className="ml-auto text-fg-muted hover:text-fg transition-colors"
           >
-            Inboxで開く →
+            受信箱で開く →
           </Link>
         </div>
       </div>

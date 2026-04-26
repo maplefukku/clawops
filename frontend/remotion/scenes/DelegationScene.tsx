@@ -6,7 +6,12 @@ import { Caption } from "../components/Caption";
 import { ProductWindow } from "../components/ProductWindow";
 import { StatusPill } from "../components/StatusPill";
 import { ToolBoundaryGate } from "../components/ToolBoundaryGate";
-import { agents } from "../data/demoState";
+import {
+  agentLabel,
+  agents,
+  permissionLabel,
+  statusLabel,
+} from "../data/demoState";
 import { drawProgress, eased, fade, fadeOut } from "../lib/animation";
 import { colors, radii, shadows, typography, type StatusTone } from "../lib/tokens";
 
@@ -62,10 +67,10 @@ const packets: DelegationPacket[] = agents.map((agent, index) => {
     start: 178 + index * 54,
     label:
       route === "inbox"
-        ? "Route to Inbox"
+        ? "インボックスへ送る"
         : route === "review"
-          ? "Review gate"
-          : "Passed boundary",
+          ? "レビューゲート"
+          : "境界を通過",
     tone: route === "inbox" ? "danger" : route === "review" ? "warn" : "success",
   };
 });
@@ -123,10 +128,10 @@ function DelegationHeader({ frame }: { frame: number }) {
             marginBottom: 8,
           }}
         >
-          DELEGATION RUN
+          委譲実行
         </div>
         <div style={{ fontSize: 28, lineHeight: 1.05, fontWeight: 680 }}>
-          OpenClaw agentsがチームになる。
+          OpenClawエージェントがチームになる。
         </div>
         <div
           style={{
@@ -137,8 +142,8 @@ function DelegationHeader({ frame }: { frame: number }) {
             width: 520,
           }}
         >
-          GoalはTask Contractへ分解され、Tool Boundaryを通って、
-          適切な専門Agentへ流れる。
+          ゴールはタスク契約へ分解され、ツール境界を通って、
+          適切な専門エージェントへ流れる。
         </div>
       </div>
       <div
@@ -155,7 +160,7 @@ function DelegationHeader({ frame }: { frame: number }) {
       >
         <UsersRound size={17} color={colors.brand} strokeWidth={1.8} />
         <div>
-          <div style={{ fontSize: 12, fontWeight: 650 }}>Team formation</div>
+          <div style={{ fontSize: 12, fontWeight: 650 }}>チーム形成</div>
           <div
             style={{
               marginTop: 2,
@@ -164,10 +169,10 @@ function DelegationHeader({ frame }: { frame: number }) {
               color: colors.subtle,
             }}
           >
-            5 agents / 境界つき実行
+            5エージェント / 境界つき実行
           </div>
         </div>
-        <StatusPill tone="running">live</StatusPill>
+        <StatusPill tone="running">稼働中</StatusPill>
       </div>
     </div>
   );
@@ -222,7 +227,7 @@ function AgentTile({
           <Bot size={15} color={colors.brand} strokeWidth={1.8} />
         </span>
         <div>
-          <div style={{ fontSize: 13, fontWeight: 650 }}>{agent.name}</div>
+          <div style={{ fontSize: 13, fontWeight: 650 }}>{agentLabel(agent.name)}</div>
           <div
             style={{
               marginTop: 2,
@@ -231,7 +236,7 @@ function AgentTile({
               fontFamily: typography.mono,
             }}
           >
-            {agent.status}
+            {statusLabel(agent.status)}
           </div>
         </div>
       </div>
@@ -268,7 +273,7 @@ function TaskStack({ frame }: { frame: number }) {
     >
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
         <div>
-          <div style={{ fontSize: 14, fontWeight: 650 }}>Task Contracts</div>
+          <div style={{ fontSize: 14, fontWeight: 650 }}>タスク契約</div>
           <div
             style={{
               marginTop: 3,
@@ -277,10 +282,10 @@ function TaskStack({ frame }: { frame: number }) {
               fontFamily: typography.mono,
             }}
           >
-            PM planから生成
+            PM計画から生成
           </div>
         </div>
-        <StatusPill tone="info">ready</StatusPill>
+        <StatusPill tone="info">準備完了</StatusPill>
       </div>
       <div style={{ marginTop: 14, display: "grid", gap: 8 }}>
         {agents.map((agent, index) => (
@@ -309,7 +314,7 @@ function TaskStack({ frame }: { frame: number }) {
                   color: colors.subtle,
                 }}
               >
-                {agent.name.toLowerCase()} / {agent.permission.toLowerCase()}
+                {agentLabel(agent.name)} / {permissionLabel(agent.permission)}
               </div>
             </div>
             <ArrowRight size={14} color={colors.subtle} strokeWidth={1.8} />
@@ -404,7 +409,7 @@ function LanePanel({ frame }: { frame: number }) {
       >
         <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
           <div>
-            <div style={{ fontSize: 14, fontWeight: 650 }}>Specialist lanes</div>
+            <div style={{ fontSize: 14, fontWeight: 650 }}>専門レーン</div>
             <div
               style={{
                 marginTop: 3,
@@ -416,7 +421,7 @@ function LanePanel({ frame }: { frame: number }) {
               安全な仕事はそのまま進む
             </div>
           </div>
-          <StatusPill tone="success">passing</StatusPill>
+          <StatusPill tone="success">通過中</StatusPill>
         </div>
         <div style={{ marginTop: 16, display: "grid", gap: 8 }}>
           {passPackets.map((packet, index) => {
@@ -439,7 +444,7 @@ function LanePanel({ frame }: { frame: number }) {
               >
                 <div>
                   <div style={{ fontSize: 12, fontWeight: 620 }}>
-                    {packet.agent.name}
+                    {agentLabel(packet.agent.name)}
                   </div>
                   <div
                     style={{
@@ -482,7 +487,7 @@ function LanePanel({ frame }: { frame: number }) {
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <Inbox size={18} color={colors.danger} strokeWidth={1.8} />
           <div>
-            <div style={{ fontSize: 13, fontWeight: 680 }}>Founder Inbox</div>
+            <div style={{ fontSize: 13, fontWeight: 680 }}>創業者インボックス</div>
             <div
               style={{
                 marginTop: 3,
@@ -527,7 +532,7 @@ function FloatingPacket({ packet, frame }: { packet: DelegationPacket; frame: nu
       <WorkCard
         title={packet.agent.task}
         meta={packet.agent.role}
-        assignee={packet.agent.name}
+        assignee={agentLabel(packet.agent.name)}
         status={packet.label}
         tone={packet.tone}
         style={{
@@ -569,7 +574,7 @@ export function DelegationScene() {
           top: 86,
         }}
       >
-        <ProductWindow active="Agents" title="Founder HQ" subtitle="Delegation loop">
+        <ProductWindow active="Agents" title="創業者HQ" subtitle="委譲ループ">
           <div style={{ position: "relative", height: "100%", overflow: "hidden" }}>
             <DelegationHeader frame={frame} />
 
@@ -618,15 +623,15 @@ export function DelegationScene() {
               }}
             >
               <StatusPill tone="success">安全なタスクは通過</StatusPill>
-              <StatusPill tone="danger">本番公開はInboxへ</StatusPill>
+              <StatusPill tone="danger">本番公開はインボックスへ</StatusPill>
             </div>
           </div>
         </ProductWindow>
       </CameraFrame>
 
       <Caption
-        title="OpenClaw agentsがチームになる。"
-        subtitle="Toolを触る前に、権限境界を通って仕事が流れる。"
+        title="OpenClawエージェントがチームになる。"
+        subtitle="ツールを触る前に、権限境界を通って仕事が流れる。"
         start={18}
         end={520}
       />

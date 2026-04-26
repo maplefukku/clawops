@@ -506,7 +506,7 @@ function buildDeterministicGraph(snapshot: PMOSGoalCommandState): PMMemoryGraph 
     addNode({
       id: assignment.assignment_id,
       type: "assignment",
-      label: task ? `${task.title} assignment` : assignment.assignment_id,
+      label: task ? `${task.title} の割り当て` : assignment.assignment_id,
       summary: assignment.assignment_reason,
       status: assignment.status,
       risk_tier: task?.risk_tier,
@@ -516,7 +516,7 @@ function buildDeterministicGraph(snapshot: PMOSGoalCommandState): PMMemoryGraph 
         mission_id: assignment.mission_id,
         assignee_participant_id: assignment.assignee_participant_id,
         assignee_type: assignment.assignee_type,
-        assignee_label: assignee?.display_name ?? "Unknown",
+        assignee_label: assignee?.display_name ?? "不明",
         due_at: assignment.due_at,
         review_required: assignment.review_required,
         current_run_id: assignment.current_run_id,
@@ -740,11 +740,11 @@ function scoreOwnerFit(
       assignment_id: assignment.assignment_id,
       task_contract_id: assignment.task_contract_id,
       assignee_participant_id: assignment.assignee_participant_id,
-      assignee_label: "Unknown",
+      assignee_label: "不明",
       fit_score: 0,
       fit: "weak",
-      reasons: ["Assignment references a missing task contract or assignee."],
-      risks: ["Owner fit cannot be evaluated without complete references."],
+      reasons: ["割り当てが存在しないタスク契約または担当者を参照しています。"],
+      risks: ["参照情報が揃っていないため、担当適合度を評価できません。"],
       matched_capability_ids: [],
       evidence_refs: [],
     };
@@ -765,45 +765,45 @@ function scoreOwnerFit(
   if (matchedCapabilities.length > 0) {
     score += Math.min(30, 12 + matchedCapabilities.length * 8);
     reasons.push(
-      `Matched ${matchedCapabilities.length} configured capability signal(s) to the task.`,
+      `${matchedCapabilities.length}件の設定済み能力シグナルがタスクに一致しました。`,
     );
   } else if (participant.participant_type === "ai_agent") {
-    risks.push("No configured capability clearly matches the task contract.");
+    risks.push("タスク契約に明確に一致する設定済み能力がありません。");
   }
 
   const approvalOverlap = countTokenOverlap(task.approval_gates, participant.approval_authority);
   if (participant.participant_type === "human" && task.approval_gates.length > 0) {
     score += 25;
-    reasons.push("Human owner fits a task with explicit approval gates.");
+    reasons.push("明示的な承認ゲートを持つタスクには人間の担当者が適しています。");
   } else if (approvalOverlap > 0) {
     score += Math.min(20, approvalOverlap * 10);
-    reasons.push("Assignee authority overlaps with task approval gates.");
+    reasons.push("担当者の権限がタスクの承認ゲートと重なっています。");
   } else if (task.approval_gates.length > 0 && participant.participant_type !== "human") {
-    risks.push("Task has approval gates that this assignee cannot close alone.");
+    risks.push("この担当者だけでは閉じられない承認ゲートがタスクにあります。");
   }
 
   if (participant.status === "available") {
     score += 15;
-    reasons.push("Assignee is currently available.");
+    reasons.push("担当者は現在対応可能です。");
   } else if (participant.status === "busy") {
     score -= 8;
-    risks.push("Assignee is busy.");
+    risks.push("担当者は対応中です。");
   } else if (["blocked", "offline"].includes(participant.status)) {
     score -= 25;
-    risks.push(`Assignee status is ${participant.status}.`);
+    risks.push(`担当者の状態は ${memoryStatusLabel(participant.status)} です。`);
   }
 
   if (assignment.status === "blocked") {
     score -= 25;
-    risks.push("Assignment is currently blocked.");
+    risks.push("割り当ては現在ブロック中です。");
   } else if (["in_progress", "under_review", "submitted"].includes(assignment.status)) {
     score += 10;
-    reasons.push(`Assignment is already ${assignment.status}.`);
+    reasons.push(`割り当てはすでに ${memoryStatusLabel(assignment.status)} です。`);
   }
 
   if (task.risk_tier === "red" && participant.participant_type !== "human") {
     score -= 5;
-    risks.push("Red-tier work needs clear review or approval boundaries.");
+    risks.push("高リスク作業には明確なレビューまたは承認境界が必要です。");
   }
 
   const boundedScore = Math.max(0, Math.min(100, score));
@@ -885,6 +885,24 @@ function fitLabel(
   if (score >= 75) return "strong";
   if (score >= 50) return "adequate";
   return "weak";
+}
+
+function memoryStatusLabel(status: string): string {
+  const labels: Record<string, string> = {
+    accepted: "受理済み",
+    active: "進行中",
+    assigned: "割り当て済み",
+    available: "対応可能",
+    blocked: "ブロック中",
+    busy: "対応中",
+    done: "完了",
+    in_progress: "進行中",
+    offline: "オフライン",
+    submitted: "提出済み",
+    under_review: "レビュー中",
+    waiting_on_human: "人間待ち",
+  };
+  return labels[status] ?? status;
 }
 
 function groupBy<T>(

@@ -17,17 +17,26 @@ function statusTone(s: RunStatus): StatusTone {
   return "muted";
 }
 
+const RUN_STATUS_LABEL: Record<RunStatus, string> = {
+  queued: "待機中",
+  running: "実行中",
+  succeeded: "成功",
+  failed: "失敗",
+  cancelled: "キャンセル済み",
+  blocked: "ブロック中",
+};
+
 function formatCost(v: number | null): string {
   if (v === null) return "—";
   return `$${v.toFixed(2)}`;
 }
 
 const TRIGGER_LABEL: Record<Run["trigger_type"], string> = {
-  user: "user",
-  cron: "cron",
-  heartbeat: "heartbeat",
-  agent: "agent",
-  system: "system",
+  user: "ユーザー",
+  cron: "定期実行",
+  heartbeat: "ハートビート",
+  agent: "エージェント",
+  system: "システム",
 };
 
 interface RunsTableProps {
@@ -40,8 +49,8 @@ export function RunsTable({ runs }: RunsTableProps) {
   if (runs.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
-        <p className="text-[14px] font-medium text-fg">No runs found</p>
-        <p className="text-[12px] text-fg-muted mt-1">Try a different filter.</p>
+        <p className="text-[14px] font-medium text-fg">実行が見つかりません</p>
+        <p className="text-[12px] text-fg-muted mt-1">別のフィルターを試してください。</p>
       </div>
     );
   }
@@ -53,15 +62,15 @@ export function RunsTable({ runs }: RunsTableProps) {
           <tr className="border-b border-black/[0.08]">
             {(
               [
-                "Run",
-                "Agent",
-                "Status",
-                "Risk",
-                "Trigger",
-                "Confidence",
-                "Started",
-                "Duration",
-                "Cost",
+                "実行",
+                "エージェント",
+                "ステータス",
+                "リスク",
+                "トリガー",
+                "信頼度",
+                "開始",
+                "所要時間",
+                "コスト",
               ] as const
             ).map((col) => (
               <th
@@ -96,7 +105,7 @@ export function RunsTable({ runs }: RunsTableProps) {
                 </p>
               </td>
               <td className="px-3 py-3">
-                <StatusPill tone={statusTone(run.status)}>{run.status}</StatusPill>
+                <StatusPill tone={statusTone(run.status)}>{RUN_STATUS_LABEL[run.status]}</StatusPill>
               </td>
               <td className="px-3 py-3">
                 <RiskBadge tier={run.risk_tier} />

@@ -19,17 +19,17 @@ type HierarchyStage = {
 
 const stages: HierarchyStage[] = [
   {
-    type: "Goal",
+    type: "ゴール",
     title: goal.title,
     meta: goal.outcome,
     tone: "critical",
-    status: "source",
+    status: "起点",
   },
   ...planningNodes.map((node, index) => {
-    const statuses = ["derived", "scoped", "contracted", "assigned", "review gate"] as const;
+    const statuses = ["導出", "範囲化", "契約化", "割り当て", "レビューゲート"] as const;
     return {
       ...node,
-      status: statuses[index] ?? "derived",
+      status: statuses[index] ?? "導出",
     };
   }),
 ];
@@ -147,7 +147,7 @@ function HierarchyCard({
       extrapolateRight: "clamp",
     },
   );
-  const isReview = stage.type === "Review Contract";
+  const isReview = stage.type === "レビュー契約";
 
   return (
     <div
@@ -213,7 +213,7 @@ function HierarchyCard({
 export function PlanningScene() {
   const frame = useCurrentFrame();
   const chainText =
-    "Goal -> Requirement -> Mission -> Task Contract -> Assignment -> Review Contract";
+    "ゴール -> 要件 -> ミッション -> タスク契約 -> 担当作業 -> レビュー契約";
 
   return (
     <AbsoluteFill
@@ -241,7 +241,7 @@ export function PlanningScene() {
           yFrom={8}
           yTo={-8}
         >
-          <ProductWindow active="PM" title="ClawOps" subtitle="Planning runtime">
+          <ProductWindow active="PM" title="ClawOps" subtitle="計画ランタイム">
             <div
               style={{
                 height: "100%",
@@ -270,7 +270,7 @@ export function PlanningScene() {
                     }}
                   >
                     <Route size={15} color={colors.brand} strokeWidth={1.8} />
-                    Planner
+                    プランナー
                   </div>
                   <div
                     style={{
@@ -281,7 +281,7 @@ export function PlanningScene() {
                       letterSpacing: 0,
                     }}
                   >
-                    Goalが、実行できる仕事になる。
+                    ゴールが、実行できる仕事になる。
                   </div>
                   <div
                     style={{
@@ -291,11 +291,11 @@ export function PlanningScene() {
                       color: colors.muted,
                     }}
                   >
-                    Chat loopではなく、PM loop。
+                    チャットループではなく、PMループ。
                   </div>
                 </div>
                 <StatusPill tone="running" style={{ marginTop: 4 }}>
-                  planning
+                  計画中
                 </StatusPill>
               </header>
 
@@ -345,7 +345,7 @@ export function PlanningScene() {
                         </div>
                       </div>
                     </div>
-                    <StatusPill tone="success">typed edges</StatusPill>
+                    <StatusPill tone="success">型付き接続</StatusPill>
                   </div>
 
                   <div style={{ display: "grid" }}>
@@ -384,7 +384,7 @@ export function PlanningScene() {
                     <CheckCircle2 size={17} color={colors.success} strokeWidth={1.9} />
                     <div>
                       <div style={{ fontSize: 13, fontWeight: 650 }}>
-                        Review Contractは最後まで残る
+                        レビュー契約は最後まで残る
                       </div>
                       <div
                         style={{
@@ -397,7 +397,7 @@ export function PlanningScene() {
                       </div>
                     </div>
                     <StatusPill tone="warn" dot={false}>
-                      human gate
+                      人間承認
                     </StatusPill>
                   </div>
                 </section>
@@ -431,7 +431,7 @@ export function PlanningScene() {
                           textTransform: "uppercase",
                         }}
                       >
-                        PM loop
+                        PMループ
                       </div>
                     </div>
                     <div
@@ -443,7 +443,7 @@ export function PlanningScene() {
                         letterSpacing: 0,
                       }}
                     >
-                      Goalが、実行できる仕事になる。
+                      ゴールが、実行できる仕事になる。
                     </div>
                     <div
                       style={{
@@ -453,7 +453,7 @@ export function PlanningScene() {
                         color: colors.muted,
                       }}
                     >
-                      Chat loopではなく、PM loop。
+                      チャットループではなく、PMループ。
                     </div>
                   </div>
 

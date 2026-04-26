@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { StatusPill } from "@/components/badges/StatusPill";
 import { PageHeader, PageSubtitle, PageTitle, Skeleton } from "@/components/ui";
 import { useFounderHQ } from "@/hooks/useFounderHQ";
-import { deriveDeliverables, getActiveGoal, ownerLabel, statusTone } from "@/lib/product-state";
+import { deriveDeliverables, getActiveGoal, ownerLabel, statusLabel, statusTone } from "@/lib/product-state";
 
 export default function DeliverablesPage() {
   const { data, isLoading } = useFounderHQ();
@@ -25,9 +25,8 @@ export default function DeliverablesPage() {
     <div className="mx-auto w-full max-w-5xl">
       <PageHeader>
         <div>
-          <PageTitle>Deliverables</PageTitle>
-          <PageSubtitle>
-            Reviewed outputs PM can use for completion reports, launch gates, and human approvals.
+          <PageTitle>成果物</PageTitle>
+          <PageSubtitle>PMが完了報告、公開ゲート、人間承認に使えるレビュー済み成果物。
           </PageSubtitle>
         </div>
       </PageHeader>
@@ -48,13 +47,12 @@ export default function DeliverablesPage() {
               </div>
               <div className="flex items-center gap-2">
                 <StatusPill tone={statusTone(deliverable.status)} dot={false}>
-                  {deliverable.status.replace(/_/g, " ")}
+                  {statusLabel(deliverable.status)}
                 </StatusPill>
                 <ArrowRight size={13} className="text-fg-subtle" aria-hidden />
               </div>
             </div>
-            <p className="mt-3 text-[12px] text-fg-subtle">
-              Owner: {ownerLabel(deliverable.owner)} · Evidence refs: {deliverable.evidenceRefs.length || "pending"}
+            <p className="mt-3 text-[12px] text-fg-subtle">所有者: {ownerLabel(deliverable.owner)}· 根拠参照: {deliverable.evidenceRefs.length || "PM待ち"}
             </p>
           </Link>
         ))}

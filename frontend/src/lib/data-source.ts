@@ -40,7 +40,7 @@ export function meta(opts: Parameters<typeof mockMeta>[0] = {}) {
       ...opts,
       warnings: appendWarning(
         opts.warnings,
-        "Local OpenClaw live mode is enabled. Unsupported views still use mock-only data.",
+        "ローカルOpenClawライブモードが有効です。未対応のビューでは引き続きモック専用データを使用します。",
       ),
     }),
     mode: "live" as const,

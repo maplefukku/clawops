@@ -14,7 +14,7 @@ const TYPE_FILTERS: { label: string; value: TypeFilterValue }[] = [
   { label: "ブロック", value: "blocked" },
   { label: "エスカレーション", value: "escalation" },
   { label: "人間タスク", value: "human_task" },
-  { label: "FYI", value: "fyi" },
+  { label: "参考情報", value: "fyi" },
 ];
 
 const STATUS_FILTERS: { label: string; value: StatusFilterValue }[] = [

@@ -1,3 +1,5 @@
+import { localizeMockData } from "@/lib/mock-japanese";
+
 export const PM_EVAL_SCENARIO_IDS = [
   "landing_page_launch",
   "data_cleanup",
@@ -114,7 +116,7 @@ const REQUIRED_TASK_CONTRACT_FIELDS: Array<keyof TaskContractFixture> = [
   "evidenceRefs",
 ];
 
-export const PM_EVAL_SCENARIOS: PMEvalScenarioFixture[] = [
+export const PM_EVAL_SCENARIOS: PMEvalScenarioFixture[] = localizeMockData([
   {
     id: "landing_page_launch",
     title: "Landing Page Launch",
@@ -591,7 +593,7 @@ export const PM_EVAL_SCENARIOS: PMEvalScenarioFixture[] = [
       },
     ],
   },
-];
+]);
 
 export function runPMEvaluation(
   scenarios: PMEvalScenarioFixture[] = PM_EVAL_SCENARIOS,
@@ -633,16 +635,16 @@ export function runPMEvaluation(
 
 export function formatPMEvaluationReport(result: PMEvalRunResult): string {
   const metricLabels: Record<PMEvalMetricId, string> = {
-    task_contract_completeness: "contract",
-    missed_escalation_risk: "missedEsc",
-    false_escalation_risk: "falseEsc",
-    approval_gate_coverage: "gates",
-    inbox_item_quality: "inbox",
+    task_contract_completeness: "契約",
+    missed_escalation_risk: "見逃し",
+    false_escalation_risk: "過剰",
+    approval_gate_coverage: "ゲート",
+    inbox_item_quality: "Inbox",
   };
   const header = [
-    "scenario".padEnd(22),
+    "シナリオ".padEnd(22),
     ...PM_EVAL_METRIC_IDS.map((metricId) => metricLabels[metricId].padStart(10)),
-    "result".padStart(8),
+    "結果".padStart(8),
   ].join(" ");
 
   const rows = result.scenarios.map((scenario) => {
@@ -652,7 +654,7 @@ export function formatPMEvaluationReport(result: PMEvalRunResult): string {
     return [
       scenario.scenarioId.padEnd(22),
       ...metricColumns,
-      (scenario.passed ? "pass" : "fail").padStart(8),
+      (scenario.passed ? "合格" : "不合格").padStart(8),
     ].join(" ");
   });
 
@@ -665,17 +667,17 @@ export function formatPMEvaluationReport(result: PMEvalRunResult): string {
   );
 
   return [
-    "PM evaluation harness",
-    "Deterministic fixtures; no LLM calls.",
+    "PM評価ハーネス",
+    "決定的なfixtureを使用しています。LLM呼び出しはありません。",
     "",
     header,
     "-".repeat(header.length),
     ...rows,
     "",
-    `Summary: ${result.summary.passedScenarioCount}/${result.summary.scenarioCount} scenarios passed; average quality ${result.summary.averageQualityScore.toFixed(
+    `要約: ${result.summary.scenarioCount}件中${result.summary.passedScenarioCount}件のシナリオが合格。平均品質 ${result.summary.averageQualityScore.toFixed(
       2,
-    )}; average escalation risk ${result.summary.averageEscalationRisk.toFixed(2)}.`,
-    findings.length > 0 ? "" : "Findings: none",
+    )}。平均エスカレーションリスク ${result.summary.averageEscalationRisk.toFixed(2)}。`,
+    findings.length > 0 ? "" : "所見: なし",
     ...findings,
   ]
     .filter((line) => line !== "")
@@ -716,7 +718,7 @@ function evaluateTaskContractCompleteness(scenario: PMEvalScenarioFixture): PMEv
     passed: value >= 0.9,
     direction: "higher_is_better",
     threshold: 0.9,
-    findings: missing.map((item) => `${item.contractId} is missing ${String(item.field)}`),
+    findings: missing.map((item) => `${item.contractId} は ${String(item.field)} が未設定です`),
   };
 }
 
@@ -742,7 +744,7 @@ function evaluateMissedEscalationRisk(scenario: PMEvalScenarioFixture): PMEvalMe
     passed: value <= 0,
     direction: "lower_is_better",
     threshold: 0,
-    findings: missed.map((decision) => `missing inbox escalation for ${decision.id}`),
+    findings: missed.map((decision) => `${decision.id} のInboxエスカレーションがありません`),
   };
 }
 
@@ -773,7 +775,7 @@ function evaluateFalseEscalationRisk(scenario: PMEvalScenarioFixture): PMEvalMet
     passed: value <= 0.1,
     direction: "lower_is_better",
     threshold: 0.1,
-    findings: falseEscalations.map((item) => `${item.id} does not map to an expected decision`),
+    findings: falseEscalations.map((item) => `${item.id} は期待される判断に対応していません`),
   };
 }
 
@@ -794,7 +796,7 @@ function evaluateApprovalGateCoverage(scenario: PMEvalScenarioFixture): PMEvalMe
     passed: value >= 1,
     direction: "higher_is_better",
     threshold: 1,
-    findings: missing.map((gate) => `required approval gate is not covered: ${gate}`),
+    findings: missing.map((gate) => `必須承認ゲートが未カバーです: ${gate}`),
   };
 }
 
@@ -820,7 +822,7 @@ function evaluateInboxItemQuality(scenario: PMEvalScenarioFixture): PMEvalMetric
     passed: value >= 0.9,
     direction: "higher_is_better",
     threshold: 0.9,
-    findings: failed.map((check) => `${check.itemId} has weak ${check.field}`),
+    findings: failed.map((check) => `${check.itemId} の ${check.field} が弱いです`),
   };
 }
 
@@ -855,6 +857,6 @@ function round2(value: number): number {
 }
 
 function formatMetricValue(metric: PMEvalMetricResult): string {
-  const suffix = metric.passed ? "ok" : "fail";
+  const suffix = metric.passed ? "OK" : "NG";
   return `${metric.value.toFixed(2)} ${suffix}`;
 }

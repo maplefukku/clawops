@@ -11,6 +11,19 @@ const BLOCKED_FOR_PM_AGENT = new Set([
   "privileged_agent_creation",
 ]);
 
+function formatActionLabel(action: string | null): string {
+  const labels: Record<string, string> = {
+    production_deploy: "本番デプロイ",
+    external_send: "外部送信",
+    credential_request: "認証情報リクエスト",
+    permission_change: "権限変更",
+    privileged_agent_creation: "特権エージェント作成",
+    payment: "支払い",
+    data_delete: "データ削除",
+  };
+  return action ? (labels[action] ?? action) : "アクション";
+}
+
 export function evaluatePMAgentGuardrails(input: {
   actionType?: string | null;
 }): PMAgentGuardrailDecision {
@@ -29,7 +42,7 @@ export function evaluatePMAgentGuardrails(input: {
       human_review_required: false,
       policy_version: GOVERNANCE_POLICY_VERSION,
       matched_rules: ["pm_agent.mock_runtime.no_privileged_action_requested"],
-      reasons: ["No privileged action type was requested."],
+      reasons: ["特権操作の種別は要求されていません。"],
     };
   }
 
@@ -45,7 +58,7 @@ export function evaluatePMAgentGuardrails(input: {
       policy_version: GOVERNANCE_POLICY_VERSION,
       matched_rules: ["pm_agent.mock_runtime.action_not_privileged"],
       reasons: [
-        "Action is outside the privileged-action list and may proceed only as a deterministic mock step.",
+        "この操作は特権操作リスト外のため、決定論的なモックステップとしてのみ続行できます。",
       ],
     };
   }
@@ -68,10 +81,10 @@ export function evaluatePMAgentGuardrails(input: {
         : "pm_agent.permission_boundary.human_review_gate",
     ],
     reasons: [
-      `${canonical} is privileged and cannot be executed by the PM Agent.`,
+      `${formatActionLabel(canonical)}は特権操作のため、PMエージェントでは実行できません。`,
       blocked
-        ? "This privilege class is blocked for PM Agent runtime and must be handled outside the agent."
-        : "The PM Agent may draft the approval packet, but an operator must decide before execution.",
+        ? "この権限クラスはPMエージェント実行基盤ではブロックされるため、エージェント外で処理してください。"
+        : "PMエージェントは承認パケットのドラフトのみ作成でき、実行前の判断は運用者が行う必要があります。",
     ],
   };
 }

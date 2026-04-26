@@ -6,7 +6,7 @@ import { colors, radii, shadows, typography } from "../lib/tokens";
 
 export function EvidenceRail({
   start = 0,
-  title = "Evidence Rail",
+  title = "証跡レール",
 }: {
   start?: number;
   title?: string;
@@ -40,7 +40,7 @@ export function EvidenceRail({
           lineHeight: 1.35,
         }}
       >
-        Raw logではなく、判断に必要な証跡。
+        生ログではなく、判断に必要な証跡。
       </div>
       <div style={{ marginTop: 18, display: "grid", gap: 10 }}>
         {evidence.map((item, index) => {
