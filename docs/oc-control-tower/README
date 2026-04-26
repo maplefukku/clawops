@@ -1,0 +1,29 @@
+OpenClaw Control Tower design index.
+
+Primary Markdown README:
+- ./README.md
+
+Single-file generated Markdown:
+- ./OPENCLAW-CONTROL-TOWER-ALL-IN-ONE.md
+
+Build script:
+- ./scripts/build-all-in-one.sh
+
+All Markdown files:
+- ./00-strategy.md
+- ./01-system-definition.md
+- ./02-openclaw-foundation.md
+- ./03-product-scope-roadmap.md
+- ./04-architecture.md
+- ./05-data-model.md
+- ./06-ingestion-correlation.md
+- ./07-governance-security.md
+- ./08-ui-specification.md
+- ./09-pm-orchestrator-agent.md
+- ./10-api-and-storage.md
+- ./11-implementation-plan.md
+- ./12-operations-and-testing.md
+- ./13-references.md
+- ./14-threat-model.md
+- ./15-trust-boundaries.md
+- ./16-evidence-confidence-ui-rules.md
